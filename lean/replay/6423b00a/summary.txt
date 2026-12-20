@@ -1,0 +1,14 @@
+Kernel replay of the Obfuscation library
+date:            2026-12-20 12:15 UTC
+commit:          6423b00a67cb21592829fea28e4c2d4d95909a5a
+Obfuscation tree: f53b226edabfaecf4440ce966aa5ea185f5c31d0
+toolchain:       leanprover/lean4:v4.37.0-rc2
+leanchecker:     /home/ubuntu/.elan/toolchains/leanprover--lean4---v4.37.0-rc2/bin/leanchecker
+box:             64 cores, 495 GB memory; 12 at a time
+modules:         1293
+pass 1:          1293 replayed, 0 failed
+pass 2:          0 of 0 replayed
+peak memory:     10529 MB (Obfuscation.Sanity.Routing)
+slowest module:  69 s (Obfuscation.Sanity.UnivConstruction)
+wall time:       0 h 8 min
+REPLAY OK: all 1293 modules replayed by the kernel
