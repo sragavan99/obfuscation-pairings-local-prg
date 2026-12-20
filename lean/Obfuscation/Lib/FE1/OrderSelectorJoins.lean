@@ -75,7 +75,7 @@ theorem orderSelectorViewGiven_all_placed (t old : Fin C.levels)
   apply Cslib.Probability.PMF.bind_congr_on_support
   intro ready hready
   cases ready with
-  | none => rfl
+  | none => exact (Option.elim_none _ _).trans (Option.elim_none _ _).symm
   | some S =>
     simp only [Option.elim_some, hprev]
     rw [← orderSetupGivenIndices_plan f hasRoot indices wirings hwirings S hready]
