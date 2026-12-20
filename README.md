@@ -6,7 +6,7 @@ This repository holds the Lean 4 formalisation that accompanies the paper. The p
 
 | Folder | Contents |
 |---|---|
-| `lean/` | The formalisation of the paper's Theorem 1, its corollaries and the results its proof uses: 103 labelled statements, all proved, using only the standard axioms. See `lean/README.md` for how to build and check it and how each Lean statement relates to the paper (`lean/CORRESPONDENCE.md`). |
+| `lean/` | The formalisation of the paper's main theorem (Theorem 11.8, stated informally as Theorem 1.2), its corollaries and the results its proof uses: 103 labelled statements, all proved, using only the standard axioms. See `lean/README.md` for how to build and check it and how each Lean statement relates to the paper (`lean/CORRESPONDENCE.md`). |
 | `ci/` | The kernel replay script (`ci/replay.sh`). GitHub Actions is set up to run the checks on every push once Actions are enabled for this repository (`.github/workflows/ci.yml`); until then the kernel replay of record is the one in `lean/replay/`. The checks are: no `sorry` in the sources, a build in which any warning fails, the audit of labels and axioms, and, once the repository is public, the kernel replay. |
 
 ## Credits, licence and use of AI

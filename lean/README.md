@@ -1,6 +1,6 @@
 # Lean formalisation
 
-A Lean 4 formalisation of Theorem 1 of *Indistinguishability Obfuscation from Bilinear Maps and Local Pseudorandomness*, its
+A Lean 4 formalisation of the main theorem (Theorem 11.8, stated informally as Theorem 1.2) of *Indistinguishability Obfuscation from Bilinear Maps and Local Pseudorandomness*, its
 corollaries and the results its proof uses: 103 labelled statements, all proved, using only the standard axioms
 (`propext`, `Classical.choice`, `Quot.sound`).
 
