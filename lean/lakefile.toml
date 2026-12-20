@@ -1,0 +1,16 @@
+name = "obfuscation-lean"
+version = "0.1.0"
+defaultTargets = ["Obfuscation"]
+
+# The library is written on top of cslib-frontier, pinned at one commit. Mathlib and cslib come through
+# cslib-frontier's own pins; they are not pinned separately.
+[leanOptions]
+autoImplicit = false
+
+[[require]]
+name = "cslib-frontier"
+git = "https://github.com/cslib-community/cslib-frontier"
+rev = "cb77c89a31b2e9be9821f394aa5cc5d861b1dc4d"
+
+[[lean_lib]]
+name = "Obfuscation"
