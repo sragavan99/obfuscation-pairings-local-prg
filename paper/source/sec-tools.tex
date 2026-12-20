@@ -1,0 +1,368 @@
+\providecommand{\lab}{\mathsf{lab}}
+\providecommand{\Dtr}{n_{\mathsf{trk}}}%
+\providecommand{\Jloc}{J_{\mathsf{loc}}}
+\providecommand{\Zlen}{Z_{\mathsf{len}}}
+\providecommand{\Pred}{\mathsf{Pred}}
+\providecommand{\Succ}{\mathsf{Succ}}
+\providecommand{\use}{\mathsf{use}}
+\providecommand{\pos}{\mathsf{pos}}
+\providecommand{\key}{\mathsf{key}}
+\providecommand{\lay}{\mathsf{lay}}
+\providecommand{\ngt}{n_{\mathsf{gate}}}
+\providecommand{\nf}{n_{\mathsf f}}
+\providecommand{\xext}{\hat{\vx}}%
+\providecommand{\Nfe}{\hat n}%
+\providecommand{\trk}[1]{\mathsf{#1}}
+\providecommand{\col}{\mathsf{col}}
+\section{Tools}\label{sec:tools}
+
+In this section we build the pieces of the single-key FE scheme that use no pairing, and the garbled circuit that the decryptor evaluates in the target group. \Cref{sec:tools-xor} shows how XOR over independent indices removes the weight of \cref{def:sprg}. \Cref{sec:tools-routing} lays out every circuit on a fixed network in which a gate reads its inputs at its own array position or at a position one bit away. \Cref{sec:tools-matrix} fixes the dimensions and the output matrix, and shows how a wire reads the output matrix at a neighbouring position. \Cref{sec:tools-garbling} garbles the laid-out circuit with pads in the exponent and reveals each of its rows only as a target-group element. \Cref{sec:tools-formulas} writes every revealed bit as a small formula and encodes it in degree three, and \cref{sec:tools-sharing} shares the encoding among the indices and counts its pieces; \cref{rem:xor-cost} explains why XOR over many indices needs no FE combiner here.
+
+Throughout, a structured-seed local PRG with arity $d$, stretch $\tau$ and sampler exponent $e_0$ is fixed, with the tape length $q(m)$, the tape generator $T_I$, the compiled wirings $\mathsf{cw}_{r'}(I)$ and the lengths $\Phi_s,\Phi_t$ of \cref{sec:sprg-tapes}. Circuits and their sizes are as in \cref{conv:model}.
+
+\subsection{XOR over independent indices}\label{sec:tools-xor}
+
+The security clause of \cref{def:sprg} is weighted by a function $g$ of the index that the construction never evaluates, and it says nothing about $\E[(1-g(I))(\cdots)]$. XOR over independent indices removes the weight, through the following decomposition by the first good index; \cref{lem:share-switch} uses it for the shares of the output matrix, and \cref{lem:xor-generator} for the fully secure PRG that gives the primitives of~\cite{BV15}.
+
+\begin{lemma}[First good index]\label{lem:first-good}\leanref{lem:first-good}
+Let $I_1,\dots,I_h$ be independent random variables, $\theta\in(0,1]$, and for each $v\in[h]$ let $g_v$ be a function of $I_v$ with values in $[0,1]$ and $\E g_v(I_v)\ge\theta$. Put
+\[
+\varphi_v:=g_v(I_v)\prod_{v'<v}\bigl(1-g_{v'}(I_{v'})\bigr)\quad(v\in[h]),\qquad\varphi_\varnothing:=\prod_{v=1}^h\bigl(1-g_v(I_v)\bigr).
+\]
+\begin{enumerate}[nosep,label=(\roman*)]
+\item $\sum_v\varphi_v+\varphi_\varnothing=1$ pointwise, and $\E\varphi_\varnothing\le(1-\theta)^h$.
+\item Let $\Psi$ be a function of $(I_1,\dots,I_h)$ with values in $[-1,1]$, and suppose that for each $v$ there is $\varepsilon_v\ge0$ such that for every fixing $i_{-v}$ of the indices other than $I_v$, $\bigl|\E_{I_v}[g_v(I_v)\Psi(i_{-v},I_v)]\bigr|\le\varepsilon_v$. Then
+\[
+|\E\Psi|\le\sum_{v=1}^h(1-\theta)^{v-1}\varepsilon_v+(1-\theta)^h.
+\]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (i), put $\beta_v:=\prod_{v'<v}(1-g_{v'}(I_{v'}))$ for $1\le v\le h+1$. Then $\beta_1=1$, $\beta_{h+1}=\varphi_\varnothing$ and $\varphi_v=\beta_v-\beta_{v+1}$, so the sum telescopes to $1$. By independence, $\E\varphi_\varnothing=\prod_v(1-\E g_v(I_v))\le(1-\theta)^h$.
+
+For (ii), (i) gives $\E\Psi=\sum_v\E[\varphi_v\Psi]+\E[\varphi_\varnothing\Psi]$. Fix $v$. Given the indices other than $I_v$, the factor $\beta_v$ is a constant in $[0,1]$ and $I_v$ keeps its law, so
+\[
+\bigl|\E[\varphi_v\Psi]\bigr|\le\E\Bigl[\beta_v\,\bigl|\E_{I_v}[g_v(I_v)\Psi]\bigr|\Bigr]\le\E[\beta_v]\,\varepsilon_v=\prod_{v'<v}\bigl(1-\E g_{v'}(I_{v'})\bigr)\,\varepsilon_v\le(1-\theta)^{v-1}\varepsilon_v .
+\]
+As $|\Psi|\le1$, the last term is at most $\E\varphi_\varnothing\le(1-\theta)^h$.
+\end{proof}
+
+The bound of (ii) gives
+\[
+|\E\Psi|\le\frac{1-(1-\theta)^h}{\theta}\max_v\varepsilon_v+(1-\theta)^h,
+\]
+and $(1-(1-\theta)^h)/\theta\le\min\{h,1/\theta\}$, since $\sum_{v=1}^h(1-\theta)^{v-1}=(1-(1-\theta)^h)/\theta$, which is at most $h$ (each summand is at most $1$) and at most $1/\theta$.
+
+In \cref{lem:xor-generator}, $\Psi$ is the difference of the acceptance probabilities of a test on two experiments, given the indices, and $g_v$ is the weight $g$ of the family. The hypothesis of (ii) then asks to bound, for each $v$, a comparison that changes only uses of $I_v$, with the other indices fixed as advice; \cref{def:sprg} gives this bound, since on the $v$-th term the earlier factors are constants and the weight left is $g(I_v)$. No weight is evaluated.
+
+Combining independent generators of which a fraction is secure by XOR is considered in~\cite[Sec.~2.3]{RVV24}, where it would act inside a decompression of constant degree (\cref{rem:xor-cost}); here the XOR acts on the outputs of single steps of the PRG (\cref{lem:xor-generator}) and on the shares of the output matrix (\cref{rem:xor-cost}), outside any formula of bounded degree.
+
+\subsection{The routing layout}\label{sec:tools-routing}
+
+Step~2 of the construction (\cref{sec:ov-depth}) reads every wire coin of the garbled circuit of $f$ from the output matrix at its wire's own position of the $M\times M$ array. A gate of $f$ may read wires anywhere in the circuit. We therefore lay every circuit out on one fixed network in which each gate reads its inputs at its own position or at a position that differs in one bit; a gate's formula then needs the output matrix only at its own position and at $b_M$ neighbours. The network is a recursive network of the Bene\v{s} type~\cite{Ben64,Wak68} (see~\cite[App.~A]{BCGT13}) laid out on the hypercube of positions, with an edge inside each pair in the spirit of Valiant's universal graphs~\cite{Val76} (see~\cite{KS16}); this edge, with tracks that only ascend or only descend, makes the whole network acyclic under an order that depends only on $M$. Such networks are used for their locality in~\cite{JMV15}, following~\cite{PS94,BCGT13}.
+
+\begin{definition}[Routing network]\label{def:routing-network}\leanref{def:routing-network}
+Let $M\ge2$ be a power of two, and let $b_M=2\log M$ as in \cref{def:params}. The \emph{positions} are the integers $z\in\{0,\dots,M^2-1\}$, written $z=iM+j$ with row $i$ and column $j$ in $\{0,\dots,M-1\}$; bit $\beta$ of $z$ (counted from $0$, least significant first) is a column bit if $\beta<\log M$ and a row bit otherwise. For $0\le\beta\le b_M$, let $\mathsf{lo}_\beta(z)$ and $\mathsf{hi}_\beta(z)$ be $z$ with its bits $0,\dots,\beta-1$ cleared and set, respectively. A \emph{pair of dimension} $\beta<b_M$ is a set $\{z_0,z_1\}$ with bit $\beta$ of $z_0$ equal to $0$ and $z_1=z_0+2^\beta$.
+
+The \emph{tracks} are $\trk{comp}$ and $\trk{up}_{\beta,b}$, $\trk{dn}_{\beta,b}$ for $0\le\beta<b_M$ and $b\in\{0,1\}$, numbered $0$, $1+4\beta+b$ and $3+4\beta+b$; there are $\Dtr=1+4b_M$ of them (\cref{def:params}). A \emph{wire} is a pair $w=(\mathsf T,z)$ of a track and a position, and $\pos(w):=z$. The \emph{routing network} $\mathcal N_M$ is the directed graph on the $\Dtr M^2$ wires whose edges, the \emph{candidate edges}, are:
+\begin{itemize}[nosep]
+\item[(R0)] $(\trk{comp},z)\to(\trk{up}_{0,b},z)$ and $(\trk{dn}_{0,b},z)\to(\trk{comp},z)$, for every position $z$ and $b\in\{0,1\}$;
+\end{itemize}
+and, for every pair $\{z_0,z_1\}$ of dimension $\beta$ and all $b_1,b_2,b_3,b_4\in\{0,1\}$,
+\begin{itemize}[nosep]
+\item[(R1)] the \emph{turn} $(\trk{up}_{\beta,b_1},z_0)\to(\trk{dn}_{\beta,b_2},z_1)$;
+\item[(R2)] the \emph{ascent} $(\trk{up}_{\beta,b_1},z_{b_2})\to(\trk{up}_{\beta+1,b_3},z_{b_4})$, if $\beta+1<b_M$;
+\item[(R3)] the \emph{descent} $(\trk{dn}_{\beta+1,b_3},z_{b_4})\to(\trk{dn}_{\beta,b_1},z_{b_2})$, if $\beta+1<b_M$.
+\end{itemize}
+$\Pred(w)$ and $\Succ(w)$ are the candidate predecessors and successors of $w$, listed in increasing order of (track number, position). The \emph{use index} of an edge is $\use=b$ on $(\trk{comp},z)\to(\trk{up}_{0,b},z)$, $\use=0$ on $(\trk{dn}_{0,b},z)\to(\trk{comp},z)$, $\use=4+b_2$ on the turn, $\use=2b_4+b_3$ on the ascent and $\use=2b_2+b_1$ on the descent above. The \emph{canonical order} $\prec_M$ compares wires by $\key(w)$ lexicographically, then by track number, then by position, where
+\[
+\key(\trk{dn}_{\beta,b},z):=(\mathsf{lo}_\beta(z),0,-\beta),\qquad\key(\trk{comp},z):=(z,1,0),\qquad\key(\trk{up}_{\beta,b},z):=(\mathsf{hi}_\beta(z),2,\beta).
+\]
+\end{definition}
+
+A value travels up the ascending tracks of its position, turns inside the pair of the highest bit in which its position and its destination differ, and descends to its destination; the order $\prec_M$ places an ascending wire after the last position of the dyadic interval it can collect from, and a descending wire before the first position of the interval it can deliver to.
+
+The circuits we lay out are in the normal form of \cref{conv:ttc-normalize}: $\bar n$ input wires reading distinct bits of an input of $n$ bits, each read by a gate or an output, two constant wires, $\ngt$ gates in a topological order, each a table of arity one or two on earlier wires (an argument may repeat), and an output list of $o\ge1$ wires with repetitions allowed. The demand $\mathsf{dem}(w)$ of a wire $w$ and the demand count $\mathsf{dem}(C)$ are as in \cref{conv:ttc-normalize}. A \emph{layout} on $\mathcal N_M$ assigns to every wire $w$ one of: $\mathsf{zero}$; a constant; an input bit; or a gate, given by an input list of distinct elements of $\Pred(w)$ and a table on them; together with a list of output wires. By \cref{lem:routing}(A4) below, evaluating the wires in the order $\prec_M$ gives every wire a value on every input, and the layout computes the values of its output wires.
+
+\begin{theorem}[Routing layout]\label{lem:routing}\leanref{lem:routing}
+Let $M\ge2$ be a power of two.
+\begin{itemize}[nosep]
+\item[(A)] \emph{Shape.} $\mathcal N_M$, the orders of the lists $\Pred$ and $\Succ$, $\use$, $\key$ and $\prec_M$ depend only on $M$, and track numbers, positions and keys have $O(b_M)$ bits. Moreover:
+\begin{itemize}[nosep]
+\item[(A1)] every candidate edge $w'\to w$ keeps the position or flips exactly one of its bits; it keeps the position if $w$ is on $\trk{comp}$ or $\trk{up}_{0,\cdot}$, and flips at most bit $\beta$ if $w$ is on $\trk{up}_{\beta+1,\cdot}$ or $\trk{dn}_{\beta,\cdot}$;
+\item[(A2)] every wire has at most $6$ candidate predecessors and at most $6$ candidate successors;
+\item[(A3)] $\use$ is injective on the out-edges of every wire, with values in $\{0,\dots,5\}$;
+\item[(A4)] $\key$ increases strictly along every candidate edge, so $\prec_M$ is a topological order of $\mathcal N_M$ and $\mathcal N_M$ is acyclic;
+\item[(A5)] $\mathcal N_M$ has $\Dtr M^2$ wires and $(18b_M-12)M^2$ candidate edges.
+\end{itemize}
+\item[(B)] \emph{Layout.} A deterministic algorithm, given a circuit $C$ in normal form with $\mathsf{dem}(C)\le M^2$, outputs a layout $\lay(C)$ on $\mathcal N_M$ whose output wires are $(\trk{comp},M^2-o),\dots,(\trk{comp},M^2-1)$, in the order of the output list, such that:
+\begin{itemize}[nosep]
+\item[(B1)] every input of every gate is a candidate predecessor; hence every gate has at most $6$ inputs, each at its own position or at a position that differs in one bit, every wire is an input of at most $6$ gates, and $\use$ numbers these uses injectively;
+\item[(B2)] $\lay(C)$ computes $C$, outputs in order and repetitions included;
+\item[(B3)] in the \emph{sparse form}, every gate has at most two inputs and every wire is an input of at most two gates; in the \emph{full form}, every wire other than the input wires $(\trk{comp},z)$, $z<\bar n$, is a gate whose input list is all of $\Pred(w)$, in its fixed order. Both forms satisfy (B1) and (B2).
+\end{itemize}
+\item[(C)] \emph{Size cap.} If $C$ is the normal form of a circuit of size at most $\tau_f\ge1$, then $\mathsf{dem}(C)\le9\tau_f+2$; so (B) applies whenever $M\ge4\sqrt{\tau_f}$, which \cref{lem:dims} gives.
+\item[(D)] \emph{Offsets.} For every candidate edge $w'\to w$, $\pos(w')=\pos(w)\oplus\hat\Delta$ for an \emph{offset} $\hat\Delta\in\hat{\mathcal O}_M:=\{0,2^0,2^1,\dots,2^{b_M-1}\}$: the identity, the flip of column bit $\beta$ ($\hat\Delta=2^\beta$, $\beta<\log M$), or the flip of row bit $\beta-\log M$ ($\hat\Delta=2^\beta$, $\beta\ge\log M$). There are $1+b_M$ offsets, the same for every function.
+\end{itemize}
+\end{theorem}
+
+In the full form, the input lists are fixed by $M$, and the function enters only through $\bar n$, the input bits that the input wires read, the tables and $o$; in the sparse form the input lists are function data too. The shape is computed from $M$ with $O(M^2b_M)$ operations on $O(b_M)$-bit numbers, and the algorithm of (B) uses $O(M^2b_M+|C|)$ operations, as the proofs below count. We prove the theorem through three lemmas: the shape of the network, a normal form with fan-out two, and the routing of a forward matching.
+
+\begin{lemma}[Shape of the network]\label{lem:routing-shape}
+Parts (A1)--(A5) of \cref{lem:routing} hold.
+\end{lemma}
+
+\begin{proof}
+\emph{(A1).} Edges (R0) keep the position. A turn joins $z_0$ to $z_1=z_0\oplus2^\beta$ and ends on $\trk{dn}_{\beta,\cdot}$; an ascent or a descent joins two members of a pair of dimension $\beta$, so it keeps the position or flips bit $\beta$, and ends on $\trk{up}_{\beta+1,\cdot}$ or on $\trk{dn}_{\beta,\cdot}$.
+
+\emph{(A2).} The wire $(\trk{comp},z)$ has the two in-edges from $\trk{dn}_{0,\cdot}$; $(\trk{up}_{0,b},z)$ has one; $(\trk{up}_{\beta+1,b},z)$ has the four ascents from $\trk{up}_{\beta,\cdot}$ at the two members of its pair; and $(\trk{dn}_{\beta,b},z)$ has four descents if $\beta+1<b_M$, and two turns if bit $\beta$ of $z$ is $1$. Out-degrees are symmetric: $(\trk{comp},z)$ has two, $(\trk{dn}_{0,b},z)$ one, $(\trk{up}_{\beta,b},z)$ four ascents if $\beta+1<b_M$ and two turns if bit $\beta$ of $z$ is $0$, and $(\trk{dn}_{\beta+1,b},z)$ four descents. Every count is at most $4+2=6$.
+
+\emph{(A3).} The out-edges of $(\trk{comp},z)$ have uses $0$ and $1$, and $(\trk{dn}_{0,b},z)$ has one out-edge. A wire $(\trk{up}_{\beta,b_1},z)$ lies in exactly one pair of dimension $\beta$, as $z_{b_2}$ with $b_2$ the bit $\beta$ of $z$; its ascents are indexed by $(b_3,b_4)$, with uses $2b_4+b_3\in\{0,\dots,3\}$, and its turns, present only if $b_2=0$, by their target track, with uses in $\{4,5\}$. A wire $(\trk{dn}_{\beta+1,b_3},z)$ likewise fixes $b_4$, and its descents are indexed by $(b_1,b_2)$, with uses $2b_2+b_1$. So the uses at each wire are distinct.
+
+\emph{(A4).} The two members of a pair of dimension $\beta$ agree outside bit $\beta$, so $\mathsf{lo}_{\beta+1}$ and $\mathsf{hi}_{\beta+1}$ agree on them; moreover $\mathsf{lo}_{\beta+1}(z)\le\mathsf{lo}_\beta(z)$, $\mathsf{hi}_\beta(z)\le\mathsf{hi}_{\beta+1}(z)$ and $\mathsf{lo}_\beta(z_1)=\mathsf{hi}_\beta(z_0)+1$. Now check each rule. (R0): $\key(\trk{dn}_{0,b},z)=(z,0,0)<(z,1,0)=\key(\trk{comp},z)<(z,2,0)=\key(\trk{up}_{0,b},z)$, as $\mathsf{lo}_0(z)=\mathsf{hi}_0(z)=z$. Turn: the first coordinate rises from $\mathsf{hi}_\beta(z_0)$ to $\mathsf{lo}_\beta(z_1)=\mathsf{hi}_\beta(z_0)+1$. Ascent: it goes from $\mathsf{hi}_\beta(z_{b_2})$ to $\mathsf{hi}_{\beta+1}(z_{b_4})=\mathsf{hi}_{\beta+1}(z_{b_2})\ge\mathsf{hi}_\beta(z_{b_2})$, the second coordinate is $2$ on both sides, and if the first coordinates are equal the third rises from $\beta$ to $\beta+1$. Descent: it goes from $\mathsf{lo}_{\beta+1}(z_{b_4})=\mathsf{lo}_{\beta+1}(z_{b_2})\le\mathsf{lo}_\beta(z_{b_2})$, the second coordinate is $0$ on both sides, and if the first coordinates are equal the third rises from $-(\beta+1)$ to $-\beta$. So $\key$ increases strictly along every candidate edge. As $\prec_M$ refines the order of keys by a fixed tie-break that mentions no circuit, it is a topological order that depends only on $M$.
+
+\emph{(A5).} There are $\Dtr M^2$ wires. The rule (R0) gives $4M^2$ edges; the turns give $4$ per pair, $b_M$ dimensions of $M^2/2$ pairs, so $2b_MM^2$; the ascents and the descents give $16$ each per pair of the $b_M-1$ lower dimensions, so $16(b_M-1)M^2$. The total is $(18b_M-12)M^2$. All these objects are listed by $O(\Dtr M^2)$ operations on numbers of $O(b_M)$ bits, which gives the cost of the shape stated after \cref{lem:routing}.
+\end{proof}
+
+\begin{lemma}[Fan-out two and forward requests]\label{lem:routing-requests}
+Let $C$ be in normal form with $\mathsf{dem}(C)\le M^2$. There is a circuit $C'$ with exactly $\mathsf{dem}(C)$ nodes, namely the $\bar n$ input nodes, the two constants, the $\ngt$ gates, output copies $\mathsf{Out}_1,\dots,\mathsf{Out}_{o}$ ($\mathsf{Out}_k$ the identity on the $k$-th output wire) and, for each wire with $\mathsf{dem}(w)>2$, exactly $\mathsf{dem}(w)-2$ copy nodes, such that $(\mathsf{Out}_1,\dots,\mathsf{Out}_{o})$ computes $C$, every node has at most two arguments and at most two uses, and each argument of a gate or an output copy that read $w$ in $C$ reads $w$ or a copy of $w$. Place the nodes at the positions: the input nodes at $0,\dots,\bar n-1$, then the constants, then the gates and copies in a topological order of $C'$, then empty positions, and $\mathsf{Out}_1,\dots,\mathsf{Out}_{o}$ at $M^2-o,\dots,M^2-1$. Give the uses of each node distinct out-ports in $\{0,1\}$, and its arguments in-ports in $\{0,1\}$ (the first argument $0$, the second $1$, a single argument $0$). Then the \emph{requests} $(z,b)\to(z',b')$, one for each use, from out-port $b$ of the node at $z$ to in-port $b'$ of the node at $z'$, form a partial matching from out-ports to in-ports with $z<z'$ for every request.
+\end{lemma}
+
+\begin{proof}
+Wires with $\mathsf{dem}(w)\le2$ are unchanged. For a wire $w$ with $\mathsf{dem}(w)>2$, start with two free out-ports on $w$ and repeat $\mathsf{dem}(w)-2$ times: attach a new copy node to a free out-port, which uses it, and add the copy's two out-ports. Each step adds one free out-port, so $\mathsf{dem}(w)$ free out-ports remain; give the demands of $w$ (gate arguments and output copies) to them bijectively. By induction along this tree every copy has the value of $w$, which gives the claims on $C'$; every node offers two out-ports, each used at most once, and the number of nodes is $\mathsf{dem}(C)$. The placement fits as $\mathsf{dem}(C)\le M^2$. Every out-port is one use and every in-port one argument, so the requests form a partial matching. A request goes from a node to a node that reads it: sources come first, a copy comes after its parent, the placement is topological, and the output copies, which come last, have no uses; so $z<z'$. A gate that reads one wire twice has two requests, into its two in-ports.
+\end{proof}
+
+To lay out the requests recursively, we use the subnetworks of $\mathcal N_M$. For $0\le\beta<b_M$ and $0\le\tilde z<2^\beta$, the \emph{subnetwork} $(\beta,\tilde z)$ has the \emph{logical positions} $x\in\{0,\dots,2^{b_M-\beta}-1\}$, placed at the positions $2^\beta x+\tilde z$, and consists of the wires on the tracks $\trk{up}_{\beta',\cdot}$ and $\trk{dn}_{\beta',\cdot}$, $\beta'\ge\beta$, at the positions congruent to $\tilde z$ modulo $2^\beta$. The logical pair $\{2\bar x,2\bar x+1\}$ of $(\beta,\tilde z)$ is the pair $\{z_0,z_1\}$ of dimension $\beta$ with $z_0=2^{\beta+1}\bar x+\tilde z$, and logical position $\bar x$ of the child $(\beta+1,\tilde z+2^\beta b)$ is $z_b$. A \emph{request set} for $(\beta,\tilde z)$ is a set of tuples $(x,b,x',b')$ with $x<x'<2^{b_M-\beta}$ and $b,b'\in\{0,1\}$, such that the pairs $(x,b)$ are distinct and the pairs $(x',b')$ are distinct.
+
+\begin{lemma}[Routing a forward matching]\label{lem:routing-paths}
+For every request set $R$ of the subnetwork $(\beta,\tilde z)$ there are pairwise vertex-disjoint paths of candidate edges, one for each $(x,b,x',b')\in R$, from $(\trk{up}_{\beta,b},2^\beta x+\tilde z)$ to $(\trk{dn}_{\beta,b'},2^\beta x'+\tilde z)$, using only wires of the subnetwork. For the subnetwork $(0,0)$ they are found with $O(M^2b_M)$ operations.
+\end{lemma}
+
+\begin{proof}
+By downward induction on $\beta$. If $\beta=b_M-1$, there are two logical positions, every request is $(0,b,1,b')$, and its path is the turn $(\trk{up}_{\beta,b},z_0)\to(\trk{dn}_{\beta,b'},z_1)$ with $z_0=\tilde z$ and $z_1=\tilde z+2^\beta$; distinct requests have distinct ends.
+
+Let $\beta<b_M-1$. A request with $\lfloor x/2\rfloor=\lfloor x'/2\rfloor$ has $x=2\bar x$ and $x'=2\bar x+1$, and its path is the turn of that pair. For the others $\bar x:=\lfloor x/2\rfloor<\bar x':=\lfloor x'/2\rfloor$. Let $G$ be the bipartite multigraph with two copies of $\{0,\dots,2^{b_M-\beta-1}-1\}$ as sides and one edge $\bar x\to\bar x'$ for each such request. Each vertex has degree at most $4$, as a pair has four out-ports and four in-ports. By K\H{o}nig's edge-colouring theorem~\cite{Kon16}, a bipartite multigraph of maximum degree $\Delta$ has a proper edge colouring with $\Delta$ colours, found in time $O(|E|\log\Delta)$ when $\Delta$ is a power of two~\cite{Gab76}, so in linear time here; colour the edges of $G$ by $(b_4,b_3)\in\{0,1\}^2$. Pass a request coloured $(b_4,b_3)$ to the child $(\beta+1,\tilde z+2^\beta b_4)$ as $(\bar x,b_3,\bar x',b_3)$. The requests passed to one child form a request set: two of them with the same out-port $(\bar x,b_3)$ would have the same colour at the vertex $\bar x$, which the colouring forbids, and likewise for in-ports. By induction, the child has disjoint paths from $(\trk{up}_{\beta+1,b_3},z_{b_4})$ at $\bar x$ to $(\trk{dn}_{\beta+1,b_3},z_{b_4})$ at $\bar x'$. Prefix the ascent from $(\trk{up}_{\beta,b},2^\beta x+\tilde z)$ and append the descent to $(\trk{dn}_{\beta,b'},2^\beta x'+\tilde z)$; both are candidate edges of the pairs of $\bar x$ and $\bar x'$.
+
+The paths are disjoint: their wires of the tracks $\trk{up}_{\beta,\cdot}$ and $\trk{dn}_{\beta,\cdot}$ are the ends of the requests, which are distinct as $R$ is a request set, and their other wires lie in the two children, which are disjoint, and are disjoint within each child by induction. Each dimension costs a number of operations linear in its requests and wires, so $O(M^2b_M)$ operations in all for $(0,0)$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{lem:routing}]
+Part (A) is \cref{lem:routing-shape}. For (B), let $C'$ and its requests be as in \cref{lem:routing-requests}. They form a request set for the subnetwork $(0,0)$, whose logical positions are the positions; let the paths be those of \cref{lem:routing-paths}. The \emph{sparse form} of $\lay(C)$ is as follows. The wire $(\trk{comp},z)$ is the input bit or constant of a source node at $z$; the gate with the inputs $(\trk{dn}_{0,0},z)$ and, if binary, $(\trk{dn}_{0,1},z)$ and the node's table, for a gate; the identity on $(\trk{dn}_{0,0},z)$ for a copy or an output copy; and $\mathsf{zero}$ at an empty position. For every used out-port $(z,b)$ the wire $(\trk{up}_{0,b},z)$ is the identity on $(\trk{comp},z)$, every other wire of a path is the identity on its predecessor on the path, and all other wires are $\mathsf{zero}$. The paths are disjoint and avoid $\trk{comp}$, so each wire gets one assignment. All inputs are (R0) edges or path edges, which gives (B1) with (A2) and (A3).
+
+For (B2), evaluate in the order $\prec_M$ (\cref{lem:routing-shape}). By induction along $\prec_M$, the wire $(\trk{comp},z)$ has the value of the node of $C'$ at $z$, and every wire of the path of a request from $(z,b)$ has this value: the first wire copies $(\trk{comp},z)$, each further one copies its predecessor, and the in-port $(\trk{dn}_{0,b'},z')$ is the end of the request that serves argument $b'$ of the node at $z'$, which reads the right wire of $C'$ by \cref{lem:routing-requests}. So the output wires have the values $C(\vx)$. In the sparse form identity gates have one input, and every wire lies on at most one path with one successor, except $(\trk{comp},z)$, which feeds at most two out-ports.
+
+For the \emph{full form}, replace every assignment other than the input bits by a table on all of $\Pred(w)$ with the same value: an identity becomes a projection, $\mathsf{zero}$ and constants become constant tables, and a gate on $\trk{comp}$ becomes the table on $((\trk{dn}_{0,0},z),(\trk{dn}_{0,1},z))$ that applies its table to its first arguments. The wires with $\Pred(w)=\emptyset$, on $\trk{dn}_{b_M-1,\cdot}$ at positions whose top bit is $0$, become constants. All candidate predecessors precede $w$ in $\prec_M$ by (A4), so by induction along $\prec_M$ every wire has the same value as in the sparse form, which gives (B2); (B1) holds by (A2) and (A3). The costs are $O(|C|+M^2)$ for \cref{lem:routing-requests} and $O(M^2b_M)$ for the rest.
+
+For (C), the size of \cref{conv:model} counts every port and every gate, so $\bar n+\ngt+o\le\tau_f$; moreover $\sum_w\mathsf{dem}(w)\le2\ngt+o$. Hence $\mathsf{dem}(C)\le\bar n+2+\ngt+o+\sum_w\mathsf{dem}(w)\le6\tau_f+2\le9\tau_f+2\le16\tau_f\le M^2$ when $M\ge4\sqrt{\tau_f}$.
+
+For (D), by (A1) a candidate edge keeps the position or flips one bit $\beta$ of $z=iM+j$, which is bit $\beta$ of $j$ if $\beta<\log M$ and bit $\beta-\log M$ of $i$ otherwise.
+\end{proof}
+
+A single Bene\v{s} network over all positions would also connect every forward matching by disjoint paths, but its candidate graph has cycles (a candidate path can run from a position through the network to an earlier position and back), so no order that depends only on $M$ would be topological for the full form; one network for each depth of the circuit would make the number of tracks grow with the depth, while $\Dtr$ is fixed. The turns avoid both: a request turns inside the smallest dyadic interval that contains its two ends, which is why $\key$ increases.
+
+\subsection{Dimensions and the output matrix}\label{sec:tools-matrix}
+
+\paragraph{Setup.} From here on we fix the parameters of one instance of the FE scheme: its security parameter $\lamfe$, message length $\Nfe$ and size cap $\tau_f$, and its constants and dimensions as in \cref{def:params}. In particular $Y\ge32+\lceil\tau_f^{1/H}\rceil$, the number of shares is $h=Y^5$, and $\gamma<\alpha$. We also fix the level-$0$ pairing group, of order $p$, with the lengths $\ell_p$, $P_p$ and the scale $W$ of \cref{lem:group-params}. A function $f$ of size at most $\tau_f$ is laid out on $\mathcal N_M$ in the full form of \cref{lem:routing}.
+
+\begin{lemma}[Dimensions]\label{lem:dims}\leanref{lem:dims}
+\[
+4\sqrt{\tau_f}\le M\le2^{b+3}Y^{4\bar j(b+1)}\sqrt{\tau_f},\qquad M\le Y^H,\qquad n_G=M^{1-\alpha},\qquad M\le\lfloor n_G^{1+\tau}\rfloor,
+\]
+\[
+Mn_G\le M^{2-\gamma}\le2^{2b+6}Y^{8\bar j(b+1)}\tau_f^{1-1/J_0}.
+\]
+\end{lemma}
+
+\begin{proof}
+As $w_G\ge(16\tau_f)^{1/(2b+2)}$, $M=w_G^{b+1}\ge(16\tau_f)^{1/2}=4\sqrt{\tau_f}$. Since $Y$ is a power of two, so is $Y^{4\bar j}$, and there are two cases. If $Y^{4\bar j}\ge(16\tau_f)^{1/(2b+2)}$, then $w_G=Y^{4\bar j}$ and $M=Y^{4\bar j(b+1)}$. Otherwise $w_G<2(16\tau_f)^{1/(2b+2)}$ and $M<2^{b+1}(16\tau_f)^{1/2}=2^{b+3}\sqrt{\tau_f}$. In both cases $M\le2^{b+3}Y^{4\bar j(b+1)}\sqrt{\tau_f}$, as $Y,\tau_f\ge1$. In the first case $M\le Y^H$ because $H\ge H_{\min}\ge4\bar j(b+1)$; in the second, $\sqrt{\tau_f}\le Y^{H/2}$ (as $Y\ge\tau_f^{1/H}$) and $2^{b+3}\le Y^{H/2}$ (as $\log Y\ge5$ and $H/2\ge b+3$), so $M<Y^H$.
+
+Next, $n_G=w_G^b=M^{b/(b+1)}=M^{1-\alpha}$. As $b>1/\tau$, $n_G^{1+\tau}=w_G^{b+b\tau}\ge w_G^{b+1}=M$, and $M$ is an integer, so $M\le\lfloor n_G^{1+\tau}\rfloor$. Finally $Mn_G=M^{2-\alpha}\le M^{2-\gamma}$ as $\gamma<\alpha$. In the first case $M^{2-\gamma}\le M^2=Y^{8\bar j(b+1)}$. In the second, $M^{2-\gamma}<(2^{b+3})^{2-\gamma}\tau_f^{1-\gamma/2}\le2^{2b+6}\tau_f^{1-1/J_0}$, as $\gamma/2=1/J_0$. Both are at most the stated bound.
+\end{proof}
+
+The output matrix is the generator run on $M$ seeds under one public index, for each of $h$ independent indices, the \emph{shares}, and for many \emph{types}, one for each kind of coin that the construction reads; \cref{lem:template-counts} fixes the number $P_0$ of types.
+
+\begin{definition}[Output matrix]\label{def:output-matrix}\leanref{def:output-matrix}
+The \emph{output matrix} consists of $h$ independent indices $I_1,\dots,I_h\leftarrow\IdSamp(1^{n_G})$, one for each share $v\in[h]$, and of independent uniform tapes $\vu_{v,\iota,j}\in\{0,1\}^{q(n_G)}$, one for each share $v$, type $\iota\in[P_0]$ and column $j\in\{0,\dots,M-1\}$. The \emph{column seeds} are $\vsigma_{v,\iota,j}:=\SdSamp(1^{n_G},\pi(I_v);\vu_{v,\iota,j})$, and the array of share $v$ and type $\iota$ is $\mathbf S^{(v)}_\iota\in\{0,1\}^{M\times M}$,
+\[
+S^{(v)}_\iota(i,j):=G_{I_v}(\vsigma_{v,\iota,j})_{i+1}=T_{I_v}(\vu_{v,\iota,j})_{i+1}\qquad(0\le i,j<M),
+\]
+defined since $M\le\lfloor n_G^{1+\tau}\rfloor$ (\cref{lem:dims}). We write $S^{(v)}_\iota(z)$ for the entry at the position $z=iM+j$. The encryptor samples the tapes and computes the $hP_0M$ column seeds; it never computes the arrays.
+\end{definition}
+
+A wire reads its coins at its own position, and a gate reads its inputs' coins at offsets (\cref{lem:routing}(D)). The next lemma shows that a read at an offset is again an output of the generator on a column seed, with permuted rows and columns, so that the bilinear decomposition of \cref{sec:bilinear} applies to it with the same compiled wiring.
+
+\begin{lemma}[Local access]\label{lem:local-randomness}\leanref{lem:local-randomness}
+Let $v\in[h]$, $\iota\in[P_0]$ and $\hat\Delta\in\hat{\mathcal O}_M$, and write $\hat\Delta=\hat\Delta_rM+\hat\Delta_c$, where $\hat\Delta_r$ is $0$ or a power of two below $M$ (a row flip) and $\hat\Delta_c$ likewise (a column flip), at most one of them nonzero. For $0\le i'<M$ let $a_1(i'),\dots,a_d(i')\in[n_G]$ and $\mathsf{tab}_{i'}$ be the addresses and the table of $\Wire(I_v,i'+1)$. Then for all $0\le i,j<M$,
+\[
+S^{(v)}_\iota\bigl((iM+j)\oplus\hat\Delta\bigr)=\mathsf{tab}_{i\oplus \hat\Delta_r}\Bigl(\sigma_{v,\iota,j\oplus \hat\Delta_c}\bigl(a_1(i\oplus \hat\Delta_r)\bigr),\dots,\sigma_{v,\iota,j\oplus \hat\Delta_c}\bigl(a_d(i\oplus \hat\Delta_r)\bigr)\Bigr).
+\]
+So reading type $\iota$ at the offset $\hat\Delta$ is the public map $i\mapsto i\oplus \hat\Delta_r$ of the row, followed by the wiring at that row, applied to the column seeds permuted by the public permutation $j\mapsto j\oplus \hat\Delta_c$; the same type and column always give the same seed. For each of the $P_0(1+b_M)$ pairs of a type and an offset, the array $(i,j)\mapsto S^{(v)}_\iota((iM+j)\oplus\hat\Delta)$ is thus given by the $d$ maps $i\mapsto a_q(i\oplus \hat\Delta_r)$ from rows to $[n_G]$ and the tables $\mathsf{tab}_{i\oplus \hat\Delta_r}$, all read from the one compiled wiring $\mathsf{cw}_M(I_v)$, and by the seed array $(\vsigma_{v,\iota,j\oplus \hat\Delta_c})_j$.
+\end{lemma}
+
+\begin{proof}
+Since $\hat\Delta$ flips one row bit or one column bit (\cref{lem:routing}(D)), $(iM+j)\oplus\hat\Delta=(i\oplus \hat\Delta_r)M+(j\oplus \hat\Delta_c)$. By \cref{def:output-matrix}, the entry there is output $(i\oplus \hat\Delta_r)+1$ of $G_{I_v}$ on the seed $\vsigma_{v,\iota,j\oplus \hat\Delta_c}$, which by \cref{def:sprg} is the stated table applied to the stated bits. The rows of $\mathsf{cw}_M(I_v)$ are $\Wire(I_v,1),\dots,\Wire(I_v,M)$ (\cref{def:compiled-wiring}).
+\end{proof}
+
+The offsets that a cell reads depend only on $M$, not on the function, so the encryptor needs no data of the layout to compute the column seeds; what it computes is fixed in \cref{sec:fe}.
+
+\subsection{The garbled circuit with pads in the exponent}\label{sec:tools-garbling}
+
+We garble the laid-out circuit of $f$ so that the decryptor can evaluate it from target-group elements alone. It is Yao's garbled circuit~\cite{Yao86} with the colour bits of~\cite{BMR90} (point and permute), but the pad of a label is linear in the label, in the exponent: a label holds two integer words $\vv$, its pad stream is $\vv^\top\mB$ for a matrix $\mB$ with two rows that the encryptor draws and sends in the exponent, and each row of a gate is an integer. Label-linear pads in a group exponent are known for Yao's garbling outside FE~\cite{GHV10,HvdHJ25} (see also~\cite{BHHO08}, and~\cite{AIK11,IW14,LL20} for garbling evaluated in the exponent). Taking the garbling's coins from a structured-seed PRG inside FE decryption follows~\cite{JLS22,RVV24}; here every wire reads its coins at its own position of the output matrix.
+
+\begin{definition}[Garbled circuit with pads in the exponent]\label{def:exp-garbling}\leanref{def:exp-garbling}
+Let $f$ be laid out on $\mathcal N_M$ in the full form, with the use indices $\use$ of \cref{def:routing-network}.
+
+\textbf{Pad matrix.} Put $\ell_m:=2\ell_p+1$, $w_B:=6\cdot32\cdot\ell_m$ and $N_B:=2w_B\ell_p$. The encryptor reads $N_B$ fresh fair bits as a matrix $\mB\in\Z^{2\times w_B}$ of nonnegative $\ell_p$-bit integers and sends $\gp{\mB}{2}$ in the level-$0$ group. The matrix $\mB$ is new randomness of the encryptor, independent of the setup matrices of every level. Its bits join the message: $\xext:=(\vx,\mathsf{raw}(\mB))\in\{0,1\}^{\Nfe+N_B}$.
+
+\textbf{Labels.} Each of the $\Dtr M^2$ wires $w$, unused ones included, has two label vectors $\vv_{w,0},\vv_{w,1}\in\Z^2$ with entries in $[0,2^{\ell_p})$, and a mask $\psi_w\in\{0,1\}$. Each of their $4\ell_p+1$ bits is the XOR over the shares of the output-matrix bits at the wire's own position: there are $\Dtr(4\ell_p+1)$ types reserved for these bits, one for each track and bit, and the bit of type $\iota$ of the wire $w$ is $\bigoplus_{v=1}^hS^{(v)}_\iota(\pos(w))$. The label of the value $b$ is $\lab_w(b):=(\vv_{w,b},b\oplus\psi_w)$, written as $\ell_m$ bits (the two words, then the colour), and its pad stream is $\vv_{w,b}^\top\mB\in\Z^{1\times w_B}$.
+
+\textbf{Rows.} Let $w$ be a gate with inputs $w_1,\dots,w_q$, the list $\Pred(w)$ ($q\le6$), and table $\mathsf{tab}_w$. For a colour tuple $\tilde{\mathbf b}\in\{0,1\}^q$ put $b_{j'}:=\tilde b_{j'}\oplus\psi_{w_{j'}}$ and $b_{\mathsf{out}}:=\mathsf{tab}_w(b_1,\dots,b_q)$. For $j'\in[q]$ and a label bit $l'\in[\ell_m]$, the column of $\mB$ assigned to input $j'$ is
+\[
+\col_{w,j'}(\tilde{\mathbf b},l'):=\bigl(32\,\use(w_{j'}\to w)+\mathsf{num}(\tilde{\mathbf b}_{-j'})\bigr)\ell_m+l',
+\]
+where $\mathsf{num}(\tilde{\mathbf b}_{-j'})<32$ is the number whose binary digits are the colours of the other inputs, padded with zeros to five digits. The row of $w$ at $\tilde{\mathbf b}$ and $l'$ is the integer
+\begin{equation}\label{eq:exp-row}
+\varrho_{w,\tilde{\mathbf b},l'}:=\mathsf{bit}_{l'}\bigl(\lab_w(b_{\mathsf{out}})\bigr)+\sum_{j'=1}^{q}\vv_{w_{j'},b_{j'}}^\top\mB\bigl[:,\col_{w,j'}(\tilde{\mathbf b},l')\bigr].
+\end{equation}
+
+\textbf{Cells.} The \emph{cell} at the position $z$ has $A_m:=\Dtr(65\ell_m+1)$ scalars: for each of the $\Dtr$ wires $w$ at $z$, $\ell_m$ scalars for the bits of the active label of $w$ if $w$ is an input wire (the label of the bit of $\vx$ that it reads), $64\ell_m$ scalars for the rows $\varrho_{w,\tilde{\mathbf b},l'}$ if $w$ is a gate, and one scalar for $\psi_w$ if $w$ is an output wire (once, even if the output list reads it several times). Unused scalars are $0$. We write $\varrho$ for any of these $A_mM^2$ integers.
+\end{definition}
+
+On an input $\vx$, the \emph{active} label and label vector of a wire are those of its value on $\vx$, the other ones are \emph{inactive}, and the active row of a gate is the one at the active colours of its inputs. A label vector, a use of its wire and a tuple of the other colours determine one row, and distinct uses of a wire get disjoint ranges of columns, since $\use$ is injective on the out-edges of the wire (\cref{lem:routing}(A3)). Vectors of different wires, and the two vectors of one wire, may share a column. The security proof uses this to make the rows of one inactive label vector pseudorandom at once (\cref{lem:exp-garbling-hybrid}).
+
+\begin{lemma}[Evaluation in the exponent]\label{lem:exp-garbling-correct}\leanref{lem:exp-garbling-correct}\footnote{The Lean statement assumes the ordering property of the routing network that its version of \cref{lem:routing} proves for every network size.}
+Given $\gp{\varrho}{T}$ for every scalar of every cell, $\gp{\mB}{2}$ and the public layout, the decryptor recovers the active label of every wire, gate by gate, and the value $f(\vx)$. This holds on every tape, also when raw labels coincide or residues modulo $p$ collide.
+\end{lemma}
+
+\begin{proof}
+At an input wire, the scalars are the bits of its active label; since $p>2$, the elements $\gp{0}{T}$ and $\gp{1}{T}$ differ, and comparing with them reads each bit. The masks of the output wires are read in the same way. Go through the gates in the order $\prec_M$; by \cref{lem:routing}(A4) the inputs of a gate precede it. Let $w$ be a gate whose inputs have the active labels $(\vv^*_{j'},\tilde b^*_{j'})$. The colours $\tilde{\mathbf b}^*$ select the row; by the definition of the colours, $b_{j'}=\tilde b^*_{j'}\oplus\psi_{w_{j'}}$ is the active value of $w_{j'}$, so $b_{\mathsf{out}}$ is the active value of $w$. For each $l'$ the decryptor computes $\gp{\sum_{j'}(\vv^*_{j'})^\top\mB[:,\col_{w,j'}(\tilde{\mathbf b}^*,l')]}{T}$ by pairing $\gp{1}{1}$ with the entries of $\gp{\mB}{2}$ and raising to the integer entries of $\vv^*_{j'}$, divides $\gp{\varrho_{w,\tilde{\mathbf b}^*,l'}}{T}$ by it, and obtains $\gp{\mathsf{bit}_{l'}(\lab_w(b_{\mathsf{out}}))}{T}$, which it reads by comparison with $\gp{0}{T}$ and $\gp{1}{T}$. This gives the active label of $w$. At an output wire, the colour XOR the mask is its value, and the output wires have the values $f(\vx)$ by \cref{lem:routing}(B2). Each step uses only identities of exponents modulo $p$ and the fact that a bit is $0$ or $1$, so it holds on every tape.
+\end{proof}
+
+The decryptor is not given $\gp{\varrho}{T}$ directly. Each row is revealed as $y=\varrho+\omega$ for a large random integer $\omega$, together with $\gp{\omega}{T}$: noise flooding (smudging). Opening a clear value minus a key in $\G_T$ with smudging noise is as in~\cite[Sec.~2.1 and Fig.~8]{GJLS21}, which however extracts the small exponent; here no exponent is extracted.
+
+\begin{definition}[Masked rows]\label{def:open-power}\leanref{def:open-power}
+Put $L_\omega:=2\ell_p+2W^4+8$ and $L_y:=L_\omega+\lceil\log(h+1)\rceil$. For each scalar $\varrho$ of the cell at the position $z$ and each share $v\in[h]$, let $\omega_v\in[0,2^{L_\omega})$ be the integer whose bits are the output-matrix bits $S^{(v)}_\iota(z)$ of $L_\omega$ types reserved for this scalar, read at the unshifted position $z$ ($A_mL_\omega$ types in all). Put
+\[
+\omega:=\omega_1+\cdots+\omega_h\ \ (\text{an integer sum}),\qquad y:=\varrho+\omega .
+\]
+The decryptor obtains the $L_y$ bits of $y$ as the values of encoded formulas (\cref{sec:tools-formulas}) and $\gp{\omega}{T}$ from its aggregate column (\cref{lem:pattern-forms}), and forms $\gp{\varrho}{T}=\gp{y}{T}/\gp{\omega}{T}$. Each cell has $\nf:=A_mL_y$ such bits.
+\end{definition}
+
+\begin{lemma}[Range of a row]\label{lem:open-power-range}\leanref{lem:open-power-range}
+For every scalar, $0\le\varrho<2^{2\ell_p+4}$ and $0\le y<2^{L_y}$. The decryptor computes $\gp{\varrho}{T}$ from $y$ and $\gp{\omega}{T}$ without a discrete logarithm.
+\end{lemma}
+
+\begin{proof}
+A scalar is a bit, $0$, or a row \eqref{eq:exp-row}, which is a bit plus at most $6$ products $\vv^\top\mB[:,t']$ of two vectors with entries in $[0,2^{\ell_p})$, each below $2\cdot2^{2\ell_p}$. So $0\le\varrho<1+12\cdot2^{2\ell_p}\le2^{2\ell_p+4}$. As $2\ell_p+4\le L_\omega$ and $\omega\le h(2^{L_\omega}-1)$, we get $y<2^{L_\omega}+h2^{L_\omega}=(h+1)2^{L_\omega}\le2^{L_y}$. From the integer $y$ the decryptor computes $\gp{y}{T}$ by exponentiation and divides by $\gp{\omega}{T}$.
+\end{proof}
+
+\subsection{Formulas and their encoding}\label{sec:tools-formulas}
+
+Every bit of every masked row $y$ is a function of the message bits and of output-matrix bits at the cell's position and its neighbours. We write it as a small formula and encode the formula in degree three. No group law and no seed sampler appear in the formulas.
+
+\begin{definition}[Variables of a cell]\label{def:local-variables}\leanref{def:local-variables}
+The variables of the cell at the position $z$ are the bits of $\xext$, the \emph{global} variables, and the following \emph{local} variables: the $4\ell_p+1$ bits of the label vectors and the mask of each wire at the position $z\oplus\hat\Delta$, for every offset $\hat\Delta\in\hat{\mathcal O}_M$; and every bit of every word $\omega_v$ of every scalar of the cell. A local variable has \emph{additive shares} over $\F_2$, one for each share $v\in[h]$: the bit of type $\iota$ of a wire at $z\oplus\hat\Delta$ has the shares $S^{(v)}_\iota(z\oplus\hat\Delta)$, $v\in[h]$; a bit of $\omega_v$ has the share $v$ equal to its output-matrix bit and the other shares $0$. Each local variable has a \emph{type-and-offset pair}, the type of its bits and the offset at which they are read, which does not depend on the share (the bits of $\omega_1,\dots,\omega_h$ of one type have the same pair and differ in the share that is nonzero); there are
+\[
+\Jloc:=(1+b_M)\Dtr(4\ell_p+1)+A_mL_\omega
+\]
+such pairs.
+\end{definition}
+
+\begin{lemma}[Formulas]\label{lem:formula}\leanref{lem:formula}
+Put $\Zlen:=2^{16}(1+L_y+h+\ell_p)$, $D_*:=384+128\lceil\log\Zlen\rceil$ and $s_0:=2^{D_*+1}$. Every bit of every $y$ of every cell is computed by an AND/NOT formula in the variables of the cell, with leaves variables or constants, of depth at most $D_*$ and size at most $s_0$. The formula is printed from the position and the layout data of the wires that its scalar mentions, in time polynomial in $s_0$ and $M$.
+\end{lemma}
+
+\begin{proof}
+Fix a cell and one of its scalars. The identities of all operands are fixed when the cell is compiled, so we treat them as constants. We give a circuit of fan-in two of depth at most $D_*$; unfolding it into a formula gives size at most $2^{D_*+1}=s_0$.
+
+\emph{Selections.} By \cref{lem:routing}(D) every wire that the scalar mentions lies at $z\oplus\hat\Delta$ for some $\hat\Delta\in\hat{\mathcal O}_M$, so its label bits and mask are local variables. At a row \eqref{eq:exp-row} the colour tuple $\tilde{\mathbf b}$ is a constant, and $b_{j'}=\tilde b_{j'}\oplus\psi_{w_{j'}}$ is a literal. A word of $\vv_{w_{j'},b_{j'}}$ is a selection between two words by $b_{j'}$, two conjunctions and a disjunction per bit. The value $b_{\mathsf{out}}=\mathsf{tab}_w(b_1,\dots,b_q)$, a table on at most six inputs, is a disjunction of at most $64$ conjunctions of six literals, and the label bit is a selection by $b_{\mathsf{out}}$ (or $b_{\mathsf{out}}\oplus\psi_w$ for the colour). Active source labels need a message bit or constant and the mask. All this has AND/NOT depth below $256$.
+
+\emph{Summands.} The integer $y$ is the label bit, plus at most $12$ products of an $\ell_p$-bit word of a label vector and an $\ell_p$-bit entry of $\mB$, whose bits are global variables, plus $\omega_1,\dots,\omega_h$. Each product is the sum of $\ell_p$ shifted partial products, each of AND depth one. So $y$ is the sum of at most $n_{\mathsf s}:=12\ell_p+h+1$ words, which we extend to $L_y$ bits; since $y<2^{L_y}$ (\cref{lem:open-power-range}), we may compute modulo $2^{L_y}$ and drop every carry beyond $L_y$ bits.
+
+\emph{Carry-save rounds.} Replace three words by their bitwise sum and their shifted majority, which takes AND/NOT depth at most $16$. A round on $n''\ge3$ words leaves $n''-\lfloor n''/3\rfloor$, and $n''-\lfloor n''/3\rfloor-2\le\frac23(n''-2)$; as $n_{\mathsf s}\le\Zlen$, $4(1+\lceil\log\Zlen\rceil)$ rounds leave two words, in depth at most $64(1+\lceil\log\Zlen\rceil)$.
+
+\emph{Last addition.} Bit $\beta'$ of the sum of two words is the XOR of their bits $\beta'$ and of the carry into $\beta'$, which is the OR over the lower bits of ``a carry is generated there and propagated through every bit in between''. With balanced trees this takes depth below $64(1+\lceil\log\Zlen\rceil)$, as $L_y\le\Zlen$.
+
+In total, with the partial products inside the first $256$, the depth is below $256+128(1+\lceil\log\Zlen\rceil)=D_*$. Printing takes time polynomial in the size of the formula and in the size of the layout data it reads.
+\end{proof}
+
+Each formula is encoded by a randomized encoding of degree three in the style of~\cite{IK00}: a path-sum graph, randomized by matrices on both sides. In this subsection we work over $\F_2$.
+
+\begin{lemma}[Encoding of formulas]\label{lem:formula-encoding}\leanref{lem:formula-encoding}
+Let $\phi$ be an AND/NOT formula of size at most $s_0$ whose leaves are variables or constants, and put $l:=2s_0$. There is a matrix $\mathbf H_0=[\mathbf N\mid\boldsymbol\vartheta]\in\F_2^{(l-1)\times l}$ such that $\mathbf N$ is unit upper triangular, every entry of $\mathbf H_0$ is a constant or one variable of $\phi$, and for every assignment the solution $\boldsymbol\epsilon:=\mathbf N^{-1}\boldsymbol\vartheta$ has first entry $\epsilon_1=\phi$.
+\end{lemma}
+
+\begin{proof}
+We build a directed acyclic graph with a source and a sink, edges weighted by constants or variables, whose \emph{path sum} (over $\F_2$, the sum over source-to-sink paths of the products of the weights) is $\phi$. A leaf is one edge from a new source to a new sink, weighted by the leaf. For an AND, join the sink of the first graph to the source of the second by an edge of weight $1$; the path sums multiply. For a NOT, add a new source and a new sink, an edge of weight $1$ from the new source to the old source, one from the old sink to the new sink, and one directly from the new source to the new sink; the path sum becomes $1+\phi$. Every step joins distinct vertices, so there are no parallel edges, and a formula of size $S$ gives at most $2S\le l$ vertices (two per leaf and per NOT). The source is the only vertex without in-edges and the sink the only one without out-edges, so a topological numbering puts the source first and the sink last; pad with isolated vertices, numbered just before the sink, to exactly $l$ vertices.
+
+For each vertex $i<l$ let $\epsilon_i$ be the path sum from $i$ to the sink. Then $\epsilon_i=\sum_{i\to i'}w_{ii'}\epsilon_{i'}$ with $\epsilon_l=1$, that is, $\epsilon_i+\sum_{i\to i'<l}w_{ii'}\epsilon_{i'}=w_{il}$ (with $w_{il}=0$ if there is no edge). Let $\mathbf N$ have $1$ on the diagonal and $w_{ii'}$ at $(i,i')$ for the edges $i\to i'$, $i'<l$, and let $\vartheta_i:=w_{il}$. Edges go forward, so $\mathbf N$ is unit upper triangular, and each entry is $0$, $1$ or one edge weight. Back substitution shows that the unique solution of $\mathbf N\boldsymbol\epsilon=\boldsymbol\vartheta$ is the vector of path sums, and $\epsilon_1$, the path sum from the source, is $\phi$.
+\end{proof}
+
+The proof computes $\mathbf H_0$ from $\phi$ in time polynomial in $s_0$.
+
+\begin{lemma}[Masking the system]\label{lem:triangular-mask}\leanref{lem:triangular-mask}
+Let $\mathbf H_0=[\mathbf N\mid\boldsymbol\vartheta]$ be as in \cref{lem:formula-encoding} at some assignment, with solution $\boldsymbol\epsilon$. Let $\mathbf U_0\in\F_2^{(l-1)\times(l-1)}$ be unit upper triangular with uniform independent entries above the diagonal, and $\boldsymbol\zeta\in\F_2^{l-1}$ with $\zeta_1=0$ and uniform independent other entries, independent of $\mathbf U_0$; put
+\[
+\mathbf V_0:=\begin{pmatrix}\mathbf I&\boldsymbol\zeta\\0&1\end{pmatrix},\qquad\mathbf Z_0:=\mathbf U_0\mathbf H_0\mathbf V_0 .
+\]
+Then $\mathbf Z_0=[\mathbf U_0\mathbf N\mid\mathbf U_0\mathbf N(\boldsymbol\epsilon+\boldsymbol\zeta)]$, where $\mathbf U_0\mathbf N$ is uniform among the unit upper triangular matrices, $\boldsymbol\epsilon+\boldsymbol\zeta$ is uniform among the vectors with first entry $\epsilon_1=\phi$, and the two are independent. So $\phi$ is the first entry of the solution of the system $\mathbf Z_0$, and the law of $\mathbf Z_0$ depends only on $\phi$.
+\end{lemma}
+
+\begin{proof}
+$\mathbf H_0\mathbf V_0=[\mathbf N\mid\mathbf N\boldsymbol\zeta+\boldsymbol\vartheta]=[\mathbf N\mid\mathbf N(\boldsymbol\zeta+\boldsymbol\epsilon)]$, as $\boldsymbol\vartheta=\mathbf N\boldsymbol\epsilon$. The unit upper triangular matrices form a group, and right multiplication by $\mathbf N$ permutes it, so $\mathbf U_0\mathbf N$ is uniform. The vector $\boldsymbol\zeta$ is independent of $\mathbf U_0$, so $\boldsymbol\epsilon+\boldsymbol\zeta$ is independent of $\mathbf U_0\mathbf N$, with first entry $\epsilon_1$ and uniform other entries.
+\end{proof}
+
+\subsection{Sharing the encoding}\label{sec:tools-sharing}
+
+The masks of the encoding and the local variables are XORs over the $h$ shares, and the message is shared once. We now write each entry of an encoded matrix $\mathbf Z_0$ as a sum of terms, each of which involves one share triple, and connect the terms of each share by a tree of fresh output-matrix bits, so that every emitted bit depends on few output-matrix bits and the emitted bits can be simulated when one share is uniform (\cref{lem:one-share-sim}).
+
+\begin{definition}[Sharing]\label{def:sharing}\leanref{def:sharing}
+The encryptor shares $\xext$ additively, once for all cells: $\xext^{(1)},\dots,\xext^{(h-1)}$ are uniform and independent, and $\xext^{(h)}:=\xext\oplus\xext^{(1)}\oplus\cdots\oplus\xext^{(h-1)}$; we write $\xext^\oplus$ for their concatenation. In the cell at the position $z$, apply \cref{lem:formula-encoding,lem:triangular-mask} to each of the $\nf$ formulas of \cref{lem:formula}.
+\begin{itemize}[nosep]
+\item Each entry of $\mathbf U_0$ above the diagonal and each $\zeta_i$, $i\ge2$, is the XOR of its shares, the bits $S^{(v)}_\iota(z)$ of a type $\iota$ of its own ($l^2$ types per share and formula suffice). Constants, the diagonal of $\mathbf U_0$, $\zeta_1$ and the identity part of $\mathbf V_0$ are given to share $1$, and the other shares are $0$. This gives $\mathbf U_0=\sum_v\mathbf U^{(v)}$ and $\mathbf V_0=\sum_v\mathbf V^{(v)}$.
+\item Each entry $H_{i_3i_4}$ of $\mathbf H_0$ is split into the bits $H^{(v,\varkappa)}_{i_3i_4}$, $v\in[h]$, at the \emph{formal places} $\varkappa\in\{0,\dots,\Jloc\}$. Place $0$ holds the constant (in share $1$) or, for a global variable $\hat x_e$, the shares $\hat x^{(v)}_e$. Place $\varkappa\ge1$ holds, if the entry is the local variable with the type-and-offset pair $\varkappa$, its shares (all shares for a wire bit; only share $v$ for a bit of $\omega_v$). All other places hold $0$.
+\end{itemize}
+Then $\sum_{v,\varkappa}H^{(v,\varkappa)}_{i_3i_4}=H_{i_3i_4}$. The output-matrix bit that share $v$ reads at a formal place is fixed by the place, whatever the entry, so every cell reads the same types at the same offsets.
+\end{definition}
+
+\begin{definition}[Connector trees]\label{def:connector-trees}\leanref{def:connector-trees}
+Fix a cell and one of its formulas, with $\mathbf Z_0=\mathbf U_0\mathbf H_0\mathbf V_0$. For an entry $(i_1,i_2)$ of $\mathbf Z_0$, the \emph{terms} are the tuples $(i_3,i_4,\varkappa,v_1,v_2,v_3)\in[l-1]\times[l]\times\{0,\dots,\Jloc\}\times[h]^3$, with the \emph{initial bit} $U^{(v_1)}_{i_1i_3}H^{(v_2,\varkappa)}_{i_3i_4}V^{(v_3)}_{i_4i_2}$; by \cref{def:sharing}, $Z_0[i_1,i_2]$ is the sum of the initial bits. For each share $v$, list the terms whose share triple contains $v$, once each, in a fixed order; attach a new \emph{connector} vertex to each listed term by an edge, and join consecutive connectors by edges. This is a tree whose leaves are the listed terms; each of its edges holds a fresh output-matrix bit of share $v$ at this cell, of a type of its own. The \emph{emitted bit} of a term or a connector is
+\begin{equation}\label{eq:emitted}
+\chi:=(\text{its initial bit, or }0\text{ for a connector})\oplus\bigoplus_{\text{edges at it}}(\text{the bit of the edge}).
+\end{equation}
+\end{definition}
+
+A term lies in at most three trees, one for each share in its triple, and has at most three incident edges; a connector has at most three. So an emitted bit depends on at most six output-matrix bits (three factors and three edges) and on at most one bit of a share of $\xext$, and a bit of a word $\omega_v$ on one output-matrix bit.
+
+\begin{lemma}[Recombination]\label{lem:share-correct}\leanref{lem:share-correct}
+For every entry of $\mathbf Z_0$, the XOR of the emitted bits of its terms and connectors is the entry. Hence, from all emitted bits of a formula, the decryptor recovers $\mathbf Z_0$, solves its triangular system and reads the formula bit; this holds for every value of the output-matrix bits.
+\end{lemma}
+
+\begin{proof}
+Every edge bit occurs in \eqref{eq:emitted} at both ends of its edge and cancels, and connectors have initial bit $0$; so the XOR is the sum of the initial bits, which is the entry. The rest is \cref{lem:triangular-mask}.
+\end{proof}
+
+\begin{lemma}[Counts]\label{lem:template-counts}\leanref{lem:template-counts}
+Put $J_l:=(l-1)l$ and $J':=J_l(1+\Jloc)$. At every cell, each share uses the same
+\[
+P_0:=\Dtr(4\ell_p+1)+A_mL_\omega+\nf\bigl(l^2+J_l\bigl(2J'(h^3-(h-1)^3)-1\bigr)\bigr)
+\]
+types: the label vectors and masks, the words $\omega_v$, and for each formula the free entries of $\mathbf U_0,\boldsymbol\zeta$ and the edges of its trees. A \emph{template} is one emitted bit \eqref{eq:emitted} or one bit of one word $\omega_v$, at a fixed place of a cell, the same at all cells; each cell has $t_0:=t_e+t_\omega$ templates, where
+\[
+t_e:=\nf J_lJ'\bigl(h^3+h(h^3-(h-1)^3)\bigr),\qquad t_\omega:=A_mL_\omega h .
+\]
+\end{lemma}
+
+\begin{proof}
+An entry of $\mathbf Z_0$ has $(l-1)\,l\,(1+\Jloc)\,h^3=J'h^3$ terms, of which $J'(h^3-(h-1)^3)$ have a triple containing a given share $v$; the tree of $v$ for this entry therefore has that many connectors and $2J'(h^3-(h-1)^3)-1$ edges. A formula has $J_l$ entries, and the free entries of $\mathbf U_0$ and $\boldsymbol\zeta$ number $(l-1)(l-2)/2+l-2<l^2$. Adding the $\Dtr(4\ell_p+1)$ types of the wires and the $A_mL_\omega$ types of the words gives $P_0$ (the wire types are read at $1+b_M$ offsets, but count once as types). An entry has $J'h^3$ terms and $hJ'(h^3-(h-1)^3)$ connectors, and a cell has $\nf J_l$ entries, which gives $t_e$; the words give $A_m$ scalars times $L_\omega$ bits times $h$ shares.
+\end{proof}
+
+\begin{remark}[Why XOR over many indices costs no FE combiner]\label{rem:xor-cost}
+\cite[Sec.~2.3, Idea~1]{RVV24} consider combining independent indices by XOR and reject it for their construction: there the XOR would be part of the decompression of the structured-seed PRG, whose degree must stay constant, while sub-exponential security needs a polynomial number of indices; they combine three indices and add an FE combiner~\cite{JMS20}. Here $h=Y^5$ indices cost only factors polynomial in $Y$, for two reasons.
+\begin{enumerate}[nosep,label=(\arabic*)]
+\item \emph{Locality enters only through single indices.} The bilinear decomposition (\cref{sec:bilinear}) acts on the templates of \cref{lem:template-counts}, each a function of at most six output-matrix bits (padded to exactly six in \cref{lem:pattern-forms}), and each of these is an output of one index, of arity $d$; so a template has $k=6d$ addresses and $2^k$ pattern indicators (\cref{lem:pattern-forms}), at a cost exponential in $d$ only. Each term involves a triple of shares, which gives the factor $h^3$ in the number $J'h^3$ of terms of an entry; $h$ also enters $J'$ through the order $l$: it enters the formula depth $D_*$ logarithmically, through $\Zlen$, and so $l$ polynomially, with a degree that does not depend on $H$.
+\item \emph{The XOR of the shares of a coin is not computed by formula gates.} A wire bit is one variable of the formulas (\cref{def:local-variables}); its $h$ shares are placed at the formal place of its type-and-offset pair (\cref{def:sharing}), and they recombine when the decryptor XORs the emitted bits (\cref{lem:share-correct}). What the formulas sum over the shares is only the $h$ words $\omega_v$ (\cref{lem:formula}).
+\end{enumerate}
+So the XOR over indices is never part of the underlying structured-seed generator or of a formula of bounded degree, and no FE combiner or amplifier is needed. Outside the FE scheme, the primitives of~\cite{BV15} use the fully secure PRG of \cref{rem:prg-from-hypothesis}, which XORs the outputs of single steps of the PRG in circuits evaluated in the clear.
+\end{remark}

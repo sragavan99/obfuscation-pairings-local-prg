@@ -1,0 +1,879 @@
+\newcommand{\etalchar}[1]{$^{#1}$}
+\begin{thebibliography}{GGH{\etalchar{+}}13b}
+
+\bibitem[ABCM25]{ABCM25}
+Benny Applebaum, Dung Bui, Geoffroy Couteau, and Nikolas Melissaris.
+\newblock Structured-seed local pseudorandom generators and their applications.
+\newblock In {\em Approximation, Randomization, and Combinatorial Optimization
+  (APPROX/RANDOM 2025)}, volume 353 of {\em LIPIcs}, pages 63:1--63:26, 2025.
+\newblock Full version: Cryptology ePrint Archive, Paper 2024/1027. Pointers
+  follow the full version.
+
+\bibitem[ABG26]{ABG26}
+Benny Applebaum, Nir Bitansky, and Nathan Geier.
+\newblock Security amplification via robust indistinguishability combiners.
+\newblock In {\em Advances in Cryptology -- CRYPTO 2026}, pages 35--66, 2026.
+\newblock ECCC TR26-110.
+
+\bibitem[ABJ{\etalchar{+}}19]{ABJMS19}
+Prabhanjan Ananth, Saikrishna Badrinarayanan, Aayush Jain, Nathan Manohar, and
+  Amit Sahai.
+\newblock From {FE} combiners to secure {MPC} and back.
+\newblock In {\em Theory of Cryptography Conference (TCC 2019)}, 2019.
+
+\bibitem[ABR12]{ABR12}
+Benny Applebaum, Andrej Bogdanov, and Alon Rosen.
+\newblock A dichotomy for local small-bias generators.
+\newblock In {\em Theory of Cryptography Conference (TCC 2012)}, pages
+  600--617, 2012.
+
+\bibitem[ABW10]{ABW10}
+Benny Applebaum, Boaz Barak, and Avi Wigderson.
+\newblock Public-key cryptography from different assumptions.
+\newblock In {\em 42nd ACM Symposium on Theory of Computing (STOC 2010)}, pages
+  171--180, 2010.
+\newblock Full version: manuscript of 7 November 2009; pointers follow it.
+
+\bibitem[AFH{\etalchar{+}}16]{AFHLP16}
+Martin~R. Albrecht, Pooya Farshim, Shuai Han, Dennis Hofheinz, Enrique Larraia,
+  and Kenneth~G. Paterson.
+\newblock Multilinear maps from obfuscation.
+\newblock In {\em Theory of Cryptography Conference (TCC 2016-A)}, 2016.
+\newblock Journal version: J. Cryptology, 2020.
+
+\bibitem[Agr19]{Agr19}
+Shweta Agrawal.
+\newblock Indistinguishability obfuscation without multilinear maps: New
+  methods for bootstrapping and instantiation.
+\newblock In {\em Advances in Cryptology -- EUROCRYPT 2019}, 2019.
+
+\bibitem[AIK06]{AIK06}
+Benny Applebaum, Yuval Ishai, and Eyal Kushilevitz.
+\newblock Computationally private randomizing polynomials and their
+  applications.
+\newblock {\em Computational Complexity}, 15(2):115--162, 2006.
+\newblock Conference version: CCC 2005.
+
+\bibitem[AIK08]{AIK08}
+Benny Applebaum, Yuval Ishai, and Eyal Kushilevitz.
+\newblock On pseudorandom generators with linear stretch in {$\mathsf{NC}^0$}.
+\newblock {\em Computational Complexity}, 17(1), 2008.
+
+\bibitem[AIK11]{AIK11}
+Benny Applebaum, Yuval Ishai, and Eyal Kushilevitz.
+\newblock How to garble arithmetic circuits.
+\newblock In {\em IEEE 52nd Annual Symposium on Foundations of Computer Science
+  (FOCS 2011)}, pages 120--129, 2011.
+
+\bibitem[AJ15]{AJ15}
+Prabhanjan Ananth and Abhishek Jain.
+\newblock Indistinguishability obfuscation from compact functional encryption.
+\newblock In {\em Advances in Cryptology -- CRYPTO 2015}, 2015.
+
+\bibitem[AJL{\etalchar{+}}19]{AJLMS19}
+Prabhanjan Ananth, Aayush Jain, Huijia Lin, Christian Matt, and Amit Sahai.
+\newblock Indistinguishability obfuscation without multilinear maps: New
+  paradigms via low degree weak pseudorandomness and security amplification.
+\newblock In {\em Advances in Cryptology -- CRYPTO 2019}, 2019.
+
+\bibitem[AJS15]{AJS15}
+Prabhanjan Ananth, Abhishek Jain, and Amit Sahai.
+\newblock Indistinguishability obfuscation from functional encryption for
+  simple functions.
+\newblock Cryptology ePrint Archive, Paper 2015/730, 2015.
+
+\bibitem[AJS18]{AJS18}
+Prabhanjan Ananth, Aayush Jain, and Amit Sahai.
+\newblock Indistinguishability obfuscation without multilinear maps: {iO} from
+  {LWE}, bilinear maps, and weak pseudorandomness.
+\newblock Cryptology ePrint Archive, Paper 2018/615, 2018.
+
+\bibitem[AK19]{AK19}
+Benny Applebaum and Eliran Kachlon.
+\newblock Sampling graphs without forbidden subgraphs and unbalanced expanders
+  with negligible error.
+\newblock In {\em IEEE 60th Annual Symposium on Foundations of Computer Science
+  (FOCS 2019)}, 2019.
+
+\bibitem[AKY24]{AKY24}
+Shweta Agrawal, Simran Kumari, and Shota Yamada.
+\newblock Compact pseudorandom functional encryption from evasive {LWE}.
+\newblock Cryptology ePrint Archive, Paper 2024/1719, 2024.
+
+\bibitem[AKY26]{AKY26}
+Shweta Agrawal, Simran Kumari, and Shota Yamada.
+\newblock Pseudorandom {FE} and {iO} with applications.
+\newblock Manuscript,
+  \url{https://www.cse.iitm.ac.in/~shwetaag/PR_FE_iO_new.pdf}, 2026.
+
+\bibitem[AL16]{AL16}
+Benny Applebaum and Shachar Lovett.
+\newblock Algebraic attacks against random local functions and their
+  countermeasures.
+\newblock In {\em 48th Annual ACM Symposium on Theory of Computing (STOC
+  2016)}, pages 1087--1100, 2016.
+
+\bibitem[Ale03]{Ale03}
+Michael Alekhnovich.
+\newblock More on average case vs approximation complexity.
+\newblock In {\em 44th Annual IEEE Symposium on Foundations of Computer Science
+  (FOCS 2003)}, pages 298--307, 2003.
+\newblock Journal version: Computational Complexity 20(4):755--786, 2011.
+
+\bibitem[AMS12]{AMS12}
+Noga Alon, Ankur Moitra, and Benny Sudakov.
+\newblock Nearly complete graphs decomposable into large induced matchings and
+  their applications.
+\newblock In {\em 44th Annual ACM Symposium on Theory of Computing (STOC
+  2012)}, pages 1079--1090. ACM, 2012.
+\newblock Journal version: J. Eur. Math. Soc. 15(5):1575--1596, 2013,
+  doi:10.4171/jems/398. Full version: arXiv:1111.0253v2; pointers follow it.
+
+\bibitem[AMYY26]{AMYY26}
+Shweta Agrawal, Anuja Modi, Anshu Yadav, and Shota Yamada.
+\newblock {iO} from {LWE} with structured preimage.
+\newblock In {\em Advances in Cryptology -- ASIACRYPT 2026}, pages 3--36, 2026.
+
+\bibitem[AP20]{AP20}
+Shweta Agrawal and Alice {Pellet-Mary}.
+\newblock Indistinguishability obfuscation without maps: Attacks and fixes for
+  noisy linear {FE}.
+\newblock In {\em Advances in Cryptology -- EUROCRYPT 2020}, 2020.
+
+\bibitem[App13]{App13}
+Benny Applebaum.
+\newblock Pseudorandom generators with long stretch and low locality from
+  random local one-way functions.
+\newblock {\em SIAM J. Comput.}, 2013.
+\newblock Conference version: STOC 2012.
+
+\bibitem[App15]{App15}
+Benny Applebaum.
+\newblock The cryptographic hardness of random local functions (survey).
+\newblock ECCC TR15-027, revision 1, 2015.
+
+\bibitem[AS17]{AS17}
+Prabhanjan Ananth and Amit Sahai.
+\newblock Projective arithmetic functional encryption and indistinguishability
+  obfuscation from degree-5 multilinear maps.
+\newblock In {\em Advances in Cryptology -- EUROCRYPT 2017}, 2017.
+
+\bibitem[BBKK18]{BBKK18}
+Boaz Barak, Zvika Brakerski, Ilan Komargodski, and Pravesh~K. Kothari.
+\newblock Limits on low-degree pseudorandom generators (or: Sum-of-squares
+  meets program obfuscation).
+\newblock In {\em Advances in Cryptology -- EUROCRYPT 2018, Part II}, Lecture
+  Notes in Computer Science, pages 649--679. Springer, 2018.
+\newblock Full version: Electronic Colloquium on Computational Complexity,
+  Report TR17-060, Revision~1; theorem numbers are cited from it.
+
+\bibitem[BBS04]{BBS04}
+Dan Boneh, Xavier Boyen, and Hovav Shacham.
+\newblock Short group signatures.
+\newblock In {\em Advances in Cryptology -- CRYPTO 2004}, pages 41--55, 2004.
+
+\bibitem[BBTV25]{BBTV25}
+Kiril Bangachev, Guy Bresler, Stefan Tiegel, and Vinod Vaikuntanathan.
+\newblock Near-optimal time-sparsity trade-offs for solving noisy linear
+  equations.
+\newblock In {\em 57th Annual ACM Symposium on Theory of Computing (STOC
+  2025)}, pages 1910--1920, 2025.
+
+\bibitem[BCFG17]{BCFG17}
+Carmen Elisabetta~Zaira Baltico, Dario Catalano, Dario Fiore, and Romain Gay.
+\newblock Practical functional encryption for quadratic functions with
+  applications to predicate encryption.
+\newblock In {\em Advances in Cryptology -- CRYPTO 2017}, pages 67--98, 2017.
+
+\bibitem[BCGT13]{BCGT13}
+Eli {Ben-Sasson}, Alessandro Chiesa, Daniel Genkin, and Eran Tromer.
+\newblock Fast reductions from {RAMs} to delegatable succinct constraint
+  satisfaction problems.
+\newblock In {\em Innovations in Theoretical Computer Science (ITCS 2013)},
+  pages 401--414, 2013.
+\newblock Full version: author copy of 18 August 2012. Pointers follow the full
+  version.
+
+\bibitem[BDGM20]{BDGM20}
+Zvika Brakerski, Nico D{\"o}ttling, Sanjam Garg, and Giulio Malavolta.
+\newblock Candidate {iO} from homomorphic encryption schemes.
+\newblock In {\em Advances in Cryptology -- EUROCRYPT 2020}, 2020.
+
+\bibitem[BDGM22]{BDGM22}
+Zvika Brakerski, Nico D{\"o}ttling, Sanjam Garg, and Giulio Malavolta.
+\newblock Factoring and pairings are not necessary for {IO}: Circular-secure
+  {LWE} suffices.
+\newblock In {\em 49th International Colloquium on Automata, Languages, and
+  Programming (ICALP 2022)}, pages 28:1--28:20, 2022.
+\newblock Full version: Cryptology ePrint Archive, Paper 2020/1024. Pointers
+  follow the full version.
+
+\bibitem[BDJ{\etalchar{+}}25]{BDJMMPV25}
+Pedro Branco, Nico D{\"o}ttling, Abhishek Jain, Giulio Malavolta, Surya
+  Mathialagan, Spencer Peters, and Vinod Vaikuntanathan.
+\newblock Pseudorandom obfuscation and applications.
+\newblock In {\em Advances in Cryptology -- CRYPTO 2025}, 2025.
+
+\bibitem[Ben64]{Ben64}
+V.~E. Bene{\v{s}}.
+\newblock Optimal rearrangeable multistage connecting networks.
+\newblock {\em Bell System Technical Journal}, 43(4):1641--1656, 1964.
+
+\bibitem[BEWW26]{BEWW26}
+Marshall Ball, Saroja Erabelli, Mingyuan Wang, and Zhiheng Wang.
+\newblock Field switching in learning parity with noise.
+\newblock In {\em Theory of Cryptography Conference (TCC 2026)}, pages
+  393--428, 2026.
+
+\bibitem[BFKL94]{BFKL93}
+Avrim Blum, Merrick Furst, Michael Kearns, and Richard~J. Lipton.
+\newblock Cryptographic primitives based on hard learning problems.
+\newblock In {\em Advances in Cryptology -- CRYPTO '93}, pages 278--291, 1994.
+
+\bibitem[BGG{\etalchar{+}}18]{BGG18}
+Dan Boneh, Rosario Gennaro, Steven Goldfeder, Aayush Jain, Sam Kim, Peter M.~R.
+  Rasmussen, and Amit Sahai.
+\newblock Threshold cryptosystems from threshold fully homomorphic encryption.
+\newblock In {\em Advances in Cryptology -- CRYPTO 2018, Part I}, volume 10991
+  of {\em Lecture Notes in Computer Science}, pages 565--596. Springer, 2018.
+\newblock Full version of September 27, 2017 (61 pages). Pointers follow the
+  full version.
+
+\bibitem[BGI{\etalchar{+}}01]{BGIRSVY01}
+Boaz Barak, Oded Goldreich, Russell Impagliazzo, Steven Rudich, Amit Sahai,
+  Salil Vadhan, and Ke~Yang.
+\newblock On the (im)possibility of obfuscating programs.
+\newblock In {\em Advances in Cryptology -- CRYPTO 2001}, pages 1--18, 2001.
+\newblock Journal version: J. ACM 59(2):1--48, 2012,
+  doi:10.1145/2160158.2160159.
+
+\bibitem[BGI14]{BGI14}
+Elette Boyle, Shafi Goldwasser, and Ioana Ivan.
+\newblock Functional signatures and pseudorandom functions.
+\newblock In {\em Public-Key Cryptography -- PKC 2014}, pages 501--519, 2014.
+
+\bibitem[BGK{\etalchar{+}}18]{BGK18}
+Dan Boneh, Darren Glass, Daniel Krashen, Kristin Lauter, Shahed Sharif, Alice
+  Silverberg, Mehdi Tibouchi, and Mark Zhandry.
+\newblock Multiparty non-interactive key exchange and more from isogenies on
+  elliptic curves.
+\newblock In {\em MathCrypt 2018}, 2018.
+\newblock Journal version: J. Math. Cryptol., 2020. arXiv:1807.03038.
+
+\bibitem[BHHO08]{BHHO08}
+Dan Boneh, Shai Halevi, Mike Hamburg, and Rafail Ostrovsky.
+\newblock Circular-secure encryption from decision {Diffie-Hellman}.
+\newblock In {\em Advances in Cryptology -- CRYPTO 2008}, pages 108--125, 2008.
+
+\bibitem[BHJ{\etalchar{+}}19]{BHJKS19}
+Boaz Barak, Samuel~B. Hopkins, Aayush Jain, Pravesh Kothari, and Amit Sahai.
+\newblock Sum-of-squares meets program obfuscation, revisited.
+\newblock In {\em Advances in Cryptology -- EUROCRYPT 2019}, 2019.
+
+\bibitem[BJS25]{BJS25}
+Pedro Branco, Abhishek Jain, and Akshayaram Srinivasan.
+\newblock Obfuscating pseudorandom functions is post-quantum complete.
+\newblock In {\em Theory of Cryptography Conference (TCC 2025)}, pages
+  191--221, 2025.
+
+\bibitem[BKR23]{BKR23}
+Andrej Bogdanov, Pravesh~K. Kothari, and Alon Rosen.
+\newblock Public-key encryption, local pseudorandom generators, and the
+  low-degree method.
+\newblock In {\em Theory of Cryptography Conference (TCC 2023)}, 2023.
+
+\bibitem[BLP17]{BLP17}
+Nir Bitansky, Huijia Lin, and Omer Paneth.
+\newblock On removing graded encodings from functional encryption.
+\newblock In {\em Advances in Cryptology -- EUROCRYPT 2017}, 2017.
+
+\bibitem[BMR90]{BMR90}
+Donald Beaver, Silvio Micali, and Phillip Rogaway.
+\newblock The round complexity of secure protocols.
+\newblock In {\em 22nd Annual ACM Symposium on Theory of Computing (STOC
+  1990)}, pages 503--513, 1990.
+
+\bibitem[BNPW16]{BNPW16}
+Nir Bitansky, Ryo Nishimaki, Alain Passel{\`e}gue, and Daniel Wichs.
+\newblock From cryptomania to obfustopia through secret-key functional
+  encryption.
+\newblock In {\em Theory of Cryptography Conference (TCC 2016-B)}, 2016.
+
+\bibitem[BPR15]{BPR15}
+Nir Bitansky, Omer Paneth, and Alon Rosen.
+\newblock On the cryptographic hardness of finding a {Nash} equilibrium.
+\newblock In {\em IEEE 56th Annual Symposium on Foundations of Computer Science
+  (FOCS 2015)}, pages 1480--1498, 2015.
+
+\bibitem[BQ09]{BQ09}
+Andrej Bogdanov and Youming Qiao.
+\newblock On the security of {Goldreich's} one-way function.
+\newblock In {\em APPROX-RANDOM 2009}, pages 392--405, 2009.
+
+\bibitem[BS03]{BS03}
+Dan Boneh and Alice Silverberg.
+\newblock Applications of multilinear forms to cryptography.
+\newblock In {\em Topics in Algebraic and Noncommutative Geometry}, volume 324
+  of {\em Contemporary Mathematics}, pages 71--90. AMS, 2003.
+
+\bibitem[BSW11]{BSW11}
+Dan Boneh, Amit Sahai, and Brent Waters.
+\newblock Functional encryption: Definitions and challenges.
+\newblock In {\em Theory of Cryptography Conference (TCC 2011)}, pages
+  253--273, 2011.
+\newblock Full version: Cryptology ePrint Archive, Report 2010/543.
+
+\bibitem[BV15]{BV15}
+Nir Bitansky and Vinod Vaikuntanathan.
+\newblock Indistinguishability obfuscation from functional encryption.
+\newblock In {\em IEEE 56th Annual Symposium on Foundations of Computer Science
+  (FOCS 2015)}, pages 171--190, 2015.
+\newblock Journal version: J. ACM 65(6):1--37, 2018, doi:10.1145/3234511.
+  Pointers, page numbers included, follow the authors' accepted manuscript of
+  the journal version (MIT Open Access Articles, hdl:1721.1/134910).
+
+\bibitem[BW13]{BW13}
+Dan Boneh and Brent Waters.
+\newblock Constrained pseudorandom functions and their applications.
+\newblock In {\em Advances in Cryptology -- ASIACRYPT 2013}, pages 280--300,
+  2013.
+
+\bibitem[BZ14]{BZ14}
+Dan Boneh and Mark Zhandry.
+\newblock Multiparty key exchange, efficient traitor tracing, and more from
+  indistinguishability obfuscation.
+\newblock In {\em Advances in Cryptology -- CRYPTO 2014}, pages 480--499, 2014.
+\newblock Journal version: Algorithmica 79(4):1233--1285, 2017.
+
+\bibitem[CEMT09]{CEMT09}
+James Cook, Omid Etesami, Rachel Miller, and Luca Trevisan.
+\newblock {Goldreich's} one-way function candidate and myopic backtracking
+  algorithms.
+\newblock In {\em Theory of Cryptography Conference (TCC 2009)}, pages
+  521--538, 2009.
+
+\bibitem[CGH17]{CGH17}
+Yilei Chen, Craig Gentry, and Shai Halevi.
+\newblock Cryptanalyses of candidate branching program obfuscators.
+\newblock In {\em Advances in Cryptology -- EUROCRYPT 2017}, pages 278--307,
+  2017.
+
+\bibitem[CHL{\etalchar{+}}15]{CHLRS15}
+Jung~Hee Cheon, Kyoohyung Han, Changmin Lee, Hansol Ryu, and Damien Stehl{\'e}.
+\newblock Cryptanalysis of the multilinear map over the integers.
+\newblock In {\em Advances in Cryptology -- EUROCRYPT 2015}, pages 3--12, 2015.
+
+\bibitem[CLLT17]{CLLT17}
+Jean-S{\'e}bastien Coron, Moon~Sung Lee, Tancr{\`e}de Lepoint, and Mehdi
+  Tibouchi.
+\newblock Zeroizing attacks on indistinguishability obfuscation over {CLT13}.
+\newblock In {\em Public-Key Cryptography -- PKC 2017}, pages 41--58, 2017.
+
+\bibitem[CLT13]{CLT13}
+Jean-S{\'e}bastien Coron, Tancr{\`e}de Lepoint, and Mehdi Tibouchi.
+\newblock Practical multilinear maps over the integers.
+\newblock In {\em Advances in Cryptology -- CRYPTO 2013}, pages 476--493, 2013.
+
+\bibitem[CLW25]{CLW25}
+Valerio Cini, Russell W.~F. Lai, and Ivy K.~Y. Woo.
+\newblock Lattice-based obfuscation from {NTRU} and equivocal {LWE}.
+\newblock In {\em Advances in Cryptology -- CRYPTO 2025}, pages 39--72, 2025.
+
+\bibitem[CVW18]{CVW18}
+Yilei Chen, Vinod Vaikuntanathan, and Hoeteck Wee.
+\newblock {GGH15} beyond permutation branching programs: Proofs, attacks, and
+  candidates.
+\newblock In {\em Advances in Cryptology -- CRYPTO 2018}, pages 577--607, 2018.
+
+\bibitem[DQV{\etalchar{+}}21]{DQVWW21}
+Lalita Devadas, Willy Quach, Vinod Vaikuntanathan, Hoeteck Wee, and Daniel
+  Wichs.
+\newblock Succinct {LWE} sampling, random polynomials, and obfuscation.
+\newblock In {\em Theory of Cryptography Conference (TCC 2021)}, 2021.
+
+\bibitem[EHK{\etalchar{+}}13]{EHKRV13}
+Alex Escala, Gottfried Herold, Eike Kiltz, Carla R{\`a}fols, and Jorge Villar.
+\newblock An algebraic framework for {Diffie--Hellman} assumptions.
+\newblock In {\em Advances in Cryptology -- CRYPTO 2013}, pages 129--147, 2013.
+\newblock Full version: Cryptology ePrint Archive, Paper 2013/377; pointers
+  follow it. Journal version: J. Cryptology 30(1):242--288, 2017,
+  doi:10.1007/s00145-015-9220-6.
+
+\bibitem[Gab76]{Gab76}
+Harold~N. Gabow.
+\newblock Using {Euler} partitions to edge color bipartite multigraphs.
+\newblock {\em International Journal of Computer and Information Sciences},
+  5(4):345--355, 1976.
+
+\bibitem[Gay20]{Gay20}
+Romain Gay.
+\newblock A new paradigm for public-key functional encryption for degree-2
+  polynomials.
+\newblock In {\em Public-Key Cryptography -- PKC 2020}, pages 95--120, 2020.
+\newblock Full version: Cryptology ePrint Archive, Paper 2020/093. Pointers
+  follow the full version.
+
+\bibitem[GGG{\etalchar{+}}14]{GGGJKLSSZ14}
+Shafi Goldwasser, S.~Dov Gordon, Vipul Goyal, Abhishek Jain, Jonathan Katz,
+  Feng-Hao Liu, Amit Sahai, Elaine Shi, and Hong-Sheng Zhou.
+\newblock Multi-input functional encryption.
+\newblock In {\em Advances in Cryptology -- EUROCRYPT 2014}, pages 578--602,
+  2014.
+
+\bibitem[GGH13a]{GGH13}
+Sanjam Garg, Craig Gentry, and Shai Halevi.
+\newblock Candidate multilinear maps from ideal lattices.
+\newblock In {\em Advances in Cryptology -- EUROCRYPT 2013}, pages 1--17, 2013.
+
+\bibitem[GGH{\etalchar{+}}13b]{GGHRSW13}
+Sanjam Garg, Craig Gentry, Shai Halevi, Mariana Raykova, Amit Sahai, and Brent
+  Waters.
+\newblock Candidate indistinguishability obfuscation and functional encryption
+  for all circuits.
+\newblock In {\em IEEE 54th Annual Symposium on Foundations of Computer Science
+  (FOCS 2013)}, pages 40--49, 2013.
+\newblock Journal version: SIAM J. Comput. 45(3):882--929, 2016.
+
+\bibitem[GGH15]{GGH15}
+Craig Gentry, Sergey Gorbunov, and Shai Halevi.
+\newblock Graph-induced multilinear maps from lattices.
+\newblock In {\em Theory of Cryptography Conference (TCC 2015)}, pages
+  498--527, 2015.
+
+\bibitem[GGM86]{GGM86}
+Oded Goldreich, Shafi Goldwasser, and Silvio Micali.
+\newblock How to construct random functions.
+\newblock {\em J. ACM}, 33(4):792--807, 1986.
+
+\bibitem[GHV10]{GHV10}
+Craig Gentry, Shai Halevi, and Vinod Vaikuntanathan.
+\newblock $i$-hop homomorphic encryption and rerandomizable {Yao} circuits.
+\newblock In {\em Advances in Cryptology -- CRYPTO 2010}, pages 155--172, 2010.
+
+\bibitem[GJLS21]{GJLS21}
+Romain Gay, Aayush Jain, Huijia Lin, and Amit Sahai.
+\newblock Indistinguishability obfuscation from simple-to-state hard problems:
+  New assumptions, new techniques, and simplification.
+\newblock In {\em Advances in Cryptology -- EUROCRYPT 2021}, pages 97--126,
+  2021.
+\newblock Full version: Cryptology ePrint Archive, Paper 2020/764 (revision of
+  2025-01-03). Theorem numbers follow the full version.
+
+\bibitem[GKP{\etalchar{+}}13]{GKPVZ13}
+Shafi Goldwasser, Yael~Tauman Kalai, Raluca~Ada Popa, Vinod Vaikuntanathan, and
+  Nickolai Zeldovich.
+\newblock Reusable garbled circuits and succinct functional encryption.
+\newblock In {\em 45th Annual ACM Symposium on Theory of Computing (STOC
+  2013)}, pages 555--564, 2013.
+\newblock Full version: Cryptology ePrint Archive, Paper 2012/733. Pointers
+  follow the full version.
+
+\bibitem[GLSW15]{GLSW15}
+Craig Gentry, Allison~Bishop Lewko, Amit Sahai, and Brent Waters.
+\newblock Indistinguishability obfuscation from the multilinear subgroup
+  elimination assumption.
+\newblock In {\em IEEE 56th Annual Symposium on Foundations of Computer Science
+  (FOCS 2015)}, pages 151--170, 2015.
+
+\bibitem[Gol00]{Gol00}
+Oded Goldreich.
+\newblock Candidate one-way functions based on expander graphs.
+\newblock ECCC TR00-090, 2000.
+
+\bibitem[GP21]{GP21}
+Romain Gay and Rafael Pass.
+\newblock Indistinguishability obfuscation from circular security.
+\newblock In {\em 53rd Annual ACM Symposium on Theory of Computing (STOC
+  2021)}, 2021.
+
+\bibitem[GPSZ17]{GPSZ17}
+Sanjam Garg, Omkant Pandey, Akshayaram Srinivasan, and Mark Zhandry.
+\newblock Breaking the sub-exponential barrier in obfustopia.
+\newblock In {\em Advances in Cryptology -- EUROCRYPT 2017}, pages 156--181,
+  2017.
+
+\bibitem[GQ20]{GQ20}
+Junqing Gong and Haifeng Qian.
+\newblock Simple and efficient functional encryption for quadratic functions.
+\newblock Cryptology ePrint Archive, Paper 2020/1026, 2020.
+
+\bibitem[GR07]{GR07}
+Shafi Goldwasser and Guy~N. Rothblum.
+\newblock On best-possible obfuscation.
+\newblock In {\em Theory of Cryptography Conference (TCC 2007)}, pages
+  194--213, 2007.
+\newblock Journal version: J. Cryptology 27(3):480--505, 2014.
+
+\bibitem[GS16]{GS16}
+Sanjam Garg and Akshayaram Srinivasan.
+\newblock Single-key to multi-key functional encryption with polynomial loss.
+\newblock In {\em Theory of Cryptography Conference (TCC 2016-B)}, pages
+  419--442, 2016.
+
+\bibitem[GVW15]{GVW15}
+Sergey Gorbunov, Vinod Vaikuntanathan, and Hoeteck Wee.
+\newblock Predicate encryption for circuits from {LWE}.
+\newblock In {\em Advances in Cryptology -- CRYPTO 2015, Part II}, volume 9216
+  of {\em Lecture Notes in Computer Science}, pages 503--523. Springer, 2015.
+\newblock Full version of January 13, 2015 (30 pages). Pointers follow the full
+  version.
+
+\bibitem[HJ16]{HJ16}
+Yupu Hu and Huiwen Jia.
+\newblock Cryptanalysis of {GGH} map.
+\newblock In {\em Advances in Cryptology -- EUROCRYPT 2016}, pages 537--565,
+  2016.
+
+\bibitem[HJL21]{HJL21}
+Samuel~B. Hopkins, Aayush Jain, and Huijia Lin.
+\newblock Counterexamples to new circular security assumptions underlying {iO}.
+\newblock In {\em Advances in Cryptology -- CRYPTO 2021}, pages 673--700, 2021.
+
+\bibitem[Hoe63]{Hoe63}
+Wassily Hoeffding.
+\newblock Probability inequalities for sums of bounded random variables.
+\newblock {\em Journal of the American Statistical Association},
+  58(301):13--30, 1963.
+
+\bibitem[Hol05]{Hol05}
+Thomas Holenstein.
+\newblock Key agreement from weak bit agreement.
+\newblock In {\em 37th Annual ACM Symposium on Theory of Computing (STOC
+  2005)}, pages 664--673, 2005.
+
+\bibitem[HS26]{HS26}
+Isaac~M. Hair and Amit Sahai.
+\newblock Expanding codes with polynomial stretch.
+\newblock arXiv:2604.10479, 2026.
+
+\bibitem[Hua20]{Hua20}
+Ming-Deh~A. Huang.
+\newblock Algebraic blinding and cryptographic trilinear maps.
+\newblock arXiv:2002.07923, version 2, 2020.
+
+\bibitem[HvdHJ25]{HvdHJ25}
+Raphael Heitjohann, Jonas von~der Heyden, and Tibor Jager.
+\newblock Rerandomizable garbling, revisited.
+\newblock In {\em Advances in Cryptology -- CRYPTO 2025}, pages 619--651, 2025.
+\newblock Cryptology ePrint Archive, Paper 2025/843.
+
+\bibitem[IK00]{IK00}
+Yuval Ishai and Eyal Kushilevitz.
+\newblock Randomizing polynomials: A new representation with applications to
+  round-efficient secure computation.
+\newblock In {\em 41st Annual Symposium on Foundations of Computer Science
+  (FOCS 2000)}, pages 294--304, 2000.
+
+\bibitem[Imp95]{Imp95}
+Russell Impagliazzo.
+\newblock Hard-core distributions for somewhat hard problems.
+\newblock In {\em 36th Annual Symposium on Foundations of Computer Science
+  (FOCS 1995)}, pages 538--545, 1995.
+
+\bibitem[IW14]{IW14}
+Yuval Ishai and Hoeteck Wee.
+\newblock Partial garbling schemes and their applications.
+\newblock In {\em 41st International Colloquium on Automata, Languages, and
+  Programming (ICALP 2014)}, pages 650--662, 2014.
+
+\bibitem[Jai25]{Jain25}
+Aayush Jain.
+\newblock {\em Indistinguishability Obfuscation from Well-Studied Assumptions}.
+\newblock ACM Books, 2025.
+
+\bibitem[JKMS20]{JKMS20}
+Aayush Jain, Alexis Korb, Nathan Manohar, and Amit Sahai.
+\newblock Amplifying the security of functional encryption, unconditionally.
+\newblock In {\em Advances in Cryptology -- CRYPTO 2020}, 2020.
+
+\bibitem[JLLS23]{JLLS23}
+Aayush Jain, Huijia Lin, Paul Lou, and Amit Sahai.
+\newblock Polynomial-time cryptanalysis of the subspace flooding assumption for
+  post-quantum {iO}.
+\newblock In {\em Advances in Cryptology -- EUROCRYPT 2023}, 2023.
+
+\bibitem[JLMS19]{JLMS19}
+Aayush Jain, Huijia Lin, Christian Matt, and Amit Sahai.
+\newblock How to leverage hardness of constant-degree expanding polynomials
+  over $\mathbb{R}$ to build {iO}.
+\newblock In {\em Advances in Cryptology -- EUROCRYPT 2019}, pages 251--281,
+  2019.
+
+\bibitem[JLS19]{JLS19}
+Aayush Jain, Huijia Lin, and Amit Sahai.
+\newblock Simplifying constructions and assumptions for {iO}.
+\newblock Cryptology ePrint Archive, Paper 2019/1252, 2019.
+
+\bibitem[JLS21]{JLS21}
+Aayush Jain, Huijia Lin, and Amit Sahai.
+\newblock Indistinguishability obfuscation from well-founded assumptions.
+\newblock In {\em 53rd Annual ACM Symposium on Theory of Computing (STOC
+  2021)}, pages 60--73, 2021.
+\newblock Journal version: J. ACM 73(1):1--30, 2026, doi:10.1145/3785007.
+
+\bibitem[JLS22]{JLS22}
+Aayush Jain, Huijia Lin, and Amit Sahai.
+\newblock Indistinguishability obfuscation from {LPN} over {$\mathbb{F}_p$},
+  {DLIN}, and {PRGs} in {$\mathsf{NC}^0$}.
+\newblock In {\em Advances in Cryptology -- EUROCRYPT 2022}, pages 670--699,
+  2022.
+\newblock Full version: Cryptology ePrint Archive, Paper 2021/1334. Pointers
+  follow the full version.
+
+\bibitem[JLS23]{JLSICM}
+Aayush Jain, Huijia Lin, and Amit Sahai.
+\newblock Indistinguishability obfuscation.
+\newblock In {\em Proceedings of the International Congress of Mathematicians
+  2022}, volume~6, pages 4762--4798. EMS Press, 2023.
+
+\bibitem[JLS24]{JLSCACM}
+Aayush Jain, Huijia Lin, and Amit Sahai.
+\newblock Indistinguishability obfuscation from well-founded assumptions.
+\newblock {\em Communications of the ACM}, 67(3):97--105, 2024.
+
+\bibitem[JLSV06]{JLSV06}
+Antoine Joux, Reynald Lercier, Nigel Smart, and Frederik Vercauteren.
+\newblock The number field sieve in the medium prime case.
+\newblock In {\em Advances in Cryptology -- CRYPTO 2006}, pages 326--344, 2006.
+
+\bibitem[JMS20]{JMS20}
+Aayush Jain, Nathan Manohar, and Amit Sahai.
+\newblock Combiners for functional encryption, unconditionally.
+\newblock In {\em Advances in Cryptology -- EUROCRYPT 2020}, pages 141--168,
+  2020.
+
+\bibitem[JMV15]{JMV15}
+Hamid Jahanjou, Eric Miles, and Emanuele Viola.
+\newblock Local reductions.
+\newblock In {\em 42nd International Colloquium on Automata, Languages, and
+  Programming (ICALP 2015)}, pages 749--760, 2015.
+
+\bibitem[KLW15]{KLW15}
+Venkata Koppula, Allison~Bishop Lewko, and Brent Waters.
+\newblock Indistinguishability obfuscation for {Turing} machines with unbounded
+  memory.
+\newblock In {\em 47th Annual ACM Symposium on Theory of Computing (STOC
+  2015)}, pages 419--428, 2015.
+
+\bibitem[KNT18]{KNT18}
+Fuyuki Kitagawa, Ryo Nishimaki, and Keisuke Tanaka.
+\newblock Obfustopia built on secret-key functional encryption.
+\newblock In {\em Advances in Cryptology -- EUROCRYPT 2018}, pages 603--648,
+  2018.
+\newblock Journal version: J. Cryptology 35(3), 2022.
+
+\bibitem[K{\H{o}}n16]{Kon16}
+D{\'e}nes K{\H{o}}nig.
+\newblock {\"U}ber {Graphen} und ihre {Anwendung} auf {Determinantentheorie}
+  und {Mengenlehre}.
+\newblock {\em Mathematische Annalen}, 77(4):453--465, 1916.
+
+\bibitem[KPTZ13]{KPTZ13}
+Aggelos Kiayias, Stavros Papadopoulos, Nikos Triandopoulos, and Thomas
+  Zacharias.
+\newblock Delegatable pseudorandom functions and applications.
+\newblock In {\em ACM Conference on Computer and Communications Security (CCS
+  2013)}, pages 669--684, 2013.
+
+\bibitem[KS16]{KS16}
+{\'A}gnes Kiss and Thomas Schneider.
+\newblock {Valiant's} universal circuit is practical.
+\newblock In {\em Advances in Cryptology -- EUROCRYPT 2016}, pages 699--728,
+  2016.
+
+\bibitem[KS23]{KS23}
+Delaram Kahrobaei and Mima Stanojkovski.
+\newblock Cryptographic multilinear maps using pro-$p$ groups.
+\newblock {\em Advances in Mathematics of Communications}, 17(5), 2023.
+
+\bibitem[Lin16]{Lin16}
+Huijia Lin.
+\newblock Indistinguishability obfuscation from constant-degree graded encoding
+  schemes.
+\newblock In {\em Advances in Cryptology -- EUROCRYPT 2016}, 2016.
+
+\bibitem[Lin17]{Lin17}
+Huijia Lin.
+\newblock Indistinguishability obfuscation from {SXDH} on 5-linear maps and
+  locality-5 {PRGs}.
+\newblock In {\em Advances in Cryptology -- CRYPTO 2017}, 2017.
+
+\bibitem[LL20]{LL20}
+Huijia Lin and Ji~Luo.
+\newblock Compact adaptively secure {ABE} from $k$-{Lin}: Beyond
+  {$\mathsf{NC}^1$} and towards {NL}.
+\newblock In {\em Advances in Cryptology -- EUROCRYPT 2020}, pages 247--277,
+  2020.
+
+\bibitem[LM16]{LM16}
+Baiyu Li and Daniele Micciancio.
+\newblock Compactness vs collusion resistance in functional encryption.
+\newblock In {\em Theory of Cryptography Conference (TCC 2016-B)}, 2016.
+
+\bibitem[LM18]{LM18}
+Huijia Lin and Christian Matt.
+\newblock Pseudo flawed-smudging generators and their application to
+  indistinguishability obfuscation.
+\newblock Cryptology ePrint Archive, Paper 2018/646, 2018.
+
+\bibitem[LPST16a]{LPST16a}
+Huijia Lin, Rafael Pass, Karn Seth, and Sidharth Telang.
+\newblock Indistinguishability obfuscation with non-trivial efficiency.
+\newblock In {\em Public-Key Cryptography -- PKC 2016}, pages 447--462, 2016.
+
+\bibitem[LPST16b]{LPST16b}
+Huijia Lin, Rafael Pass, Karn Seth, and Sidharth Telang.
+\newblock Output-compressing randomized encodings and applications.
+\newblock In {\em Theory of Cryptography Conference (TCC 2016-A)}, 2016.
+
+\bibitem[LT17]{LT17}
+Huijia Lin and Stefano Tessaro.
+\newblock Indistinguishability obfuscation from trilinear maps and block-wise
+  local {PRGs}.
+\newblock In {\em Advances in Cryptology -- CRYPTO 2017}, 2017.
+\newblock Cryptology ePrint Archive, Paper 2017/250 (revision of 24 June 2017).
+
+\bibitem[LV16]{LV16}
+Huijia Lin and Vinod Vaikuntanathan.
+\newblock Indistinguishability obfuscation from {DDH}-like assumptions on
+  constant-degree graded encodings.
+\newblock In {\em IEEE 57th Annual Symposium on Foundations of Computer Science
+  (FOCS 2016)}, 2016.
+\newblock Cryptology ePrint Archive, Paper 2016/795.
+
+\bibitem[LV17a]{LV17}
+Alex Lombardi and Vinod Vaikuntanathan.
+\newblock Limits on the locality of pseudorandom generators and applications to
+  indistinguishability obfuscation.
+\newblock In {\em Theory of Cryptography -- TCC 2017, Part I}, Lecture Notes in
+  Computer Science, pages 119--137. Springer, 2017.
+\newblock Full version: Cryptology ePrint Archive, Paper 2017/301; theorem
+  numbers are cited from it.
+
+\bibitem[LV17b]{LV17b}
+Alex Lombardi and Vinod Vaikuntanathan.
+\newblock Minimizing the complexity of {Goldreich's} pseudorandom generator.
+\newblock Cryptology ePrint Archive, Paper 2017/277, 2017.
+
+\bibitem[MPS25]{MPS25}
+Noam Mazor, Rafael Pass, and Tomer Solomon.
+\newblock A meta-complexity theoretic approach to indistinguishability
+  obfuscation and witness pseudo-canonicalization.
+\newblock In {\em Theory of Cryptography Conference (TCC 2025)}, pages
+  153--187, 2025.
+
+\bibitem[MST03]{MST03}
+Elchanan Mossel, Amir Shpilka, and Luca Trevisan.
+\newblock On $\epsilon$-biased generators in {$\mathsf{NC}^0$}.
+\newblock ECCC TR03-043, 2003.
+
+\bibitem[MSZ16]{MSZ16}
+Eric Miles, Amit Sahai, and Mark Zhandry.
+\newblock Annihilation attacks for multilinear maps: Cryptanalysis of
+  indistinguishability obfuscation over {GGH13}.
+\newblock In {\em Advances in Cryptology -- CRYPTO 2016}, pages 629--658, 2016.
+
+\bibitem[MT10]{MT10}
+Ueli Maurer and Stefano Tessaro.
+\newblock A hardcore lemma for computational indistinguishability: Security
+  amplification for arbitrarily weak {PRGs} with optimal stretch.
+\newblock In {\em Theory of Cryptography Conference (TCC 2010)}, pages
+  237--254, 2010.
+
+\bibitem[OW14]{OW14}
+Ryan O'Donnell and David Witmer.
+\newblock {Goldreich's} {PRG}: Evidence for near-optimal polynomial stretch.
+\newblock In {\em IEEE 29th Conference on Computational Complexity (CCC 2014)},
+  pages 1--12, 2014.
+
+\bibitem[PS94]{PS94}
+Alexander Polishchuk and Daniel~A. Spielman.
+\newblock Nearly-linear size holographic proofs.
+\newblock In {\em 26th Annual ACM Symposium on Theory of Computing (STOC
+  1994)}, pages 194--203, 1994.
+
+\bibitem[PST14]{PST14}
+Rafael Pass, Karn Seth, and Sidharth Telang.
+\newblock Indistinguishability obfuscation from semantically-secure multilinear
+  encodings.
+\newblock In {\em Advances in Cryptology -- CRYPTO 2014}, pages 500--517, 2014.
+
+\bibitem[RS78]{RS78}
+Imre~Z. Ruzsa and Endre Szemer\'edi.
+\newblock Triple systems with no six points carrying three triangles.
+\newblock In {\em Combinatorics (Keszthely, 1976)}, volume~18 of {\em Colloquia
+  Mathematica Societatis J\'anos Bolyai}, pages 939--945. North-Holland, 1978.
+
+\bibitem[RVV24]{RVV24}
+Seyoon Ragavan, Neekon Vafa, and Vinod Vaikuntanathan.
+\newblock Indistinguishability obfuscation from bilinear maps and {LPN}
+  variants.
+\newblock In {\em Theory of Cryptography Conference (TCC 2024)}, pages 3--36,
+  2024.
+\newblock Full version: Cryptology ePrint Archive, Paper 2024/856. Pointers
+  follow the full version.
+
+\bibitem[STD17]{STD17}
+Karthikeyan Shanmugam, Antonia~M. Tulino, and Alexandros~G. Dimakis.
+\newblock Coded caching with linear subpacketization is possible using
+  {Ruzsa--Szemer\'edi} graphs.
+\newblock In {\em 2017 {IEEE} International Symposium on Information Theory
+  ({ISIT})}, pages 1237--1241, 2017.
+\newblock Full version: arXiv:1701.07115v1; pointers follow it.
+
+\bibitem[SW14]{SW14}
+Amit Sahai and Brent Waters.
+\newblock How to use indistinguishability obfuscation: Deniable encryption, and
+  more.
+\newblock In {\em 46th Annual ACM Symposium on Theory of Computing (STOC
+  2014)}, 2014.
+
+\bibitem[TV26]{TV26}
+Kel~Zin Tan and Prashant~Nalini Vasudevan.
+\newblock Improved search-to-decision reduction for random local functions.
+\newblock In {\em Advances in Cryptology -- EUROCRYPT 2026}, pages 214--244,
+  2026.
+\newblock arXiv:2510.02944.
+
+\bibitem[{\"U}na23]{Una23}
+Akin {\"U}nal.
+\newblock Worst-case subexponential attacks on {PRGs} of constant degree or
+  constant locality.
+\newblock In {\em Advances in Cryptology -- EUROCRYPT 2023}, 2023.
+
+\bibitem[Val76]{Val76}
+Leslie~G. Valiant.
+\newblock Universal circuits (preliminary report).
+\newblock In {\em 8th Annual ACM Symposium on Theory of Computing (STOC 1976)},
+  pages 196--203, 1976.
+
+\bibitem[Wak68]{Wak68}
+Abraham Waksman.
+\newblock A permutation network.
+\newblock {\em J. ACM}, 15(1):159--163, 1968.
+
+\bibitem[Wee20]{Wee20}
+Hoeteck Wee.
+\newblock Functional encryption for quadratic functions from $k$-{Lin},
+  revisited.
+\newblock In {\em Theory of Cryptography Conference (TCC 2020)}, pages
+  210--228, 2020.
+
+\bibitem[WPC{\etalchar{+}}26]{WPC+26}
+Jinyu Wang, Guangyu Pang, Minquan Cheng, Jiahui Wu, and Xingjian Cao.
+\newblock Coded caching with linear subpacketization via {Hamming} distance and
+  linear codes, 2026.
+\newblock arXiv:2611.37824.
+
+\bibitem[WW21]{WW21}
+Hoeteck Wee and Daniel Wichs.
+\newblock Candidate obfuscation via oblivious {LWE} sampling.
+\newblock In {\em Advances in Cryptology -- EUROCRYPT 2021}, 2021.
+
+\bibitem[Yao86]{Yao86}
+Andrew Chi-Chih Yao.
+\newblock How to generate and exchange secrets.
+\newblock In {\em 27th Annual Symposium on Foundations of Computer Science
+  (FOCS 1986)}, pages 162--167, 1986.
+
+\end{thebibliography}

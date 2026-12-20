@@ -1,0 +1,164 @@
+\providecommand{\sh}[1]{\mathsf{sh}^{\mathsf{#1}}}
+\providecommand{\npay}{n_{\mathsf{pay}}}
+\section{Delegating the private sums}\label{sec:delegation}
+
+In this section we give the full version of keyed column selection (\cref{sec:ov-delegate}): the decryptor obtains, from the ciphertext of level $t+1$, the entries of the ciphertext of level $t$ that depend on private sums, and the encryptor never computes these sums. \Cref{sec:dl-omitted} writes each private sum in two digits and names the entries of the ciphertext of level $t$ that depend on it (\cref{def:digits,lem:missing-entries}). These entries are affine in the private sum, so each is the product of two masked shares, one computed from each digit. \Cref{sec:dl-selection} gives the decryptor the shares at the two digits: it defines keyed column selection (\cref{def:selector}), writes its key columns as bilinear forms at level $t+1$, with the counts that \cref{sec:bilinear} uses (\cref{lem:selector-realization}), shows that the decryptor obtains the entries on every tape (\cref{lem:selector-correct}), and shows that, for uniform masks, the two shares at the digits are a uniform sharing of the entries (\cref{lem:masked-shares}). The security of keyed column selection is part of \cref{sec:fe-security} (\cref{lem:selector,lem:order}).
+
+\paragraph{Setup.} Throughout this section we are in the recursive branch of \cref{cor:descents}, and $\mathfrak T$ is the construction's descent forest (\cref{sec:bd-descents}), with the weights that \cref{def:selector} fixes; in the direct branch no node has private sums, and nothing here is used. A node $\mathfrak S$ of $\mathfrak T$ at round $\nu<k$ has the grids $\mathcal G$ and the matchings $\mathfrak M_\nu$ of \cref{def:row-groups,def:partition}, and its $Z_{\mathfrak S}=|\mathcal G||\mathfrak M_\nu|$ private sums are $\Sigma_{R,b,\mathcal M}$ for $(R,b)\in\mathcal G$ and $\mathcal M\in\mathfrak M_\nu$. Each level $t\in\{0,\dots,k-1\}$ has its own pairing group, with description $\Gamma_t$ and prime order $p_t$, where $4M<p_t<2^{P_p}$ (\cref{lem:group-params}), and its own instance of the quadratic scheme of \cref{def:quad-scheme}, on two vectors $\vz_1,\vz_2$, the \emph{vectors of level $t$}. At levels $t\ge1$ these are the two lists of level $t$ (\cref{def:selector}), padded to length at least three; at level $0$, $\vz_2$ is the second list of level $0$ and $\vz_1$ is formed from the first (\cref{lem:pattern-forms}). The groups of all levels are drawn at the one group parameter $\kappa$ of \cref{lem:group-params}, so at every level the elements of $\G_1$ and of $\G_2$ have encodings of at most $\ell_1=\ell_1(\kappa)$ and $\ell_2=\ell_2(\kappa)$ bits (\cref{def:pairing-group}). In a payload, an element of $\G_s$ ($s\in\{1,2\}$) is given by its \emph{written form}: its encoding, then a $1$, then zeros, to $\ell_s+1$ bits. The written form determines the element, which is read off by deleting the trailing zeros and the last $1$. For a triple of elements, $\langle\cdot\rangle$ denotes the concatenation of their written forms.
+
+\subsection{Digits and omitted entries}\label{sec:dl-omitted}
+
+A private sum is a small integer, at most the size $r_\nu$ of its matching (\cref{cor:descents}(b)(2)), so two digits in a base of about $\sqrt{r_\nu}$ describe it, and a guess of both digits ranges over about $r_\nu$ values. The base and the number of payload bits were fixed in \cref{sec:bd-descents}, since the counts of \cref{lem:count,lem:node-costs} depend on them.
+
+\begin{definition}[Digits]\label{def:digits}\leanref{def:digits}
+Let $\mathfrak S$ be a node of $\mathfrak T$ at round $\nu<k$ with private sums. Its base $D_{\mathfrak S}=2^{e_{\mathfrak S}}$ and its payload length $L_{\mathfrak S}=L=1+2\npay$, with $\npay=\ell_2+2\ell_1+3$, are those of \cref{sec:bd-descents}, where $e_{\mathfrak S}$ is the least integer with $4^{e_{\mathfrak S}}\ge r_\nu+1$. The \emph{digits} of a private sum $\Sigma$ of $\mathfrak S$ are the integers $\Sigma^{\mathsf{hi}},\Sigma^{\mathsf{lo}}\in[0,D_{\mathfrak S})$ with $\Sigma=D_{\mathfrak S}\Sigma^{\mathsf{hi}}+\Sigma^{\mathsf{lo}}$, each written with $e_{\mathfrak S}$ bits, least significant first.
+\end{definition}
+
+The digits exist and are unique, since $0\le\Sigma\le r_\nu<4^{e_{\mathfrak S}}=D_{\mathfrak S}^2$. By \cref{lem:digit-facts}, \cref{lem:bd-floors}(b) (with (A), \cref{lem:schedule}(3)) and \cref{lem:group-params}, $D_{\mathfrak S}^2\le4r_\nu\le4M<p_t$ for every level $t$.
+
+Recall the ciphertext of level $t$ (\cref{def:quad-scheme}). With coins $\mathbf r_0,\mathbf r_1,\mathbf r_2\in\F_{p_t}^2$, matrices $\mathbf A_0$, $\mathbf A_1$, $\mathbf A_2$ with two rows and $\mathbf W_0$ with three, and the vectors $\vz_1,\vz_2$ of level $t$, it is $\bigl(\gp{\mathbf c_0,\vy_1,\vy_0}{1},\gp{\vy_2}{2}\bigr)$, where
+\[
+\mathbf c_0^\top=\mathbf r_0^\top\mathbf A_0,\qquad \vy_1^\top=\mathbf r_1^\top\mathbf A_1+\vz_1^\top,\qquad \vy_2^\top=\mathbf r_2^\top\mathbf A_2+\vz_2^\top,\qquad \vy_0^\top=\mathbf c_0^\top\mathbf W_0+(\mathbf r_1\otimes\vz_2\,\|\,\vy_1\otimes\mathbf r_2)^\top,
+\]
+and the public key contains $\gp{\mathbf A_0,\mathbf A_0\mathbf W_0,\mathbf A_1}{1}$ and $\gp{\mathbf A_1,\mathbf A_2}{2}$. We index the part $\mathbf r_1\otimes\vz_2$ of $\vy_0$ by pairs $(\iota,j)\in\{1,2\}\times[|\vz_2|]$, so that its entry $(\iota,j)$ is $r_{1,\iota}z_{2,j}$.
+
+\begin{lemma}[The omitted entries]\label{lem:missing-entries}\leanref{lem:missing-entries}
+Let $t\in\{0,\dots,k-1\}$, and let $\Sigma$ be a private sum of a node at level $t$, at coordinate $j$ of $\vz_2$. In the ciphertext of level $t$, the three entries
+\begin{equation}\label{eq:dl-omitted}
+\gp{(\vy_2)_j}{2}=\gp{(\mathbf r_2^\top\mathbf A_2)_j+\Sigma}{2},\qquad \gp{(\vy_0)_{(\iota,j)}}{1}=\gp{(\mathbf r_0^\top\mathbf A_0\mathbf W_0)_{(\iota,j)}+r_{1,\iota}\Sigma}{1}\quad(\iota=1,2)
+\end{equation}
+are the only ones in which $\Sigma$ appears. Every other entry, in particular $\gp{\mathbf c_0}{1}$, all of $\gp{\vy_1}{1}$ and the last $2|\vz_1|$ entries of $\gp{\vy_0}{1}$, is computed by group operations from the public key, the coins and the entries of $\vz_1$ and $\vz_2$ that are not private sums. No node at level $k-1$ has private sums.
+\end{lemma}
+
+\begin{proof}
+Private sums are second-side entries of the nodes (\cref{cor:layer-realise}), so they lie in $\vz_2$; the entries of $\vz_1$ are tables, constants and the entries of \cref{def:selector} at levels $t\ge1$, and at level $0$ they are formed from the first list and the shares of the input (\cref{lem:pattern-forms}). We go through the four fields. First, $\gp{\mathbf c_0}{1}=\mathbf r_0^\top\gp{\mathbf A_0}{1}$ involves no list. Second, $\gp{\vy_1}{1}=\mathbf r_1^\top\gp{\mathbf A_1}{1}+\gp{\vz_1}{1}$ involves only $\vz_1$. Third, the entry $j'$ of $\vy_2$ is $(\mathbf r_2^\top\mathbf A_2)_{j'}+z_{2,j'}$, which involves only coordinate $j'$ of $\vz_2$. Fourth, $\mathbf c_0^\top\mathbf W_0=\mathbf r_0^\top(\mathbf A_0\mathbf W_0)$ is computed from $\gp{\mathbf A_0\mathbf W_0}{1}$; the entry $(\iota,j')$ of $\mathbf r_1\otimes\vz_2$ adds $r_{1,\iota}z_{2,j'}$, which involves only coordinate $j'$; and the entries $y_{1,i}r_{2,\iota}$ of $\vy_1\otimes\mathbf r_2$ are computed from $\gp{\vy_1}{1}$ as $r_{2,\iota}\cdot\gp{y_{1,i}}{1}$. So $\Sigma=z_{2,j}$ enters exactly the entries \eqref{eq:dl-omitted}. Finally, a node at level $k-1$ is at a round $\nu\ge k$ by \cref{lem:descent-terminates}, hence at round $k$, where there are no private sums.
+\end{proof}
+
+The encryptor sends the ciphertext of every level with the entries \eqref{eq:dl-omitted} omitted, for every private sum of that level. By the last sentence of \cref{lem:missing-entries}, the ciphertext of level $k-1$ is sent complete. The encryptor does not compute the omitted entries, since it does not compute $\Sigma$. But their exponents are affine in $\Sigma=D_{\mathfrak S}\Sigma^{\mathsf{hi}}+\Sigma^{\mathsf{lo}}$, with known slopes and constant terms available in the exponent, so each entry is the product of a share computed from $\Sigma^{\mathsf{hi}}$ and a share computed from $\Sigma^{\mathsf{lo}}$, both masked by a fresh exponent drawn by \cref{lem:modp-draw}, statistically close to uniform (\cref{def:selector}).
+
+\subsection{Keyed column selection}\label{sec:dl-selection}
+
+Keyed column selection for a node at level $t$ is computed at level $t+1$. For every guess of the two digits, shifted by two secret integers, and every bit $b$ of a payload for that guess, a pair of key columns at level $t+1$ computes the vector of \eqref{eq:ov-selection}. Its first component is the payload bit at the right guess, and the first payload bit is a zero flag that singles out that guess. The product of the private sum with the random matrix and column is given at level $t+1$ by the weighted children of \cref{sec:bilinear} (\cref{lem:weighted-descent}); the other terms are products of entries that the encryptor computes. After the flag, the payload at a guess consists of the written forms of the shares at the two guessed digits.
+
+\begin{definition}[Keyed column selection]\label{def:selector}\leanref{def:selector}
+Let $\mathfrak S$ be a node of $\mathfrak T$ at round $\nu<k$ and level $t$ with $Z_{\mathfrak S}>0$, write $e=e_{\mathfrak S}$, $D=D_{\mathfrak S}$ and $L=L_{\mathfrak S}$, and let $p=p_{t+1}$. For integers $x,x'\in[0,D)$, $x\oplus x'\in[0,D)$ is the integer whose binary digits are the XORs of those of $x$ and $x'$. A \emph{triple} is a pair of a grid $(R,b)\in\mathcal G$ and a matching $\mathcal M\in\mathfrak M_\nu$; when we name the objects of one private sum we fix its triple and drop it from the notation, writing $\Sigma=\Sigma_{R,b,\mathcal M}$. \emph{Keyed column selection} at $\mathfrak S$ consists of the following data, which the encryptor draws independently of all its other randomness, and of the key columns below.
+\begin{itemize}[nosep]
+\item \textbf{Shifts.} For each triple, two uniform $e$-bit integers $\xi_1,\xi_2\in[0,D)$. (The shifts make the right guess uniform and independent of $\Sigma$; \cref{lem:selector} uses this.)
+\item \textbf{Matrices and columns.} For each payload index $u\in[0,L)$, independently: for each grid $(R,b)$ and each $\hat\imath\in[0,D)$, a $2\times2$ matrix $\mathbf R^{(u)}_{R,b,\hat\imath}$ over $\F_p$, replaced by the identity matrix if it is singular; and for each matching $\mathcal M$ and each $\hat\jmath\in[0,D)$, a column $\mathbf q^{(u)}_{\mathcal M,\hat\jmath}\in\F_p^2$, replaced by $(1,0)^\top$ if it is zero. Each entry is drawn by \cref{lem:modp-draw}. For a fixed triple we write $\mathbf R^{(u)}_{\hat\imath}$ and $\mathbf q^{(u)}_{\hat\jmath}$ for the matrix of its grid and the column of its matching. (A matrix serves all the matchings of its grid and a column all the grids of its matching, so that their entries are weights of \cref{lem:weighted-descent}.)
+\item \textbf{Masks and shares.} For each triple, with $\Sigma$ at coordinate $j$ of $\vz_2$ of level $t$, three independent \emph{masks} $\upsilon,\upsilon_1,\upsilon_2\in\F_{p_t}$, each drawn by \cref{lem:modp-draw}; the security proof replaces them by uniform masks, and \cref{lem:fe-selective} counts the difference. With the coins $\mathbf r_0,\mathbf r_1,\mathbf r_2$ and the matrices of the quadratic scheme of level $t$ (\cref{sec:dl-omitted}), the \emph{shares} of $\Sigma$ at $x\in[0,D)$ are the triples of elements of $\G_2,\G_1,\G_1$ of level $t$
+\[
+\begin{aligned}
+\sh{hi}(x)&:=\bigl(\gp{(\mathbf r_2^\top\mathbf A_2)_j+Dx+\upsilon}{2},\ \gp{(\mathbf r_0^\top\mathbf A_0\mathbf W_0)_{(1,j)}+r_{1,1}Dx+\upsilon_1}{1},\\
+&\phantom{{}:=\bigl(}\gp{(\mathbf r_0^\top\mathbf A_0\mathbf W_0)_{(2,j)}+r_{1,2}Dx+\upsilon_2}{1}\bigr),\\
+\sh{lo}(x)&:=\bigl(\gp{x-\upsilon}{2},\ \gp{r_{1,1}x-\upsilon_1}{1},\ \gp{r_{1,2}x-\upsilon_2}{1}\bigr),
+\end{aligned}
+\]
+with exponents in $\F_{p_t}$. The encryptor computes them from $\gp{\mathbf A_2}{2}$ and $\gp{\mathbf A_0\mathbf W_0}{1}$ in the public key of level $t$, its coins and the masks, and never computes $\Sigma$. (The masks hide the low digit, whose discrete logarithm is small; \cref{lem:masked-shares}.)
+\item \textbf{Payloads.} For each triple and each \emph{guess} $(\hat\imath,\hat\jmath)\in[0,D)^2$, the \emph{payload} consists of the $L$ bits $b_0(\hat\imath,\hat\jmath),\dots,b_{L-1}(\hat\imath,\hat\jmath)$: the \emph{zero flag} $b_0(\hat\imath,\hat\jmath)=0$, followed by the written forms
+\[
+\bigl(b_1(\hat\imath,\hat\jmath),\dots,b_{L-1}(\hat\imath,\hat\jmath)\bigr)=\langle\sh{hi}(\hat\imath\oplus\xi_1)\rangle\,\|\,\langle\sh{lo}(\hat\jmath\oplus\xi_2)\rangle,
+\]
+$\npay$ bits for each share, so that $L-1=2\npay$. For $1\le u\le\npay$ the bit $b_u(\hat\imath,\hat\jmath)$ does not depend on $\hat\jmath$, and for $u>\npay$ it does not depend on $\hat\imath$. The payload at a guess is a function of $(\hat\imath\oplus\xi_1,\hat\jmath\oplus\xi_2)$, the masks, and the coins and public key of level $t$.
+\item \textbf{Selection outputs.} For each triple, guess $(\hat\imath,\hat\jmath)$ and $u\in[0,L)$, the \emph{selection output} is
+\begin{equation}\label{eq:dl-selection}
+\mathbf w^{(u)}(\hat\imath,\hat\jmath)=\mathbf R^{(u)}_{\hat\imath}\,\mathbf q^{(u)}_{\hat\jmath}\,\bigl(\Sigma-D(\hat\imath\oplus\xi_1)-(\hat\jmath\oplus\xi_2)\bigr)+\bigl(b_u(\hat\imath,\hat\jmath),0\bigr)^\top\in\F_p^2 .
+\end{equation}
+\item \textbf{Weights.} For each guess $(\hat\imath,\hat\jmath)$, each $u\in[0,L)$ and each $\iota,\iota'\in\{1,2\}$, one of the $W(\mathfrak S)=4LD^2$ invocations of \cref{lem:weighted-descent} at $\mathfrak S$ in $\mathfrak T$ (\cref{sec:bd-descents}) has bit length $P_p$ and the weights $\varphi_{R,b}$ and $\psi_{\mathcal M}$, the canonical residues in $[0,p)$ of $(\mathbf R^{(u)}_{R,b,\hat\imath})_{\iota\iota'}$ and $(\mathbf q^{(u)}_{\mathcal M,\hat\jmath})_{\iota'}$, for all $(R,b)\in\mathcal G$ and $\mathcal M\in\mathfrak M_\nu$.
+\item \textbf{Entries.} The node puts one constant $1$ on each list of level $t+1$, and the following elements of $\F_p$, each triple with its own copies and each element once for each value of its indices ($\hat\imath,\hat\jmath\in[0,D)$, $u\in[0,L)$, $\iota,\iota'\in\{1,2\}$):
+on the first list, the entries $(\mathbf R^{(u)}_{\hat\imath})_{\iota\iota'}$ and $(\hat\imath\oplus\xi_1)(\mathbf R^{(u)}_{\hat\imath})_{\iota\iota'}$, and the payload bits $b_u(\hat\imath,\cdot)$ for $1\le u\le\npay$;
+on the second list, the entries $(\mathbf q^{(u)}_{\hat\jmath})_{\iota'}$ and $(\hat\jmath\oplus\xi_2)(\mathbf q^{(u)}_{\hat\jmath})_{\iota'}$, and the payload bits $b_u(\cdot,\hat\jmath)$ for $u>\npay$.
+We write $\mathbf l'_{1,t+1}$ and $\mathbf l'_{2,t+1}$ for these entries of all nodes at level $t$, in an order fixed by the shape. The \emph{lists of level $t+1$} are $\mathbf l_{1,t+1}\|\mathbf l'_{1,t+1}$ and $\mathbf l_{2,t+1}\|\mathbf l'_{2,t+1}$, with $\mathbf l_{1,t+1},\mathbf l_{2,t+1}$ as in \cref{cor:descents}(b)(3).
+\item \textbf{Keys.} The functional key holds, at level $t+1$, the key of \cref{def:quad-scheme} for the column of each component of each selection output (\cref{lem:selector-realization}(d)), and no key for any other form built here.
+\end{itemize}
+\end{definition}
+
+Computing the shares of one private sum takes $6D+6$ exponentiations: two for $\gp{(\mathbf r_2^\top\mathbf A_2)_j}{2}$, two for each $\gp{(\mathbf r_0^\top\mathbf A_0\mathbf W_0)_{(\iota,j)}}{1}$, and one for each of the six elements at each $x$.
+
+The following lemma gives the counts that \cref{sec:bd-descents} uses for the list total $\Lambda$ and the number $W(\mathfrak S)$, and writes each selection output as a public bilinear form in the lists of level $t+1$. A bilinear form $\vx^\top\mF\vy$ equals $(\vx\otimes\vy)^\top\mathbf f$, where $\mathbf f$ lists the entries of $\mF$ row by row; this $\mathbf f$ is the \emph{column} of the form.
+
+\begin{lemma}[Realisation of keyed column selection]\label{lem:selector-realization}\leanref{lem:selector-realization}
+Let $\mathfrak S$ be a node of $\mathfrak T$ at round $\nu<k$ and level $t$ with $Z_{\mathfrak S}>0$, and let $p=p_{t+1}$. Keyed column selection at $\mathfrak S$ has the following properties.
+\begin{enumerate}[label=(\alph*),nosep]
+\item It writes each private sum in base $D_{\mathfrak S}=2^{e_{\mathfrak S}}$, with $e_{\mathfrak S}$ the least integer such that $4^{e_{\mathfrak S}}\ge r_\nu+1$, and it has $D_{\mathfrak S}^2$ guesses, each with $L_{\mathfrak S}=L=1+2\npay$ payload bits.
+\item It uses exactly four invocations of \cref{lem:weighted-descent} for each guess and payload bit, so $W(\mathfrak S)=4L_{\mathfrak S}D_{\mathfrak S}^2$ in all, each with bit length $P_p$ and weights in $[0,2^{P_p})$.
+\item It uses $2e_{\mathfrak S}Z_{\mathfrak S}$ shift bits, $3Z_{\mathfrak S}$ masks in $\F_{p_t}$ and $L_{\mathfrak S}D_{\mathfrak S}(4|\mathcal G|+2|\mathfrak M_\nu|)$ random elements of $\F_p$, and it puts at most $32L_{\mathfrak S}D_{\mathfrak S}Z_{\mathfrak S}$ entries on the lists of level $t+1$, each computed from its shifts, its matrices and columns and the shares of its private sums.
+\item For every triple, guess $(\hat\imath,\hat\jmath)$, $u\in[0,L_{\mathfrak S})$ and $\iota\in\{1,2\}$,
+\[
+\bigl(\mathbf w^{(u)}(\hat\imath,\hat\jmath)\bigr)_\iota\equiv(\mathbf l_{1,t+1}\|\mathbf l'_{1,t+1})^\top\,\mF\,(\mathbf l_{2,t+1}\|\mathbf l'_{2,t+1})\pmod p
+\]
+for an integer matrix $\mF$ that depends only on $M$, $m$, $k$, $\alpha$, $t_0$, $\ell_1$, $\ell_2$, $P_p$, the group orders and the address maps of the roots, not on the arrays, the weights, the shifts, the draws or the masks. So the key for one public column gives each component; there are $2L_{\mathfrak S}D_{\mathfrak S}^2Z_{\mathfrak S}$ of them at $\mathfrak S$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Write $e=e_{\mathfrak S}$, $D=D_{\mathfrak S}$, $L=L_{\mathfrak S}$ and $Z=Z_{\mathfrak S}$. Part (a) is \cref{def:digits} with \cref{sec:bd-descents}. For (b), the invocations of \cref{def:selector} are indexed by $(\hat\imath,\hat\jmath,u,\iota,\iota')\in[0,D)^2\times[0,L)\times\{1,2\}^2$, four for each guess and payload bit; their weights are canonical residues modulo $p<2^{P_p}$ (\cref{lem:group-params}). They meet the hypotheses of \cref{lem:weighted-descent}, since $\mathfrak S$ is a bit state (\cref{lem:descent-terminates}) and $B_{\nu+1}$ divides $B_\nu$ (\cref{lem:schedule}(1)).
+
+For (c), there are $2e$ shift bits and three masks for each of the $Z$ triples; four random entries for each of the $|\mathcal G|DL$ matrices and two for each of the $|\mathfrak M_\nu|DL$ columns (a repair draws nothing). The entries number
+\begin{align*}
+2+8LDZ+4LDZ+2\npay DZ&=12LDZ+(L-1)DZ+2&&\text{($L-1=2\npay$)}\\
+&\le13LDZ\le32LDZ&&\text{($DZ\ge2$)},
+\end{align*}
+where $8LDZ$ counts the entries of the matrices and their products with the shifted guesses, $4LDZ$ the same for the columns, and $2\npay DZ$ the payload bits, $\npay$ for each triple and $\hat\imath$ on the first list and $\npay$ for each triple and $\hat\jmath$ on the second. The encryptor draws the masks and the coins of level $t$, so it computes every share and every payload (\cref{def:selector}).
+
+We claim (d). Fix a triple, a guess $(\hat\imath,\hat\jmath)$, $u$ and $\iota$, and write $\mathbf R=\mathbf R^{(u)}_{\hat\imath}$ and $\mathbf q=\mathbf q^{(u)}_{\hat\jmath}$. Expanding \eqref{eq:dl-selection} in $\F_p$,
+\[
+\bigl(\mathbf w^{(u)}(\hat\imath,\hat\jmath)\bigr)_\iota=\sum_{\iota'}R_{\iota\iota'}q_{\iota'}\Sigma-D\sum_{\iota'}\bigl((\hat\imath\oplus\xi_1)R_{\iota\iota'}\bigr)q_{\iota'}-\sum_{\iota'}R_{\iota\iota'}\bigl((\hat\jmath\oplus\xi_2)q_{\iota'}\bigr)+\mathbf 1[\iota=1]\,b_u(\hat\imath,\hat\jmath).
+\]
+For each $\iota'$, the weights of the invocation $(\hat\imath,\hat\jmath,u,\iota,\iota')$ at this grid and matching are the canonical residues of $R_{\iota\iota'}$ and $q_{\iota'}$, and \cref{cor:descents}(b)(4) writes their product with $\Sigma$ as
+\[
+\sum_{\tilde s_1,\tilde s_2=0}^{P_p-1}2^{\tilde s_1+\tilde s_2}\sum_{(x,y)\in\mathcal M}\mathbf l_{1,t+1}^\top\mF^{(\tilde s_1\tilde s_2)}_{x,y}\mathbf l_{2,t+1},
+\]
+an identity of integers, hence modulo $p$. Each term of the second and the third sum is an entry of $\mathbf l'_{1,t+1}$ times an entry of $\mathbf l'_{2,t+1}$, with coefficient $-D$ or $-1$. The payload bit is $0$ if $u=0$; if $1\le u\le\npay$, it is an entry of $\mathbf l'_{1,t+1}$ (it does not depend on $\hat\jmath$) times the constant $1$ of $\mathbf l'_{2,t+1}$; and if $u>\npay$, the constant $1$ of $\mathbf l'_{1,t+1}$ times an entry of $\mathbf l'_{2,t+1}$. So $\mF$ is the sum of the matrices $2^{\tilde s_1+\tilde s_2}\mF^{(\tilde s_1\tilde s_2)}_{x,y}$ of the two invocations $(\hat\imath,\hat\jmath,u,\iota,1)$ and $(\hat\imath,\hat\jmath,u,\iota,2)$, summed over $\tilde s_1,\tilde s_2$ and $(x,y)\in\mathcal M$, placed on $(\mathbf l_{1,t+1},\mathbf l_{2,t+1})$, and of the coefficients $-D$, $-1$ and $1$ at coordinates of $(\mathbf l'_{1,t+1},\mathbf l'_{2,t+1})$. The former depend only on the data listed in (d), by \cref{cor:descents}(b)(5); the latter depend only on $\mathcal G$, $\mathfrak M_\nu$, $D$ and $L$, which are fixed by the shape and the address maps of $\mathfrak S$, and on $\npay$, which is fixed by $\ell_1$ and $\ell_2$. There are two components for each of the $ZD^2L$ choices of triple, guess and $u$.
+\end{proof}
+
+The count in (c) is at most $13L_{\mathfrak S}D_{\mathfrak S}Z_{\mathfrak S}$; the list total of \cref{sec:bd-descents} uses the bound $32L_{\mathfrak S}D_{\mathfrak S}Z_{\mathfrak S}$. Correctness of keyed column selection needs no condition on the draws.
+
+\begin{lemma}[Correctness of keyed column selection]\label{lem:selector-correct}\leanref{lem:selector-correct}
+Let $\mathfrak S$ be a node of $\mathfrak T$ at round $\nu<k$ and level $t$ with $Z_{\mathfrak S}>0$, fix a triple of $\mathfrak S$, with private sum $\Sigma$ at coordinate $j$ of $\vz_2$, shifts $\xi_1,\xi_2$, shares $\sh{hi},\sh{lo}$ and selection outputs $\mathbf w^{(u)}(\hat\imath,\hat\jmath)$, and write $D=D_{\mathfrak S}$. For every value of the shifts, the matrices and columns, the masks and the coins of level $t$:
+\begin{enumerate}[label=(\alph*),nosep]
+\item the flag output $\mathbf w^{(0)}(\hat\imath,\hat\jmath)$ is zero for exactly one guess, namely $(\hat\imath^*,\hat\jmath^*)=(\Sigma^{\mathsf{hi}}\oplus\xi_1,\Sigma^{\mathsf{lo}}\oplus\xi_2)$;
+\item $\mathbf w^{(u)}(\hat\imath^*,\hat\jmath^*)=\bigl(b_u(\hat\imath^*,\hat\jmath^*),0\bigr)^\top$ for every $u$, and the payload bits $b_1(\hat\imath^*,\hat\jmath^*),\dots,b_{L_{\mathfrak S}-1}(\hat\imath^*,\hat\jmath^*)$ are $\langle\sh{hi}(\Sigma^{\mathsf{hi}})\rangle\,\|\,\langle\sh{lo}(\Sigma^{\mathsf{lo}})\rangle$;
+\item given the elements $\gp{(\mathbf w^{(u)}(\hat\imath,\hat\jmath))_\iota}{T}$ of the target group of level $t+1$ for all guesses, all $u$ and $\iota=1,2$, the decryptor finds $(\hat\imath^*,\hat\jmath^*)$, reads these bits by comparisons with $\gp{0}{T}$ and $\gp{1}{T}$, and obtains the three entries \eqref{eq:dl-omitted} of $\Sigma$ as the componentwise products of the triples $\sh{hi}(\Sigma^{\mathsf{hi}})$ and $\sh{lo}(\Sigma^{\mathsf{lo}})$, by three group operations of level $t$. No discrete logarithm is computed.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Let $p=p_{t+1}$. For a guess $(\hat\imath,\hat\jmath)$, let $\Delta=\Sigma-D(\hat\imath\oplus\xi_1)-(\hat\jmath\oplus\xi_2)$, an integer. Then $\mathbf w^{(u)}(\hat\imath,\hat\jmath)=\Delta\,\mathbf R^{(u)}_{\hat\imath}\mathbf q^{(u)}_{\hat\jmath}+(b_u(\hat\imath,\hat\jmath),0)^\top$ by \eqref{eq:dl-selection}.
+
+We claim that $\Delta\equiv0\pmod p$ only at $(\hat\imath^*,\hat\jmath^*)$. Since $0\le\Sigma\le r_\nu$ (\cref{cor:descents}(b)(2)) and $0\le D(\hat\imath\oplus\xi_1)+(\hat\jmath\oplus\xi_2)\le D^2-1$,
+\begin{align*}
+|\Delta|&\le\max\{r_\nu,\,D^2-1\}<D^2&&\text{($r_\nu<4^{e_{\mathfrak S}}=D^2$)}\\
+&<p&&\text{(\cref{lem:digit-facts,lem:group-params})},
+\end{align*}
+so $\Delta\equiv0\pmod p$ if and only if $\Delta=0$, that is, $D(\hat\imath\oplus\xi_1)+(\hat\jmath\oplus\xi_2)=\Sigma$. Both $\hat\imath\oplus\xi_1$ and $\hat\jmath\oplus\xi_2$ lie in $[0,D)$, so by division with remainder this holds if and only if they are the digits of $\Sigma$, that is, $\hat\imath=\Sigma^{\mathsf{hi}}\oplus\xi_1$ and $\hat\jmath=\Sigma^{\mathsf{lo}}\oplus\xi_2$, since $x\mapsto x\oplus\xi$ is its own inverse on $[0,D)$.
+
+For (a), the zero flag is $0$, so $\mathbf w^{(0)}(\hat\imath,\hat\jmath)=\Delta\,\mathbf R^{(0)}_{\hat\imath}\mathbf q^{(0)}_{\hat\jmath}$. After the repairs $\mathbf R^{(0)}_{\hat\imath}$ is invertible and $\mathbf q^{(0)}_{\hat\jmath}\ne\mathbf 0$, so their product is nonzero, and $\mathbf w^{(0)}(\hat\imath,\hat\jmath)=\mathbf 0$ if and only if $\Delta\equiv0\pmod p$. For (b), $\Delta=0$ at $(\hat\imath^*,\hat\jmath^*)$, so $\mathbf w^{(u)}=(b_u,0)^\top$; and $\hat\imath^*\oplus\xi_1=\Sigma^{\mathsf{hi}}$ and $\hat\jmath^*\oplus\xi_2=\Sigma^{\mathsf{lo}}$, so the payload bits after the flag are $\langle\sh{hi}(\Sigma^{\mathsf{hi}})\rangle\,\|\,\langle\sh{lo}(\Sigma^{\mathsf{lo}})\rangle$ by \cref{def:selector}. For (c), the map $a\mapsto\gp{a}{T}$ is injective on $\F_p$, since the target group has prime order $p$ and the pairing is nondegenerate (\cref{def:pairing-group}). So comparing both components of each flag output with $\gp{0}{T}$ finds $(\hat\imath^*,\hat\jmath^*)$ by (a), and at that guess comparing the first component with $\gp{0}{T}$ and $\gp{1}{T}$ gives each payload bit by (b). These bits are the written forms of the six elements of the two shares, which determine the elements (see the setup of this section); the decryptor multiplies the shares componentwise, with the group operations of level $t$ given by $\Gamma_t$. By \cref{def:selector} the masks cancel, and since $D\Sigma^{\mathsf{hi}}+\Sigma^{\mathsf{lo}}=\Sigma$ the exponents of the three products are, in $\F_{p_t}$,
+\begin{align*}
+(\mathbf r_2^\top\mathbf A_2)_j+D\Sigma^{\mathsf{hi}}+\upsilon+\Sigma^{\mathsf{lo}}-\upsilon&=(\mathbf r_2^\top\mathbf A_2)_j+\Sigma,\\
+(\mathbf r_0^\top\mathbf A_0\mathbf W_0)_{(\iota,j)}+r_{1,\iota}D\Sigma^{\mathsf{hi}}+\upsilon_\iota+r_{1,\iota}\Sigma^{\mathsf{lo}}-\upsilon_\iota&=(\mathbf r_0^\top\mathbf A_0\mathbf W_0)_{(\iota,j)}+r_{1,\iota}\Sigma
+\end{align*}
+for $\iota=1,2$, which are those of \eqref{eq:dl-omitted}.
+\end{proof}
+
+\paragraph{Decryption, level by level.} The lemmas combine as follows; \cref{thm:fe-correct} uses this. Let $t\le k-2$, and suppose that the decryptor holds the ciphertext of level $t+1$ with all its entries. For every node at level $t$ with private sums, the correctness of the quadratic scheme (\cref{lem:quad-correct}) with \cref{lem:selector-realization}(d) gives the elements $\gp{(\mathbf w^{(u)}(\hat\imath,\hat\jmath))_\iota}{T}$ of each of its private sums, and \cref{lem:selector-correct} gives the entries \eqref{eq:dl-omitted} of each of them. Together with the entries that the encryptor sends (\cref{lem:missing-entries}), the decryptor then holds the ciphertext of level $t$ with all its entries. The ciphertext of level $k-1$ is sent with all its entries (\cref{lem:missing-entries}), so induction from $t=k-2$ down to $t=0$ completes every level, on every tape.
+
+The security proof (\cref{lem:order}) uses one more property of the shares: for uniform masks, at the digits of a private sum they are a uniform additive sharing, in the exponent, of its omitted entries, whatever the other data are. This is where the masks are needed: without them, $\sh{lo}(\Sigma^{\mathsf{lo}})$ would contain $\gp{\Sigma^{\mathsf{lo}}}{2}$, whose discrete logarithm is less than $D_{\mathfrak S}$ and is found by trying every value.
+
+\begin{lemma}[Masked shares]\label{lem:masked-shares}\leanref{lem:masked-shares}
+Let $\mathfrak S$ be a node of $\mathfrak T$ at round $\nu<k$ and level $t$ with $Z_{\mathfrak S}>0$, and fix a triple of $\mathfrak S$, with private sum $\Sigma$ at coordinate $j$ of $\vz_2$, and the values of all data of the scheme other than its masks $\upsilon,\upsilon_1,\upsilon_2$. If the masks are independent and uniform on $\F_{p_t}$, then $\bigl(\sh{hi}(\Sigma^{\mathsf{hi}}),\sh{lo}(\Sigma^{\mathsf{lo}})\bigr)$ has the law of
+\[
+\Bigl(\bigl(\gp{(\vy_2)_j+\upsilon'}{2},\,\gp{(\vy_0)_{(1,j)}+\upsilon'_1}{1},\,\gp{(\vy_0)_{(2,j)}+\upsilon'_2}{1}\bigr),\ \bigl(\gp{-\upsilon'}{2},\,\gp{-\upsilon'_1}{1},\,\gp{-\upsilon'_2}{1}\bigr)\Bigr)
+\]
+for independent uniform $\upsilon',\upsilon'_1,\upsilon'_2\in\F_{p_t}$, where $\gp{(\vy_2)_j}{2}$, $\gp{(\vy_0)_{(1,j)}}{1}$ and $\gp{(\vy_0)_{(2,j)}}{1}$ are the entries \eqref{eq:dl-omitted} of $\Sigma$ in the ciphertext of level $t$.
+\end{lemma}
+
+So the share at the high digit is a uniform triple, independent of the fixed data, and the share at the low digit is the componentwise quotient of the entries \eqref{eq:dl-omitted} by it.
+
+\begin{proof}
+Put $\upsilon':=\upsilon-\Sigma^{\mathsf{lo}}$ and $\upsilon'_\iota:=\upsilon_\iota-r_{1,\iota}\Sigma^{\mathsf{lo}}$ for $\iota=1,2$, in $\F_{p_t}$. With the other data fixed, $(\upsilon,\upsilon_1,\upsilon_2)\mapsto(\upsilon',\upsilon'_1,\upsilon'_2)$ is a translation of $\F_{p_t}^3$, so $\upsilon',\upsilon'_1,\upsilon'_2$ are independent and uniform. Since $D_{\mathfrak S}\Sigma^{\mathsf{hi}}=\Sigma-\Sigma^{\mathsf{lo}}$, \cref{def:selector,lem:missing-entries} give the exponents of $\sh{hi}(\Sigma^{\mathsf{hi}})$ as
+\begin{align*}
+(\mathbf r_2^\top\mathbf A_2)_j+D_{\mathfrak S}\Sigma^{\mathsf{hi}}+\upsilon&=(\mathbf r_2^\top\mathbf A_2)_j+\Sigma+\upsilon'=(\vy_2)_j+\upsilon',\\
+(\mathbf r_0^\top\mathbf A_0\mathbf W_0)_{(\iota,j)}+r_{1,\iota}D_{\mathfrak S}\Sigma^{\mathsf{hi}}+\upsilon_\iota&=(\mathbf r_0^\top\mathbf A_0\mathbf W_0)_{(\iota,j)}+r_{1,\iota}\Sigma+\upsilon'_\iota=(\vy_0)_{(\iota,j)}+\upsilon'_\iota,
+\end{align*}
+and those of $\sh{lo}(\Sigma^{\mathsf{lo}})$ as $\Sigma^{\mathsf{lo}}-\upsilon=-\upsilon'$ and $r_{1,\iota}\Sigma^{\mathsf{lo}}-\upsilon_\iota=-\upsilon'_\iota$.
+\end{proof}

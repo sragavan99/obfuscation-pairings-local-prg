@@ -1,0 +1,135 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tcolorbox}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,fit,backgrounds,shapes.misc}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+\hypersetup{pdftitle={Indistinguishability Obfuscation from Bilinear Maps and Local Pseudorandomness}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}[theorem]{Assumption}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\crefname{assumption}{Assumption}{Assumptions}
+
+\definecolor{leangreen}{RGB}{0,110,70}
+\definecolor{leanbg}{RGB}{226,242,234}
+\newcommand{\leanrepo}{}
+\newcommand{\leancommit}{}
+\newcommand{\repourl}{\url{https://github.com/sragavan99/obfuscation-pairings-local-prg}}
+\makeatletter
+\newcommand{\leanentry}[5]{\@namedef{lean@entry@#1}{\@nameuse{lean@badge@#5}{#2}{#3}{#4}}}
+\newcommand{\lean@arrow}{\ensuremath{\nearrow}}
+\newcommand{\lean@box}[1]{\pretolerance=-1\relax\hfil\penalty5000\hfilneg\colorbox{leanbg}{\normalfont\scriptsize\ttfamily\frenchspacing\color{leangreen}#1}\hspace{0.4em}}
+\newcommand{\lean@link}[2]{\href{#1}{\textcolor{leangreen}{#2~\lean@arrow}}}
+\@namedef{lean@badge@full}#1#2#3{\lean@box{\lean@link{#2}{Lean:~#1}~$\cdot$~\lean@link{#3}{proof}}}
+\@namedef{lean@badge@partial}#1#2#3{\lean@box{\lean@link{#2}{Lean,~partial:~#1}~$\cdot$~\lean@link{#3}{proof}}}
+\@namedef{lean@badge@def}#1#2#3{\lean@box{\lean@link{#2}{Lean:~#1}}}
+\newcommand{\leanextra}[4]{\@ifundefined{lean@extra@#1}{\@namedef{lean@extra@#1}{}}{}\expandafter\g@addto@macro\csname lean@extra@#1\endcsname{\lean@box{\lean@link{#3}{Lean:~#2}~$\cdot$~\lean@link{#4}{proof}}}}
+\newcommand{\leanref}[1]{\ifcsname lean@entry@#1\endcsname\@nameuse{lean@entry@#1}\fi\ifcsname lean@extra@#1\endcsname\@nameuse{lean@extra@#1}\fi\ignorespaces}
+\newcommand{\leanvariant}[1]{\ifcsname lean@entry@#1\endcsname\begingroup
+  \@namedef{lean@badge@full}##1##2##3{\lean@box{\lean@link{##2}{Lean,~variant:~##1}~$\cdot$~\lean@link{##3}{proof}}}%
+  \@namedef{lean@badge@partial}##1##2##3{\lean@box{\lean@link{##2}{Lean,~variant:~##1}~$\cdot$~\lean@link{##3}{proof}}}%
+  \@namedef{lean@badge@def}##1##2##3{\lean@box{\lean@link{##2}{Lean,~variant:~##1}}}%
+  \@nameuse{lean@entry@#1}\endgroup\fi\ignorespaces}
+\newif\iflean@any
+\newcommand{\leanformal}[2][]{\begingroup\lean@anyfalse
+  \@for\lean@l:=#2\do{\ifcsname lean@entry@\lean@l\endcsname\global\lean@anytrue\fi}%
+  \iflean@any
+  \gdef\lean@sep{}%
+  \@namedef{lean@badge@full}##1##2##3{\lean@sep\lean@link{##2}{##1}\gdef\lean@sep{,~}}%
+  \expandafter\let\csname lean@badge@partial\expandafter\endcsname\csname lean@badge@full\endcsname
+  \expandafter\let\csname lean@badge@def\expandafter\endcsname\csname lean@badge@full\endcsname
+  \lean@box{Formal~version~in~Lean\if\relax\detokenize{#1}\relax\else,~#1\fi:~\@for\lean@l:=#2\do{\ifcsname lean@entry@\lean@l\endcsname\@nameuse{lean@entry@\lean@l}\fi}}%
+  \fi\endgroup\ignorespaces}
+\makeatother
+\InputIfFileExists{leanlinks}{}{}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\G}{\mathbb{G}}
+\newcommand{\NCz}{\mathsf{NC}^0}
+\newcommand{\poly}{\mathsf{poly}}
+\newcommand{\polylog}{\mathsf{polylog}}
+\newcommand{\Obf}{\mathcal{O}}
+\newcommand{\iO}{\texorpdfstring{\ensuremath{i\mathcal{O}}}{iO}}
+\newcommand{\IdSamp}{\mathsf{IndexSample}}
+\newcommand{\SdSamp}{\mathsf{SeedSample}}
+\newcommand{\Wire}{\mathsf{Wire}}
+\newcommand{\Enc}{\mathsf{Enc}}
+\newcommand{\Dec}{\mathsf{Dec}}
+\newcommand{\pk}{\mathsf{pk}}
+\newcommand{\Bern}{\mathsf{Bern}}
+\newcommand{\vv}{\mathbf{v}}
+\newcommand{\vu}{\mathbf{u}}
+\newcommand{\vz}{\mathbf{z}}
+\newcommand{\vsigma}{\boldsymbol{\sigma}}
+\newcommand{\vs}{\mathbf{s}}
+\newcommand{\ve}{\mathbf{e}}
+\newcommand{\vx}{\mathbf{x}}
+\newcommand{\vy}{\mathbf{y}}
+\newcommand{\mB}{\mathbf{B}}
+\newcommand{\mF}{\mathbf{F}}
+\newcommand{\gp}[2]{[#1]_{#2}}
+\newcommand{\E}{\mathop{\mathbb{E}}}
+
+\title{Indistinguishability Obfuscation from\\ Bilinear Maps and Local Pseudorandomness}
+\author{Aparna Gupte\\ MIT\\ \href{mailto:agupte@mit.edu}{\texttt{agupte@mit.edu}}
+\and Seyoon Ragavan\\ MIT\\ \href{mailto:sragavan@mit.edu}{\texttt{sragavan@mit.edu}}
+\and Vinod Vaikuntanathan\\ MIT \& RESI\\ \href{mailto:vinodv@mit.edu}{\texttt{vinodv@mit.edu}}}
+\date{\today}
+
+\begin{document}
+\pagenumbering{roman}
+\maketitle
+
+
+\begin{abstract}
+We construct indistinguishability obfuscation (\iO{}) for all polynomial-size circuits from two assumptions: the sub-exponential hardness of the bilateral 2-Lin assumption on bilinear groups, and the existence of a sub-exponentially secure local pseudorandom generator (PRG) with polynomial stretch, that is, a PRG in $\NCz$. To our knowledge, this is the first construction of \iO{} with standard assumptions that uses no noisy linear-algebraic assumption of any kind (no LWE, LPN, or variants) and no multilinear maps of degree above two. The breakthrough works of Jain, Lin and Sahai (STOC 2021, EUROCRYPT 2022) additionally assume LPN over a large prime field.
+
+
+
+Our construction follows the high-level template of Jain, Lin and Sahai. In their construction, LPN over a large prime field compresses pseudorandom bits for garbling while allowing degree-two decompression. We instead work with a \emph{structured-seed local PRG}: a polynomial-stretch generator of constant locality whose seed is sampled from uniform random bits and a short public string by a circuit of size quasi-linear in the seed length. We replace the LPN-based step by expressing the generator's outputs on a batch of seeds as public quadratic functions in one short private vector.
+This representation requires no additional hardness assumption and uses a recursion over induced matchings, adapting the partitions of Alon, Moitra and Sudakov (STOC 2012) and the coded-caching delivery of Shanmugam, Tulino and Dimakis (ISIT 2017).
+
+Our general theorem gives indistinguishability obfuscation from bilateral 2-Lin and a structured-seed local PRG under sub-exponential security, with security on a constant fraction of the generator’s public indices sufficient.
+We construct the structured-seed local PRG from the local functions with noise (LFN) assumption of Ragavan, Vafa and Vaikuntanathan (TCC 2024). As observed in that work, LFN follows from a polynomial-stretch local PRG with a uniform seed, giving the main result. As also observed in that work, LFN also follows from the hardness of sparse LPN over \(\mathbb F_2\), giving another instantiation of \iO{} from bilateral 2-Lin and sparse LPN over \(\mathbb F_2\). The constants are astronomically large, so the result is one of feasibility.
+\end{abstract}
+
+\newpage
+\input{ai_statement}
+\newpage
+\tableofcontents
+\newpage
+\pagenumbering{arabic}
+
+\input{sec-intro}
+\input{sec-overview}
+\input{sec-prelims}
+\input{sec-sprg}
+\input{sec-tools}
+\input{sec-bilinear}
+\input{sec-warmup}
+\input{sec-delegation}
+\input{sec-fe}
+\input{sec-fe-security}
+\input{sec-main-proof}
+\input{sec-instances}
+\input{sec-discussion}
+
+\bibliographystyle{alpha}
+\bibliography{refs}
+\end{document}

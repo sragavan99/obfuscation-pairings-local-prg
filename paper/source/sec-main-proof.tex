@@ -1,0 +1,277 @@
+\providecommand{\lamfe}{\tilde\lambda}%
+\providecommand{\sk}{\mathsf{sk}}
+\providecommand{\ct}{\mathsf{ct}}
+\providecommand{\Nfe}{\hat n}%
+\providecommand{\Sbv}[1]{\mathsf{lev}(#1)}%
+\providecommand{\stat}{\mathsf{stat}}
+\providecommand{\vI}{\boldsymbol{I}}%
+\section{From single-key FE to obfuscation}\label{sec:main-proof}
+
+In this section we prove \cref{thm:main} and derive its two regimes. The passage from functional encryption to obfuscation is that of Bitansky and Vaikuntanathan~\cite{BV15}, which we restate and prove per test size (\cref{thm:bv15}). Besides the FE scheme, it needs a one-time symmetric encryption scheme and a puncturable PRF, which~\cite{BV15} obtain from one-way functions. \Cref{sec:mp-prims} obtains both from our hypothesis, through a fully secure PRG made by XOR over independent indices, and states their losses per test size, which~\cite{BV15} do not. \Cref{sec:mp-obf} fixes the obfuscator and its parameters and checks that it meets the syntax of~\cite{BV15} (\cref{lem:bv15-syntax}), and \cref{sec:mp-thm} states and proves \cref{thm:main}. \Cref{sec:mp-regimes} derives the sub-exponential and the polynomial regime (\cref{cor:main-subexp,cor:main-poly}), and \cref{rem:galactic} collects the numbers we have.
+
+Throughout, a structured-seed local PRG with arity $d$, stretch $\tau$ and sampler exponent $e_0$ is fixed (\cref{def:sprg}), with tape length $q(m)$ and tape generator $T_I$ (\cref{def:tape-form}). Tests are circuits as in \cref{conv:model}, and $(t,\varepsilon)$-security is as in \cref{conv:concrete}.
+
+\subsection{A fully secure PRG, one-time encryption and a puncturable PRF}\label{sec:mp-prims}
+
+The hypothesis gives security only on average over the index, weighted by a function that the construction never evaluates. A PRG secure in the usual sense, on average over the index and with no weight, follows by XOR over independent indices inside one step.
+
+\paragraph{The XOR generator.} Let $m,h,r\ge1$ be integers with $rh\ge2$ and $rh\,q(m)\le\lfloor m^{1+\tau}\rfloor$. The \emph{XOR generator} $G^\oplus$ at $(m,h,r)$ has as index a tuple $\vI=(I_1,\dots,I_h)$ of independent outputs of $\IdSamp(1^m)$, as seed an $h$-tuple $\vu=(\vu_1,\dots,\vu_h)$ of tapes of $q(m)$ bits each, and output
+\[
+G^\oplus_{\vI}(\vu):=\bigoplus_{v=1}^h T_{I_v}(\vu_v)_{[1,\,rh\,q(m)]}\in\{0,1\}^{r\cdot h\,q(m)},
+\]
+the XOR of the first $rh\,q(m)$ output bits of the $h$ tape generators. For $r=2$ the output is two seeds of $G^\oplus$, a \emph{left} and a \emph{right half}. We say that $G^\oplus$ is $(t,\varepsilon)$-secure if every test $F$ of size at most $t$ has $|\E F(\vI,G^\oplus_{\vI}(\vu))-\E F(\vI,\vu')|\le\varepsilon$, for uniform $\vu$ and $\vu'$: this is full security, with no weight, against tests that receive the index tuple.
+
+\begin{lemma}[XOR generator]\label{lem:xor-generator}\leanref{lem:xor-generator}
+There is a function $q_\oplus(m,h,r)$, bounded by a polynomial in $m$, $h$ and $r$, with the following property. For all $t\ge0$, $\varepsilon\in[0,1]$ and $\theta\in(0,1]$, if the PRG is $(t+q_\oplus(m,h,r),\varepsilon)$-secure with mass $\theta$ at length $m$, then $G^\oplus$ at $(m,h,r)$ is $(t,\min\{h,1/\theta\}\,\varepsilon+(1-\theta)^h)$-secure.
+\end{lemma}
+
+\begin{proof}
+Put $q_\oplus(m,h,r):=3rh\,q(m)+\lfloor m^{1+\tau}\rfloor$, which is bounded by a polynomial in $m$, $h$ and $r$ (\cref{def:tape-form}). Let $F$ be a test of size at most $t$, and let $g$ be the weight of the PRG at length $m$ for size $t+q_\oplus(m,h,r)$, so $\E g(I)\ge\theta$. For an index tuple $\mathbf i=(i_1,\dots,i_h)$ let $\Psi(\mathbf i):=\E F(\mathbf i,G^\oplus_{\mathbf i}(\vu))-\E F(\mathbf i,\vu')$, the expectations over the uniform seeds $\vu$ and $\vu'$. Then $\E\Psi(\vI)$ is the gap to bound, and $|\Psi|\le1$. We apply \cref{lem:first-good}(ii) and the bound after it to $I_1,\dots,I_h$ with $g_v=g$, and claim that its hypothesis holds with $\varepsilon_v:=\varepsilon$; its conclusion is then the bound, since $(1-(1-\theta)^h)/\theta\le\min\{h,1/\theta\}$.
+
+Fix $v$ and the indices $i_{v'}$ for $v'\ne v$. Fix also the tapes $\vu_{v'}$ for $v'\ne v$; they are independent of $I_v$ and of $\vu_v$, which keep their laws. Let $\mathbf w$ be the XOR of the strings $T_{i_{v'}}(\vu_{v'})_{[1,\,rh\,q(m)]}$ over $v'\ne v$, so that $G^\oplus_{\vI}(\vu)=T_{I_v}(\vu_v)_{[1,\,rh\,q(m)]}\oplus\mathbf w$. Let $F'$ be the test that, on an index $I$ and a string $\vz\in\{0,1\}^{\lfloor m^{1+\tau}\rfloor}$, outputs $F(i_1,\dots,i_{v-1},I,i_{v+1},\dots,i_h,\vz_{[1,\,rh\,q(m)]}\oplus\mathbf w)$, with the other indices and $\mathbf w$ hardwired. XOR with a fixed string costs at most one gate and one incidence per bit, so with the ports of $\vz$ and of the string passed to $F$, the size of $F'$ is at most $|F|+\lfloor m^{1+\tau}\rfloor+3rh\,q(m)\le t+q_\oplus(m,h,r)$. Let $U$ be a uniform string of $\lfloor m^{1+\tau}\rfloor$ bits, independent of $I_v$. As $rh\,q(m)\le\lfloor m^{1+\tau}\rfloor$ and XOR with $\mathbf w$ is a bijection, $U_{[1,\,rh\,q(m)]}\oplus\mathbf w$ is uniform. So, given the fixed tapes, the weighted difference
+\[
+\E\bigl[g(I_v)\bigl(F(\dots,I_v,\dots,G^\oplus_{\vI}(\vu))-F(\dots,I_v,\dots,\vu')\bigr)\bigr]=\E\bigl[g(I_v)\bigl(F'(I_v,T_{I_v}(\vu_v))-F'(I_v,U)\bigr)\bigr]
+\]
+has absolute value at most $\varepsilon$, by the security clause in tape form (\cref{def:tape-form}). Averaging over the fixed tapes (triangle inequality) gives $|\E_{I_v}[g(I_v)\Psi(i_{-v},I_v)]|\le\varepsilon$, which proves the claim. No weight is evaluated, and none remains in the conclusion: \cref{lem:first-good} discards the event that no index is good, at cost $(1-\theta)^h$.
+\end{proof}
+
+\begin{remark}[A fully secure PRG from the hypothesis]\label{rem:prg-from-hypothesis}\leanref{rem:prg-from-hypothesis}\footnote{The Lean statement does not include the remark's last sentence, on the two regimes for $G^\oplus$. The regimes it states are for the length-doubling generator of the Lean's compiler (see the footnote to \cref{thm:bv15}), built from $G^\oplus$ at one choice of $m$ and $h$ for each seed length.}
+By \cref{lem:xor-generator}, the hypothesis alone gives a PRG with a public index and a uniform seed, secure on average over the index against every test, with no weight; for $r=2$ it doubles the length of $h$-tuples of tapes. This is how the hypothesis gives the two primitives of~\cite{BV15} besides FE (\cref{lem:sym-from-prg,lem:prf-from-prg}). \cite{BV15} take them from one-way functions~\cite[Fact~2.7 and Sec.~2.4]{BV15}, stated against polynomial-size adversaries only; we need their losses per test size. Combining fraction-secure generators by XOR inside FE is prior art~\cite[Sec.~2.3]{RVV24}, and so is running several FE instances, of which only some need be secure, and combining them, with an FE combiner~\cite[Remark~3.1]{JLS22} or by sharing the input among the instances~\cite[Sec.~8]{LM18}; here the XOR defining the auxiliary PRG is applied to the outputs of single steps, and inside no FE scheme. Both regimes pass to $G^\oplus$, since $(1-\theta)^h\le e^{-\theta h}$: for an exponent $c_{\mathsf S}>0$, if the PRG is $(2^{m^{c_{\mathsf S}}},2^{-m^{c_{\mathsf S}}})$-secure with mass $\theta$ at $m$, then $G^\oplus$ is $(2^{m^{c_{\mathsf S}}}-q_\oplus,h2^{-m^{c_{\mathsf S}}}+e^{-\theta h})$-secure; and if for every polynomial $Q$ it is $(Q(m),2^{-m^{c_{\mathsf S}}})$-secure with mass $\theta$ beyond an onset that depends on $Q$, then for every polynomial $Q$ the generator $G^\oplus$ is $(Q(m),h2^{-m^{c_{\mathsf S}}}+e^{-\theta h})$-secure beyond the onset of $Q+\hat q_\oplus$, for a polynomial majorant $\hat q_\oplus$ of $q_\oplus$ at $h=h(m)$ and $r=2$.
+\end{remark}
+
+For the next two lemmas, fix $(m,h)$ with $2h\,q(m)\le\lfloor m^{1+\tau}\rfloor$ and use $G^\oplus$ at $(m,h,2)$. A \emph{binary $G^\oplus$-tree} on a root seed $\vu$ applies $G^\oplus_{\vI}$, with one index tuple at every node, to the seed at each internal node and gives its two halves to the two children; its \emph{leaf stream} is the concatenation of the seeds at the leaves, from left to right. For a length $n'\ge1$, the binary tree of least height whose leaf stream has at least $n'$ bits has at most $2\lceil n'/(h\,q(m))\rceil-1$ internal nodes.
+
+\begin{lemma}[One-time encryption from the hypothesis]\label{lem:sym-from-prg}\leanref{lem:sym-from-prg}
+Fix the public message length $n'\ge1$ for encryption and bit decryption, and let $q_{\mathsf{Id}}$ be as in \cref{def:compiled-wiring}. For a key $\mathsf{SK}$ of at least $h\,(q_{\mathsf{Id}}(m)+q(m))$ bits, read its first $h\,(q_{\mathsf{Id}}(m)+q(m))$ bits as coins $\boldsymbol\rho_1,\dots,\boldsymbol\rho_h$ of $\IdSamp(1^m)$ and a root seed $\vu$, and let $\vI=(\IdSamp(1^m;\boldsymbol\rho_v))_{v\le h}$ and $\mathsf{Pad}_{n'}(\mathsf{SK})$ the first $n'$ bits of the leaf stream of the binary $G^\oplus$-tree on $\vu$ of least height with at least $n'$ leaf bits, which has $J_S\le2\lceil n'/(h\,q(m))\rceil-1$ internal nodes. Put $\mathsf{Sym}_{n'}.\Enc(\mathsf{SK},\vx)=\vx\oplus\mathsf{Pad}_{n'}(\mathsf{SK})$ for $\vx\in\{0,1\}^{n'}$, and let $\mathsf{Sym}_{n'}.\Dec(\mathsf{SK},\mathsf{CT}_j,j)$ be $\mathsf{CT}_j$ XOR bit $j$ of the pad, computed along one root-to-leaf path. Then:
+\begin{enumerate}[nosep,label=(\roman*)]
+\item both algorithms are deterministic, correct on every key, and run in time polynomial in $m$, $h$ and $n'$; decrypting all $n'$ bits takes a circuit of size $n'\cdot\poly(m,h)$;
+\item there is a function $q_{\mathsf S}(m,h,n')$, bounded by a polynomial, such that, if $G^\oplus$ is $(t+q_{\mathsf S},\varepsilon_G)$-secure, then for every two messages $\vx_0,\vx_1\in\{0,1\}^{n'}$ and a uniform key, every test of size at most $t$ has gap at most $2J_S\varepsilon_G$ between $\mathsf{Sym}_{n'}.\Enc(\mathsf{SK},\vx_0)$ and $\mathsf{Sym}_{n'}.\Enc(\mathsf{SK},\vx_1)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Put $q_{\mathsf{leaf}}:=hq(m)$, the number of bits in a leaf. The tree height is the least $d_0\ge0$ with $2^{d_0}q_{\mathsf{leaf}}\ge n'$. For bit $j$, the decryptor follows the $d_0$-bit representation of $\lfloor(j-1)/q_{\mathsf{leaf}}\rfloor$ and reads coordinate $1+((j-1)\bmod q_{\mathsf{leaf}})$ of that leaf. At height zero it reads the root. This is the very bit used in encryption, for every key. To decrypt all bits, compute the indices once and share the $J_S$ internal-node evaluations across the $n'$ outputs. By \cref{lem:tape-wiring} a node costs $\poly(m,h)$, giving the bound in (i).
+
+For (ii), fix $\vx\in\{0,1\}^{n'}$. We claim that every test of size at most $t$ has gap at most $J_S\varepsilon_G$ between $(\vI,\mathsf{Pad}_{n'}(\mathsf{SK}))$ and $(\vI,\vu')$ with $\vu'$ uniform; the lemma follows, since $\vx\oplus\vu'$ is uniform and a test that receives only $\mathsf{Sym}_{n'}.\Enc(\mathsf{SK},\vx)$ is a test that receives $(\vI,\mathsf{Pad}_{n'})$ and ignores $\vI$, after one XOR with the constant $\vx$; the two messages cost $J_S\varepsilon_G$ each. For the claim we use the hybrid argument of~\cite{GGM86}. Order the internal nodes parents first, $\nu_1,\dots,\nu_{J_S}$, and let $\mathsf H_j$ be the experiment in which the outputs of $\nu_1,\dots,\nu_j$ are replaced by independent uniform strings, all other nodes being computed as before. In $\mathsf H_{j-1}$ the seed at $\nu_j$ is the uniform root or a half of a replaced output, so it is uniform and used only as the seed of $G^\oplus$ at $\nu_j$. A test of size $t$ that separates $\mathsf H_{j-1}$ from $\mathsf H_j$ therefore gives a test of $G^\oplus$: on input $(\vI,\vz)$ it hardwires the replaced outputs of $\nu_1,\dots,\nu_{j-1}$, uses $\vz$ as the output of $\nu_j$, computes the descendants with $\vI$, and runs the given test. Its size is $t$ plus $q_{\mathsf S}(m,h,n')$, bounded by a polynomial, for the compiled wirings (\cref{lem:tape-wiring}), at most $J_S$ node evaluations and the pad. So consecutive hybrids differ by at most $\varepsilon_G$, and $\mathsf H_{J_S}$ has a uniform pad. The hybrids' tests receive the index tuple $\vI$ and never the coins $\boldsymbol\rho_v$, as the security of $G^\oplus$ requires.
+\end{proof}
+
+\begin{lemma}[Puncturable PRF from the hypothesis]\label{lem:prf-from-prg}\leanref{lem:prf-from-prg}
+Let $i,R\ge1$, and let $J_R\le2\lceil R/(h\,q(m))\rceil-1$ be the number of internal nodes of the binary $G^\oplus$-tree of least height whose leaf stream has at least $R$ bits. A key is a string $\mathsf K=(\vI,\mathsf{mode},\vx^*,\vu,\vu^{\mathsf s}_1,\dots,\vu^{\mathsf s}_i)$ of one fixed length: the index tuple, padded to a fixed length, a bit, a point of $\{0,1\}^i$, and $i+1$ seeds of $G^\oplus$, the root and the \emph{siblings}. Key generation draws $\vI$ and a uniform root seed $\vu$, and sets $\mathsf{mode}=0$, $\vx^*=\mathbf 0$ and $\vu^{\mathsf s}_1=\dots=\vu^{\mathsf s}_i=\mathbf 0$. On input $\vx\in\{0,1\}^i$, $\mathsf{Eval}(\mathsf K,\vx)$ puts $\vu_0:=\vu$ and, for $j=1,\dots,i$, lets $\vu_j$ be the half of $G^\oplus_{\vI}(\vu_{j-1})$ selected by $x_j$, except that $\vu_j:=\vu^{\mathsf s}_j$ if $\mathsf{mode}=1$ and $j$ is the first coordinate where $\vx$ differs from $\vx^*$; it outputs the first $R$ bits of the leaf stream of the binary $G^\oplus$-tree on $\vu_i$ with $J_R$ internal nodes. Puncturing at $\vx^*$ sets $\mathsf{Punc}(\mathsf K,\vx^*):=(\vI,1,\vx^*,\mathbf 0,\vu^{\mathsf s}_1,\dots,\vu^{\mathsf s}_i)$, where $\vu^{\mathsf s}_j$ is the half of $G^\oplus_{\vI}(\vu_{j-1})$ not selected by $x^*_j$, computed along the path to $\vx^*$ from the root seed of $\mathsf K$. Then:
+\begin{enumerate}[nosep,label=(\roman*)]
+\item plain and punctured keys have the same length, and $\mathsf{Eval}$ is one circuit, of a topology fixed by $(i,R,m,h)$ and of size at most $(i+J_R+1)\,q_{\mathsf{step}}(m,h)$ for a polynomial $q_{\mathsf{step}}$;
+\item $\mathsf{Eval}(\mathsf{Punc}(\mathsf K,\vx^*),\vx)=\mathsf{Eval}(\mathsf K,\vx)$ for every key $\mathsf K$ of mode $0$ and every $\vx\ne\vx^*$;
+\item there is a function $q_{\mathsf R}(m,h,i,R)$, bounded by a polynomial, such that, if $G^\oplus$ is $(t+q_{\mathsf R},\varepsilon_G)$-secure, then for every $\vx^*\in\{0,1\}^i$ every test of size at most $t$ has gap at most $(2i+J_R)\,\varepsilon_G$ between $(\mathsf{Punc}(\mathsf K,\vx^*),\mathsf{Eval}(\mathsf K,\vx^*))$ and $(\mathsf{Punc}(\mathsf K,\vx^*),\vu')$, for a key from key generation and a uniform $\vu'\in\{0,1\}^R$.
+\end{enumerate}
+\end{lemma}
+
+The construction is the tree of~\cite{GGM86}, punctured as in~\cite{BW13,BGI14,KPTZ13}; (i) is the syntax that~\cite[Def.~2.3 and Remark~2.4]{BV15} ask for (keys of one size, one evaluation algorithm for both kinds of key). A key stores the indices themselves and never the coins of $\IdSamp$: the punctured key is given to the test in (iii), and the hypothesis lets its tests see the index only. The key of the one-time encryption of \cref{lem:sym-from-prg} does contain these coins, since~\cite[Def.~2.6]{BV15} asks for a uniform key; this is safe because the proof of~\cite{BV15} uses the security of $\mathsf{Sym}$ only for a key that is never revealed~\cite[pp.~16--17]{BV15}, and the tests of \cref{lem:sym-from-prg}(ii) receive $\vI$, not the coins.
+
+\begin{proof}
+(i) The fields have fixed lengths in both modes. The circuit runs $i$ steps, each one evaluation of $G^\oplus$ from the compiled wirings of $\vI$ (\cref{lem:tape-wiring}), a selection by $x_j$, and a selection by the flag $\mathsf{mode}\wedge[x_j\ne x^*_j]\wedge[\vx_{<j}=\vx^*_{<j}]$, kept with one running equality bit; then $J_R$ evaluations for the expansion.
+
+(ii) Let $j_0$ be the first coordinate where $\vx\ne\vx^*$. The punctured key has $\vu_{j_0}=\vu^{\mathsf s}_{j_0}$, the half not selected by $x^*_{j_0}$ on the path to $\vx^*$; as $\vx$ agrees with $\vx^*$ before $j_0$, this is the node that $\mathsf K$ reaches on the path to $\vx$. From $j_0$ on both evaluations apply the same maps to the same node.
+
+(iii) Let $\vu_0,\dots,\vu_i$ be the path to $\vx^*$ from the root seed of $\mathsf K$. Every step below replaces the output of one application of $G^\oplus_{\vI}$, whose seed is uniform and used nowhere else, by a uniform string; a test that separates the two sides of a step gives a test of $G^\oplus$ of size $t$ plus $q_{\mathsf R}$, bounded by a polynomial (compiled wirings, \cref{lem:tape-wiring}; the path and the expansion), as in the proof of \cref{lem:sym-from-prg}. \emph{Left chain.} For $j=1,\dots,i$ replace $G^\oplus_{\vI}(\vu_{j-1})$, that is $\vu^{\mathsf s}_j$ and $\vu_j$, by uniform strings: $\vu_0$ is the uniform root, which the punctured key does not contain, and each later $\vu_j$ is uniform once replaced. Then replace the $J_R$ outputs of the expansion of $\vu_i$, parents first. This reaches $(\vI,1,\vx^*,\mathbf 0,\vu^{\mathsf s}_1,\dots,\vu^{\mathsf s}_i,\vu')$ with all seeds uniform, after $i+J_R$ steps. \emph{Right chain.} From $(\mathsf{Punc}(\mathsf K,\vx^*),\vu')$, the same $i$ path steps reach the same law, since $\vu'$ is independent of the key. The gap is at most $(2i+J_R)\varepsilon_G$.
+\end{proof}
+
+\subsection{The obfuscator}\label{sec:mp-obf}
+
+The obfuscator is that of~\cite{BV15}, run with our FE scheme at every tier and with the primitives of \cref{sec:mp-prims}, at a scale that grows with the circuit.
+
+\begin{definition}[The obfuscator]\label{def:main-obfuscator}\leanvariant{def:main-obfuscator}\footnote{The Lean formalises this construction with the variant of the compiler described in the footnote to \cref{thm:bv15}.}
+Fix integers $d\ge1$, $e_0\ge1$ and $j_p\ge6$, rationals $\tau>0$ and $\bar c>0$, a structured-seed local PRG with arity $d$, stretch $\tau$ and sampler exponent $e_0$ (the syntax and cost clauses of \cref{def:sprg}), and a group generator as in \cref{def:pairing-group}, each with fixed polynomial bounds on its running times and lengths. The constant $\bar c$ enters only through $\bar j$, and $j_p$ only through the group parameter (\cref{def:params,lem:group-params}). The derived constants are those of \cref{def:params} ($b$, $\bar j$, $A=4\bar jb$, $k=6d$, $\alpha$, $\gamma$, $\delta=\gamma/4$), $Y_0$ of \cref{lem:capacity}, $E_1$ of \cref{lem:public-work}, and $H$, $C_H$ (as replaced there), $E_*$ and $A_*$ of \cref{def:a-star}, the public tier padding of~\cite[Fig.~3]{BV15} and the fixed-length program encoding below, and
+\[
+w_0:=32+Y_0,\qquad D_\lambda:=\max\{16,e_*(q_{\mathsf{key}})\},
+\]
+where $q_{\mathsf{key}}$ is a nonnegative integer polynomial with $q_{\mathsf{key}}(w)\ge w^5\bigl(q_{\mathsf{Id}}(m)+q(m)\bigr)$ at $m=(2w^5)^A$ (the key length of \cref{lem:sym-from-prg} at the parameters below), and $e_*$ is as in \cref{def:majorant-exp}.
+
+A circuit $C$ has \emph{shape} $\Xi=(\lambda,n,s,o)$ if it is obfuscated at security parameter $\lambda$ and has $n$ inputs, size $s$ and $o$ outputs (\cref{conv:model}). For a shape put
+\[
+w:=\lambda+n+s+o+w_0,\qquad \lambda':=\lambda+s+o,\qquad \lamfe:=w^{D_\lambda},\qquad h_\oplus:=w^5,\qquad m_\oplus:=(2w^5)^A .
+\]
+On input $1^\lambda$ and a circuit $C$ of shape $\Xi$, the obfuscator $\Obf$ does the following. If $n=0$, it outputs the canonical circuit with no inputs and the constant outputs of $C$; if $n=1$, the canonical circuit that selects between $C(0)$ and $C(1)$. If $n\ge2$, it runs the obfuscator $\iO{}_{\lamfe}(C,1^{\lambda'})$ of~\cite[Figs.~2--4]{BV15}, with the function $(n,\lambda')\mapsto(\lambda'+n+w_0)^{D_\lambda}=\lamfe$, on the puncturable FE scheme of~\cite[Fig.~1]{BV15} built from:
+\begin{itemize}[nosep]
+\item at each tier $i\in\{2,\dots,n\}$, the FE scheme of \cref{def:fe-scheme} at security parameter $\lamfe$, message length $\Nfe_i:=i+\lamfe+1$ and size cap $\tau_i:=|F_i|$, the size of the circuit $F$ of~\cite[Fig.~1]{BV15} at tier $i$, with its public fields and encryption circuit padded as in \cref{thm:fe-1key}(ii) and its functional key padded as in \cref{thm:fe-1key}(ii$'$);
+\item the one-time encryption of \cref{lem:sym-from-prg} at the public program length $n'=L_i$ specified below, and the puncturable PRF of \cref{lem:prf-from-prg}, both on the XOR generator at $(m_\oplus,h_\oplus,2)$. At tier $i$ the PRF has input length $i$ and output length $R_i$, the padded length of the encryption tape of the tier-$i$ FE scheme.
+\end{itemize}
+The tier-$i$ program takes $i$ input bits, has $o_i$ outputs and has size at most $s_i$, with $(s_n,o_n)=(s,o)$. To encode it, take $M_i$ to be the least power of two with $M_i^2\ge16s_i$ and use the full routing layout of \cref{lem:routing} on this grid. Retain all $i$ input ports in their given order, including unused ports, which already count towards $s_i$; each unused port is read by one NOT gate whose value nothing reads, so that the program is in the normal form of \cref{conv:ttc-normalize} with $i$ input wires, and its demand count is at most $9s_i+2+2i\le16s_i\le M_i^2$ (\cref{lem:routing}(C), plus one input wire and one gate for each unused port). In the order $\prec_{M_i}$, store a six-input truth table for each wire, extending shorter tables by ignoring the extra arguments. Store zeros in the slots for the $i$ input wires. The description therefore has exactly
+\[
+L_i=64(1+4b_{M_i})M_i^2,\qquad b_{M_i}=2\log M_i.
+\]
+The evaluator reads the $i$ input wires from its input and evaluates each remaining table on its fixed list of predecessors. It returns the last $o_i$ computation wires. This also handles repeated output wires by the output copies in the layout. Each table lookup takes a constant number of gates. Thus encoding takes polynomial time, $L_i=O(s_i\log(s_i+2))$, and the universal evaluator has size $O(L_i+i+o_i)$. This grid encodes the program; the FE scheme chooses its own grid from $\tau_i$.
+
+It outputs the Boolean circuit compiled deterministically from the output of~\cite{BV15} and the shape: the data are hardwired, the bounded decryptors are unrolled with padded halts and a fixed output on failed parsing, and the input bits select the path (\cref{lem:bv15-syntax}(v)).
+
+The \emph{native lengths} and the \emph{group parameters} of a shape with $n\ge2$ are
+\[
+\Lambda(\Xi):=\{n_G(i):2\le i\le n\}\cup\{m_\oplus\},\qquad \mathcal K(\Xi):=\{\kappa(i):2\le i\le n\},
+\]
+where $n_G(i)$ (\cref{def:params}) and $\kappa(i)$ (\cref{lem:group-params}) are those of the tier-$i$ FE scheme; for $n\le1$ both sets are empty.
+\end{definition}
+
+The next lemma checks that the instantiation of \cref{def:main-obfuscator} meets the syntax that the proof of \cref{thm:bv15} uses. It refers to the scheme of \cref{sec:fe} and to the primitives of \cref{sec:mp-prims}, and a first reading can skip it.
+
+\begin{lemma}[{Instantiating~\cite{BV15}}]\label{lem:bv15-syntax}
+Let a circuit $C$ of shape $(\lambda,n,s,o)$ with $n\ge2$ be obfuscated as in \cref{def:main-obfuscator}: the fixed-length construction of \cref{thm:bv15} run at security parameter $\lambda':=\lambda+s+o$ with $\lamfe(n,\lambda'):=(\lambda'+n+w_0)^{D_\lambda}=w^{D_\lambda}$, where $w=\lambda+n+s+o+w_0$; the FE scheme at tier $i$ is that of \cref{thm:fe-1key} at $(\lamfe,i+\lamfe+1,\tau_i)$, with $\tau_i:=|F_i|$ the size of the circuit $F$ of~\cite[Fig.~1]{BV15} at tier $i$; and $\mathsf{Sym}$ and $\mathsf{PRF}$ are those of \cref{lem:sym-from-prg,lem:prf-from-prg}. Then:
+\begin{enumerate}[nosep,label=(\roman*)]
+\item $\lamfe\ge\lambda'$, and the key of $\mathsf{Sym}$ is a prefix of the uniform $\lamfe$-bit key of~\cite[Fig.~1]{BV15};
+\item the tier sizes $s_i$, the advice lengths $\hat s_i$ of~\cite[Sec.~3]{BV15}, the description lengths $L_i$ and the topologies of the universal evaluators are functions of the public shape, computed from it in time polynomial in $w$, with $\hat s_i=\sum_{l=i+1}^n\bigl(p_{\mathsf{sk}}(\lamfe,l+\lamfe+1,\tau_l)+\lceil\log(p_{\mathsf{sk}}(\lamfe,l+\lamfe+1,\tau_l)+1)\rceil\bigr)$ for the bound $p_{\mathsf{sk}}$ on functional keys of \cref{thm:fe-1key}(ii$'$);
+\item the PRF at tier $i$ outputs $R_i$ bits, the padded length of the encryption tape of the tier-$i$ FE scheme, and the puncturable FE scheme of~\cite[Fig.~1]{BV15} is succinct with exponent $\delta$ at every shape: $|\mathsf{PFE}.\Enc(\mathsf{EK},\cdot)|\le s_i^{1-\delta}\,\Phi_{\mathsf{PFE}}(i,\lamfe)$ for a polynomial $\Phi_{\mathsf{PFE}}$; moreover, at every tier, $s_i\le s\,\Phi_{\mathsf{pad}}(w)^{2/\delta}$, $L_i=O(s_i\log(s_i+2))$ and $\tau_i\le s_i\,\Phi_{\mathsf{Sym},U}(\lamfe)$, for polynomials $\Phi_{\mathsf{pad}}\ge1$ and $\Phi_{\mathsf{Sym},U}$ fixed by the data of \cref{def:main-obfuscator};
+\item the PRF has keys of one length at each tier and one evaluation circuit for plain and punctured keys, so the encryption circuits of~\cite[Def.~3.1]{BV15} for plain, fake and punctured keys have equal size;
+\item the output of the obfuscator of~\cite{BV15} is compiled deterministically, in polynomial time, into a Boolean circuit whose size is a function of the shape, and a test of size $t$ on the compiled circuit is a test of size $t+q_{\mathsf{cmp}}$ on that output, for a function $q_{\mathsf{cmp}}$ of the shape.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) As $D_\lambda\ge1$ and $w\ge\lambda'$, $\lamfe=w^{D_\lambda}\ge\lambda'$, which is the condition that~\cite[p.~19]{BV15} place on the function of their Fig.~2; the key of $\mathsf{Sym}$ has at most $q_{\mathsf{key}}(w)\le w^{e_*(q_{\mathsf{key}})}\le\lamfe$ bits by \cref{def:majorant-exp} ($w\ge2$) and the choice of $D_\lambda$ (\cref{def:main-obfuscator}).
+
+(ii) Work down from $(s_n,o_n)=(s,o)$. The arities and $s_i$ first determine the encoder and $L_i$. In $F_i$, select one of two hardwired $L_i$-bit ciphertexts, decrypt its bits with $\mathsf{Sym}_{L_i}$ and run the universal evaluator. Use the same unsimplified circuit for all choices of hardwired bits, with both Boolean constants present. Its size $\tau_i$ is now fixed before setup. This determines the FE parameters, including the fixed ciphertext length and $R_i$; the PRF key and its evaluation circuit are then fixed in length and size by \cref{lem:prf-from-prg}(i). The next output arity $o_{i-1}$ is twice the padded FE ciphertext length.
+
+One public linear padding bound suffices for all the child circuits. Each has two continuations and uses at most two calls to PFE encryption per continuation, a comparison on $i$ bits, a ciphertext constant, and bitwise selection. The comparison costs $O(i)$ and the remaining overhead is linear in the ciphertext length, which is already counted in the output ports of encryption. Take $s_{i-1}$ to be a fixed integer constant times the sum of $i+2$ and a common public size bound for one PFE encryption circuit, given in (iii). Choose the constant to cover these templates with at least two spare size units. Any difference of at least two can be filled by unused unary or binary gates, of sizes two and three including their input wires. This fixes the size, arities and hence $L_{i-1}$ for every child with $i-1\ge2$, independently of its keys, coins and puncture. The proof of~\cite{BV15} also treats a functional key as advice of a fixed length~\cite[pp.~21 and~25]{BV15}. The functional key of our scheme has a length that depends on the coins of its setup; padding it with a length field to $p_{\mathsf{sk}}+\lceil\log(p_{\mathsf{sk}}+1)\rceil$ bits (\cref{thm:fe-1key}(ii$'$)) gives the stated $\hat s_i$, and the decryptor removes the padding. Each of these quantities is obtained from the shape by at most $n$ evaluations of fixed polynomials and of the formula for $L_i$, so in time polynomial in $w$.
+
+(iii) The construction of~\cite{BV15} uses $\mathsf{PRF}_{\mathsf K}(\cdot)$ only as the coins of the FE encryption, and their proof replaces it by uniform coins of the same length~\cite[p.~18]{BV15}; so an output of $R_i$ bits serves. The PRF circuit has size at most $(i+J_R+1)\,q_{\mathsf{step}}$, where $q_{\mathsf{step}}=q_{\mathsf{step}}(m_\oplus,h_\oplus)$ (\cref{lem:prf-from-prg}(i)) is at most a fixed polynomial in $w\le\lamfe$; moreover $J_R\le2R_i$ and $R_i\le(2\lamfe+i+3)^{A_*}\tau_i^{1-\delta}$ (\cref{thm:fe-1key}(ii), as $\lamfe+(i+\lamfe+1)+2=2\lamfe+i+3$). The padded FE encryption circuit has size at most five times the bound on $R_i$ (\cref{thm:fe-1key}(ii)), and the rest of $\mathsf{PFE}.\Enc$ has size $O(i+\lamfe)$. As $q_{\mathsf{step}}\ge1$ and $\tau_i\ge1$, $|\mathsf{PFE}.\Enc(\mathsf{EK},\cdot)|\le\bigl(i+2+7(2\lamfe+i+3)^{A_*}\bigr)q_{\mathsf{step}}\,\tau_i^{1-\delta}+O(i+\lamfe)$. For the integer padding schedule in (ii), one can use a fixed integer multiple of the sum of the padded FE encryptor size, $(i+2R_i+1)q_{\mathsf{step}}$ and $i+\lamfe+1$, taking $q_{\mathsf{step}}$ to be an integer polynomial majorant. Each term is computable from public parameters before setup. Selecting a ciphertext, sharing the decryption tree, and evaluating the program give
+\[
+ \tau_i\le L_i\,\poly(\lamfe)+O(i+o_i+\lamfe)
+       \le s_i(1+\log(s_i+2))\,\poly(\lamfe).
+\]
+Here $i,o_i\le s_i$ and $m_\oplus,h_\oplus$ are polynomial in $\lamfe$. To bound all tiers without assuming a bound on $\log s_i$, use that $(1+\log(s_i+2))^{1-\delta}$ is at most a constant depending only on $\delta$ times $s_i^{\delta/2}$, for $s_i\ge1$. The public padding then gives $s_{i-1}\le\Phi_{\mathsf{pad}}(w)\,s_i^{1-\delta/2}$ for some fixed nondecreasing polynomial $\Phi_{\mathsf{pad}}\ge1$. Iterating and summing the geometric series gives $s_i\le s\,\Phi_{\mathsf{pad}}(w)^{2/\delta}$ for every tier. In particular $1+\log(s_i+2)$ is bounded by a polynomial in $\lamfe$ at every shape. Substitution into the preceding bound on $\tau_i$ yields $\tau_i\le s_i\Phi_{\mathsf{Sym},U}(\lamfe)$ for a polynomial $\Phi_{\mathsf{Sym},U}$. The PFE encryption bound above now has the claimed exponent $1-\delta$. The same bound applies to the public size used for padding, up to a fixed polynomial in $(i,\lamfe)$.
+
+(iv) This is \cref{lem:prf-from-prg}(i), together with the padding of the FE scheme in (ii); it is the syntax of~\cite[Def.~2.3, Remark~2.4 and Def.~3.1(5)]{BV15}.
+
+(v) The data output by~\cite{BV15} have a length fixed by the shape, by (ii). The compiler hard-wires them, unrolls the decryptors of~\cite[Fig.~4]{BV15} for their padded running times with a fixed output on a failed parse, and selects by the input bits. The compiler determines its topology from the public shape and retains the same gates for both values of every hardwired bit. This map is deterministic, so a test on its output, composed with it, is a test on its input with the same acceptance probabilities.
+\end{proof}
+
+The stretch condition of \cref{sec:mp-prims} holds at $(m_\oplus,h_\oplus,2)$: with $2w^5\ge Y_0$, \cref{lem:capacity} gives $2w^5\,q((2w^5)^A)\le\lfloor((2w^5)^A)^{1+\tau}\rfloor$, which is $2h_\oplus q(m_\oplus)\le\lfloor m_\oplus^{1+\tau}\rfloor$. The key of \cref{lem:sym-from-prg} fits into the $\lamfe$ bits of~\cite[Def.~2.6]{BV15}, since $\lamfe=w^{D_\lambda}\ge q_{\mathsf{key}}(w)$ by \cref{def:majorant-exp}; the scheme reads a prefix of its key. Running~\cite{BV15} at security parameter $\lambda'$ rather than $\lambda$ keeps their syntax, in which $\lamfe$ depends on the input length and the security parameter only, while letting the scale grow with the size of the circuit; two equivalent circuits have the same shape, hence the same $\lambda'$ and $\lamfe$. Every other point of the syntax of~\cite{BV15} that this instantiation must meet is \cref{lem:bv15-syntax}.
+
+The constant $w_0$ serves only the stretch conditions: the construction has no hardness onset, and the onsets of the assumptions enter only the corollaries. The next lemma records the sizes that the corollaries use; in particular every native length is at least $w^{5A}$.
+
+\begin{lemma}[Native lengths]\label{lem:native-lengths}\leanref{lem:native-lengths}
+For every shape $\Xi$ with $n\ge2$ and scale $w$, and every tier $i$:
+\begin{enumerate}[nosep,label=(\arabic*)]
+\item the scale $Y_i$ of the tier-$i$ FE scheme (\cref{def:params}) and its group scale $W_i$ (\cref{lem:group-params}) satisfy $W_i\ge Y_i\ge w^{16}$;
+\item every $m\in\Lambda(\Xi)$ satisfies $m\ge w^{5A}$;
+\item every $\kappa\in\mathcal K(\Xi)$ satisfies $\kappa\ge W_i^{4j_p}\ge w^{64j_p}$ for its tier $i$;
+\item $A\bar c>8$, so $m^{\bar c}\ge w^{40}$ for every $m\in\Lambda(\Xi)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) $Y_i$ is at least the security parameter $\lamfe=w^{D_\lambda}\ge w^{16}$ of the tier-$i$ scheme (\cref{def:params}), and $W_i\ge Y_i$ (\cref{lem:group-params}). (2) By \cref{def:params}, $n_G(i)=w_G^b\ge Y_i^{4\bar jb}=Y_i^A\ge w^{16A}$, while $m_\oplus=(2w^5)^A\ge w^{5A}$. (3) $\kappa(i)=\kappa_0W_i^{4j_p}$ with $\kappa_0\ge1$ (\cref{lem:group-params}). (4) $A\bar c=4b\cdot \bar j\bar c$ with $b\ge2$ and $\bar j\bar c>1$, since $\bar j=\lfloor1/\bar c\rfloor+2>1/\bar c$; so $m^{\bar c}\ge w^{5A\bar c}\ge w^{40}$ by (2).
+\end{proof}
+
+\subsection{The main theorem}\label{sec:mp-thm}
+
+The theorem is stated for every test size $t$, with parameters fixed before $t$. Its overheads are polynomials in the scale $w$, so that the corollaries can compare them with the hardness of the assumptions at the native lengths.
+
+\begin{theorem}[Main theorem, concrete form]\label{thm:main}\leanref{thm:main}
+Fix the data of \cref{def:main-obfuscator}: integers $d\ge1$, $e_0\ge1$ and $j_p\ge6$, rationals $\tau,\bar c>0$, a structured-seed local PRG with these constants, and a group generator, with fixed polynomial bounds on their running times and lengths. These fix one uniform probabilistic obfuscator $\Obf$. The mass $\theta$ is not among the data, and the theorem holds for every $\theta\in(0,1]$ at once.
+\begin{enumerate}[label=(\alph*)]
+\item \emph{Correctness and efficiency} (\cref{def:io}). For every shape $\Xi=(\lambda,n,s,o)$, every circuit $C$ of shape $\Xi$ and every random tape, $\Obf(1^\lambda,C)$ is a circuit with $n$ inputs and $o$ outputs that computes the same function as $C$. Its size and the time to print it are at most $q_{\Obf}(\lambda+s)$ for a fixed polynomial $q_{\Obf}$.
+\item \emph{Security.} There are nondecreasing polynomials $q_{\mathsf B}$, $q_{\mathsf P}$, $q_{\mathsf L}$ and $q_{\stat}$, independent of $t$, $\theta$, $\varepsilon_S$ and $\varepsilon_P$, with the following property. Let $t\ge0$, let $\Xi=(\lambda,n,s,o)$ be a shape with scale $w$, let $\theta\in(0,1]$ and $\varepsilon_S,\varepsilon_P\in[0,1]$. Suppose that the PRG is $(t+q_{\mathsf B}(w),\varepsilon_S)$-secure with mass $\theta$ at every $m\in\Lambda(\Xi)$, with one weight per length, which may depend on $t$, and that bilateral 2-Lin is $(t+q_{\mathsf P}(w),\varepsilon_P)$-hard at every $\kappa\in\mathcal K(\Xi)$. Then for every two equivalent circuits of shape $\Xi$, every test of size at most $t$ (the same $t$) has gap at most
+\[
+2^{n^2}q_{\mathsf L}(w)\,(\varepsilon_S+\varepsilon_P)+\varepsilon_{\stat}(\Xi,\theta)
+\]
+between their obfuscations, where
+\[
+\varepsilon_{\stat}(\Xi,\theta):=2^{n^2}q_{\stat}(w)\bigl((1-\theta)^{h_\oplus}+2^{-2w^{64}}\bigr).
+\]
+For $n\le1$ the gap is $0$.
+\end{enumerate}
+\end{theorem}
+
+The proof gives the gap
+\[
+\Sbv n\cdot\Bigl(\bar K_{\mathsf{FE}}(\Xi)(\varepsilon_S+\varepsilon_P)+\max_{2\le i\le n}\varepsilon^{\mathsf{FE}}_{\stat}(i)+J_{\mathsf{SP}}(\Xi)\bigl(h_\oplus\varepsilon_S+(1-\theta)^{h_\oplus}\bigr)\Bigr),
+\]
+with $\Sbv n\le2^{n^2}$ the factor of \cref{thm:bv15}. Here $\bar K_{\mathsf{FE}}(\Xi)=\max_iK_{\mathsf{FE}}(i)$ and $\varepsilon^{\mathsf{FE}}_{\stat}(i)$ are the comparison count and the statistical term of \cref{lem:fe-selective} for the tier-$i$ FE scheme, and $J_{\mathsf{SP}}(\Xi):=2n+J_R+2J_S$ counts the steps of \cref{lem:sym-from-prg,lem:prf-from-prg}, with $J_S$ taken at the encrypted program lengths $L_i$ and $J_R$ at the FE tape lengths $R_i$, maximized separately over the tiers. By \cref{lem:main-overheads} this is at most the bound in (b). By the averaging in \cref{def:io}, the same bound holds when a first stage chooses the two circuits of shape $\Xi$ and passes a state to the test, the state counted in the test's size.
+
+The factor $\Sbv n\le2^{n^2}$, the leveraging over inputs of~\cite{BV15}, is the only exponential factor, and it does not depend on $t$. The passage of~\cite{BV15} adds no statistical term of its own; in the proof, the statistical terms of the FE scheme and of the XOR generator are multiplied by $\Sbv n$. The statement has no onset: it holds at every scale, and $\varepsilon_{\stat}$ is small once $w$ is large compared with $1/\theta$, which is where the corollaries start.
+
+The overheads are majorants over the shapes of one scale, and the next lemma shows that they exist.
+
+\begin{lemma}[The overheads]\label{lem:main-overheads}
+There are nondecreasing polynomials $q_{\mathsf C}$, $q_{\mathsf P}$, $q_{\mathsf B}$, $q_{\mathsf L}$ and $q_{\stat}$ such that, for every shape $\Xi$ of scale $w$ with $n\ge2$,
+\[
+\begin{aligned}
+q_{\mathsf C}(w)&\ge q_{\mathsf{BV}}+q_{\mathsf{cmp}}(\Xi), & q_{\mathsf P}(w)&\ge q_{\mathsf C}(w)+\max_iq_{\mathsf{FE}}(Y_i),\\
+q_{\mathsf B}(w)&\ge\max\bigl\{q_{\mathsf P}(w),\ q_{\mathsf C}(w)+q_{\mathsf{SP}}(\Xi)+q_\oplus(m_\oplus,h_\oplus,2)\bigr\}, & q_{\mathsf L}(w)&\ge\bar K_{\mathsf{FE}}(\Xi)+J_{\mathsf{SP}}(\Xi)\,h_\oplus,\\
+q_{\stat}(w)&\ge1+\max_i32\bigl(1+K_{\mathsf{FE}}(i)\bigr)\bigl(1+F_*(i)\bigr)+J_{\mathsf{SP}}(\Xi).
+\end{aligned}
+\]
+Here $q_{\mathsf{BV}}$ is the polynomial $q(s,n,\lamfe)$ of \cref{thm:bv15}, $q_{\mathsf{cmp}}(\Xi)$ the size of the compilation step of \cref{def:main-obfuscator}, $q_{\mathsf{FE}}$ the overhead of \cref{lem:fe-selective}, $q_{\mathsf{SP}}(\Xi)$ the maximum over the tiers of the overheads $q_{\mathsf S}$ and $q_{\mathsf R}$ of \cref{lem:sym-from-prg,lem:prf-from-prg}, and $F_*(i)$ the count of \cref{lem:fe-selective} for the tier-$i$ scheme. Moreover, there is an integer $K_1\ge1$ such that, for all $w\ge2$ and all shapes of scale $w$, $q_{\mathsf B}(w),q_{\mathsf P}(w),q_{\mathsf L}(w),q_{\stat}(w)\le w^{K_1}$, and, for $n\ge2$ and every $\theta\in(0,1]$, $\Sbv n\bigl(\max_i\varepsilon^{\mathsf{FE}}_{\stat}(i)+J_{\mathsf{SP}}(\Xi)(1-\theta)^{h_\oplus}\bigr)\le\varepsilon_{\stat}(\Xi,\theta)$.
+\end{lemma}
+
+\begin{proof}
+A scale $w$ has finitely many shapes, and $n,s\le w$. It therefore suffices that each quantity on the right is bounded by a polynomial in $w$. At tier $i$, $\lamfe=w^{D_\lambda}$ and $\Nfe_i=i+\lamfe+1$. By \cref{lem:bv15-syntax}(ii)--(iii) the tier sizes are polynomial in $w$, the description length is $L_i=O(s_i\log(s_i+2))$, and $\tau_i\le s_i\Phi_{\mathsf{Sym},U}(\lamfe)$. So $\tau_i\le\poly(w)$, hence $Y_i\le\poly(w)$ (\cref{def:params}), and every count of \cref{lem:fe-selective}, as well as $q_{\mathsf{FE}}(Y_i)$, is polynomial in $w$. So are $q_{\mathsf{BV}}$ (\cref{thm:bv15}), $q_{\mathsf{cmp}}$ (\cref{lem:bv15-syntax}(v)), $q_{\mathsf{SP}}$ and $q_\oplus$ (\cref{lem:xor-generator,lem:sym-from-prg,lem:prf-from-prg}), and $J_{\mathsf{SP}}$, since $J_S$ and $J_R$ are at most twice the lengths of the encrypted descriptions and of the encryption tapes. Taking sums and maxima of nonnegative-coefficient majorants keeps the polynomials nondecreasing.
+
+For $q_{\stat}$ and $K_1$, let $q_{\mathsf{cnt}}(w)$ be a nonnegative integer polynomial bounding $1+\max_i32(1+K_{\mathsf{FE}}(i))(1+F_*(i))+J_{\mathsf{SP}}(\Xi)$ over the shapes of scale $w$, and put $q_{\stat}:=q_{\mathsf{cnt}}$. By \cref{lem:fe-selective}, $Y_i\ge w$ and $W_i\ge w^{16}$ (\cref{lem:native-lengths}(1)), $\Sbv n\bigl(\max_i\varepsilon^{\mathsf{FE}}_{\stat}(i)+J_{\mathsf{SP}}(\Xi)(1-\theta)^{h_\oplus}\bigr)\le\Sbv n\,q_{\mathsf{cnt}}(w)\bigl((1-\theta)^{w^5}+2^{-2w^{64}}\bigr)$, which is at most $\varepsilon_{\stat}(\Xi,\theta)$, as $h_\oplus=w^5$ and $\Sbv n\le2^{n^2}$. Let $K_1$ be the largest of the exponents $e_*$ (\cref{def:majorant-exp}) of integer majorants of $q_{\mathsf B}$, $q_{\mathsf P}$, $q_{\mathsf L}$ and $q_{\mathsf{cnt}}$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:main}]
+\emph{(a)} For $n\le1$ this is clear. For $n\ge2$, correctness of \cref{thm:fe-1key}(i) and the bit-decryption identity of $\mathsf{Sym}_{L_i}$ (\cref{lem:sym-from-prg}(i), as used in the proof of \cref{thm:bv15}) make each keyed circuit return its tier program's value. Figure~4 of~\cite{BV15} starts from the two stored base evaluations and selects the next prefix ciphertext at each step. Induction up the tiers gives $C$ on every input and every tape, with the programmed output projection at the top. For the running time, \cref{lem:bv15-syntax}(ii)--(iii) bounds every tier size by a polynomial in $w$. There are at most $n$ tiers and the encoders, FE algorithms, one-time encryption and PRF at each tier run in polynomial time (\cref{thm:fe-1key}(iii), \cref{lem:sym-from-prg,lem:prf-from-prg}). As $n+o\le s$ (\cref{conv:model} counts ports), $w\le\lambda+2s+w_0$, and the compilation is polynomial (\cref{lem:bv15-syntax}(v)).
+
+\emph{(b)} For $n\le1$, equivalent circuits have the same canonical obfuscation. Let $n\ge2$, fix $\theta,t,\varepsilon_S,\varepsilon_P$ and equivalent circuits $C_0,C_1$ of shape $\Xi$, and put $t_{\mathsf C}:=t+q_{\mathsf C}(w)$, with the polynomials of \cref{lem:main-overheads}.
+\begin{enumerate}[nosep,label=\arabic*.]
+\item A test of size $t$ on the compiled circuit is a test of size $t+q_{\mathsf{cmp}}(\Xi)$ on the output of~\cite{BV15}, whose length is fixed by $\Xi$ (\cref{lem:bv15-syntax}(ii)), with the same acceptance probabilities.
+\item By \cref{thm:bv15} at test size $t+q_{\mathsf{cmp}}(\Xi)$, whose overhead $q_{\mathsf{BV}}$ keeps it below $t_{\mathsf C}$, the gap is at most $\Sbv n\cdot(\varepsilon_{\mathsf{FE}}+\varepsilon_{\mathsf{PRF}}+\varepsilon_{\mathsf{Sym}})$, if at every tier the FE scheme is $(t_{\mathsf C},\varepsilon_{\mathsf{FE}})$-selectively secure, the one-time encryption is $(t_{\mathsf C},\varepsilon_{\mathsf{Sym}})$-secure and the PRF is $(t_{\mathsf C},\varepsilon_{\mathsf{PRF}})$-secure at punctured points (\cref{lem:bv15-syntax}(ii) and (iv) give the syntax that this needs).
+\item \Cref{lem:fe-selective} at test size $t_{\mathsf C}$ needs the PRG at $n_G(i)$, and bilateral 2-Lin at $\kappa(i)$, at size $t_{\mathsf C}+q_{\mathsf{FE}}(Y_i)$, which is at most $t+q_{\mathsf P}(w)\le t+q_{\mathsf B}(w)$. Security at a size implies security at every smaller size with the same weight, so the weight given at each length for size $t+q_{\mathsf B}(w)$ serves every comparison there, and $\varepsilon_{\mathsf{FE}}\le\bar K_{\mathsf{FE}}(\Xi)(\varepsilon_S+\varepsilon_P)+\max_i\varepsilon^{\mathsf{FE}}_{\stat}(i)$.
+\item The inputs of the PRF at tier $i$ have $i\le n$ bits. By \cref{lem:sym-from-prg,lem:prf-from-prg} at test size $t_{\mathsf C}$, if $G^\oplus$ at $(m_\oplus,h_\oplus,2)$ is $(t_{\mathsf C}+q_{\mathsf{SP}}(\Xi),\varepsilon_G)$-secure, then $\varepsilon_{\mathsf{Sym}}\le2J_S\varepsilon_G$ and $\varepsilon_{\mathsf{PRF}}\le(2n+J_R)\varepsilon_G$.
+\item By \cref{lem:xor-generator}, with the PRG at $m_\oplus\in\Lambda(\Xi)$ at size $t_{\mathsf C}+q_{\mathsf{SP}}(\Xi)+q_\oplus\le t+q_{\mathsf B}(w)$, $\varepsilon_G\le h_\oplus\varepsilon_S+(1-\theta)^{h_\oplus}$.
+\end{enumerate}
+Adding up, the gap is at most
+\[
+\Sbv n\cdot\Bigl(\bar K_{\mathsf{FE}}(\Xi)(\varepsilon_S+\varepsilon_P)+\max_i\varepsilon^{\mathsf{FE}}_{\stat}(i)+J_{\mathsf{SP}}(\Xi)\bigl(h_\oplus\varepsilon_S+(1-\theta)^{h_\oplus}\bigr)\Bigr)\le 2^{n^2}q_{\mathsf L}(w)(\varepsilon_S+\varepsilon_P)+\varepsilon_{\stat}(\Xi,\theta),
+\]
+by \cref{lem:main-overheads} and $\Sbv n\le2^{n^2}$. The two-stage form after the theorem is the averaging in \cref{def:io}, with the single shape $\Xi$.
+\end{proof}
+
+\subsection{The two regimes}\label{sec:mp-regimes}
+
+Both corollaries are proved in the same way: every native length is at least $w^{5A}$, so the hardness at these lengths beats the loss $2^{n^2}\poly(w)$ of \cref{thm:main} once $w$ is large (\cref{rem:fe-onsets} shows the same for one FE scheme, in the sub-exponential regime). We write $c_{\mathsf S}$ for the exponent of the PRG and $c_{\mathsf P}$ for that of bilateral 2-Lin.
+
+\begin{corollary}[Sub-exponential security]\label{cor:main-subexp}\leanref{cor:main-subexp}
+Suppose that there are $c_{\mathsf S},c_{\mathsf P}>0$, $\theta\in(0,1]$, $n_{\mathsf{on}}$ and $\kappa_{\mathsf{on}}$ such that the PRG is $(2^{m^{c_{\mathsf S}}},2^{-m^{c_{\mathsf S}}})$-secure with mass $\theta$ at every $m\ge n_{\mathsf{on}}$, and bilateral 2-Lin is $(2^{\kappa^{c_{\mathsf P}}},2^{-\kappa^{c_{\mathsf P}}})$-hard at every $\kappa\ge\kappa_{\mathsf{on}}$. Build $\Obf$ with a rational $\bar c\le c_{\mathsf S}$ and $j_p:=\max\{6,\lceil1/c_{\mathsf P}\rceil\}$. Then there is $\lambda_0$ such that for every $\lambda\ge\lambda_0$, every test of size at most $2^\lambda$, state included, has gap at most $2^{-\lambda}$ between the obfuscations of two equivalent circuits with security parameter $\lambda$, also when a first stage chooses them. In particular, for all real $K_2\ge1$ and integers $a'\ge1$, tests of size at most $K_2(\lambda+1)^{a'}$ have gap at most $2^{-\lambda}$ once $\lambda\ge\max\{\lambda_0,16,2\lceil\log K_2\rceil,16a'^2\}$.
+\end{corollary}
+
+The proof gives
+\[
+\lambda_0:=\max\bigl\{\lceil1/\theta\rceil,\ \lceil n_{\mathsf{on}}^{1/(5A)}\rceil,\ \lceil\kappa_{\mathsf{on}}^{1/(64j_p)}\rceil,\ w_A,\ 4\bigr\},
+\]
+where $w_A$ is the least integer with $w_A\ge\max\{K_1,4\}$ and $w^{K_1}\le2^w$ for all $w\ge w_A$, with $K_1$ as in \cref{lem:main-overheads}.
+
+\begin{proof}
+Let $\Xi$ be a shape with security parameter $\lambda\ge\lambda_0$ and $n\ge2$, and put $t:=2^\lambda$. Its scale satisfies $w\ge\lambda+w_0>\lambda_0$. By \cref{lem:native-lengths}, every $m\in\Lambda(\Xi)$ has $m\ge w^{5A}\ge n_{\mathsf{on}}$ and $m^{c_{\mathsf S}}\ge m^{\bar c}\ge w^{40}$, and every $\kappa\in\mathcal K(\Xi)$, at tier $i$, has $\kappa\ge\kappa_{\mathsf{on}}$ and $\kappa^{c_{\mathsf P}}\ge\kappa^{1/j_p}\ge W_i^4\ge w^{64}$. Since $w\ge w_A$, we get $t+q_{\mathsf B}(w)\le2^w+w^{K_1}\le2^{w+1}\le2^{w^{40}}\le2^{m^{c_{\mathsf S}}}$, and in the same way $t+q_{\mathsf P}(w)\le2^{\kappa^{c_{\mathsf P}}}$. Security at a size implies security at every smaller size with the same weight, so \cref{thm:main} applies with $\varepsilon_S:=2^{-w^{40}}$ and $\varepsilon_P:=2^{-w^{64}}$. As $w\ge\lceil1/\theta\rceil$, $(1-\theta)^{w^5}\le e^{-\theta w^5}\le2^{-w^4}$. With \cref{lem:main-overheads} and $n\le w$, the gap is at most
+\[
+2^{n^2}w^{K_1}\bigl(2^{-w^{40}}+2^{-w^{64}}+2^{-w^4}+2^{-2w^{64}}\bigr)\le2^{w^2+K_1\log w+2-w^4}\le2^{-w}\le2^{-\lambda},
+\]
+using $K_1\log w\le w^2$ (as $w\ge K_1$) and $2w^2+w+2\le w^4$ for $w\ge2$. For $n\le1$ the gap is $0$, and the averaging in \cref{def:io} gives the two-stage form. For the last sentence, $\log(\lambda+1)\le2\sqrt\lambda$, so $\log K_2+a'\log(\lambda+1)\le\lambda/2+2a'\sqrt\lambda\le\lambda$ under the stated conditions, and $K_2(\lambda+1)^{a'}\le2^\lambda$.
+\end{proof}
+
+In particular, for every $0<c\le1$ and $\lambda\ge\lambda_0$, tests of size at most $2^{\lambda^{c}}$ have gap at most $2^{-\lambda^{c}}$.
+
+\begin{corollary}[Security against polynomial-size tests]\label{cor:main-poly}\leanref{cor:main-poly}
+Suppose that there are $c_{\mathsf S},c_{\mathsf P}>0$ and $\theta\in(0,1]$, fixed before any polynomial, such that for every polynomial $Q$ there are onsets $n_Q$ and $\kappa_Q$ with the PRG $(Q(m),2^{-m^{c_{\mathsf S}}})$-secure with mass $\theta$ at every $m\ge n_Q$ (the weight may depend on $Q$) and bilateral 2-Lin $(Q(\kappa),2^{-\kappa^{c_{\mathsf P}}})$-hard at every $\kappa\ge\kappa_Q$. Build $\Obf$ with a rational $\bar c\le c_{\mathsf S}$ and $j_p:=\max\{6,\lceil1/c_{\mathsf P}\rceil\}$, before any polynomial. Then for every polynomial $Q$ there is $\lambda_Q$ such that for every $\lambda\ge\lambda_Q$, every test of size at most $Q(\lambda)$, state included, has gap at most $2^{-\lambda}$ between the obfuscations of two equivalent circuits with security parameter $\lambda$, also when a first stage chooses them.
+\end{corollary}
+
+One can take
+\[
+\lambda_Q:=\max\bigl\{\lceil1/\theta\rceil,\ \lceil n_{Q_1}^{1/(5A)}\rceil,\ \lceil\kappa_{Q_1}^{1/(64j_p)}\rceil,\ w_A,\ 4\bigr\},\qquad Q_1(x):=\hat Q(x)+x^{K_1},
+\]
+with $\hat Q$ a nondecreasing polynomial majorant of $Q$ and $w_A$, $K_1$ as after \cref{cor:main-subexp}.
+
+The rate $2^{-\lambda}$ is the same for every polynomial; only the onset depends on it. This is the form that \cref{thm:intro-main} states.
+
+\begin{proof}
+Let $\Xi$ be a shape with security parameter $\lambda\ge\lambda_Q$ and $n\ge2$, with scale $w$, and put $t:=Q(\lambda)$. By \cref{lem:native-lengths}, every $m\in\Lambda(\Xi)$ has $m\ge w^{5A}\ge w\ge\lambda$, so $t+q_{\mathsf B}(w)\le\hat Q(\lambda)+w^{K_1}\le Q_1(m)$, and $m\ge n_{Q_1}$; likewise $t+q_{\mathsf P}(w)\le Q_1(\kappa)$ and $\kappa\ge\kappa_{Q_1}$ for every $\kappa\in\mathcal K(\Xi)$. Applying the hypothesis to the polynomial $Q_1$, \cref{thm:main} holds with $\varepsilon_S:=2^{-w^{40}}$ and $\varepsilon_P:=2^{-w^{64}}$, by \cref{lem:native-lengths}(3)--(4) as in the proof of \cref{cor:main-subexp}, and the rest of that proof applies verbatim.
+\end{proof}
+
+If the hypothesis of \cref{cor:main-poly} allows factors $r_Q,r'_Q\ge1$ that depend on $Q$ in the two advantage bounds, $r_Q2^{-m^{c_{\mathsf S}}}$ and $r'_Q2^{-\kappa^{c_{\mathsf P}}}$, the same proof works with the two further terms $\lceil(2\log r_{Q_1})^{1/40}\rceil$ and $\lceil(2\log r'_{Q_1})^{1/64}\rceil$ in $\lambda_Q$: then $w^{40}\ge2\log r_{Q_1}$, so $r_{Q_1}2^{-w^{40}}\le2^{-w^{40}/2}\le2^{-w^4}$, and likewise for 2-Lin.
+
+\begin{remark}[Galactic constants]\label{rem:galactic}
+The construction is a feasibility result, and its constants are galactic. We have not computed the onsets $\lambda_0$ and $\lambda_Q$ of \cref{cor:main-subexp,cor:main-poly}: they depend on the polynomials $q_{\mathsf{FE}}$, $q_{\mathsf{BV}}$, $q_{\mathsf{cmp}}$ and $q_{\mathsf{SP}}$ and on the constants $E_1$ and $C_H$ (\cref{lem:public-work}), which we bound only existentially. The numbers we have, for a PRG of arity $d=5$ and stretch $m^{1+\tau}$ with $\tau\in(1/2,1]$, so that $k=30$, $b=3$ and $\alpha=1/4$, are the following (computed exactly from \cref{def:schedule,lem:direct-test}).
+\begin{itemize}[nosep]
+\item $\log(\alpha/\gamma)\approx219.39$, so $\gamma\approx2^{-221.39}$ and the FE scheme's exponent of sublinearity is $\delta=\gamma/4<2^{-223}$ (\cref{thm:fe-sublinear}); in general $\log(\alpha/\gamma)\approx7+7.585(k-2)$.
+\item The direct branch of \cref{cor:descents} is taken as long as $\log M\le\lambda_{\mathsf{dir}}$, and $\lambda_{\mathsf{dir}}$ has $178$ bits; so the bilinear decomposition saves anything only for $M>2^{\lambda_{\mathsf{dir}}}$.
+\item With the procedure of \cref{lem:public-work}, $E_1$ is at least the degree $4E_l=2^{11}j_p$ of \cref{lem:short-side}, so $E_*>2^{11}j_p$ and $H\ge4E_*/\gamma>2^{236}$ (\cref{def:a-star}).
+\end{itemize}
+\end{remark}

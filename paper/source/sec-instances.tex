@@ -1,0 +1,332 @@
+\section{Constructions of structured-seed local PRGs}\label{sec:instances}
+
+In this section we show that the local functions with noise (LFN) assumption of~\cite{RVV24}, with the uniform sampler of \cref{asm:lfn}, gives the hypothesis of \cref{thm:main}, and we derive the corollaries of \cref{sec:results}. \Cref{sec:inst-lfn} states LFN concretely, relates it to~\cite[Def.~8]{RVV24}, and states the two special cases, a local PRG and decision sparse LPN over~$\F_2$. \Cref{sec:inst-gen} builds a structured-seed local PRG from LFN (\cref{lem:lfn-to-sprg}). \Cref{sec:inst-cor} derives \iO{} from LFN (\cref{cor:lfn}), from a local PRG by using the generator itself (\cref{cor:local-prg}), and from decision sparse LPN through \cref{cor:lfn} (\cref{lem:dslpn-lfn,cor:decision-sparse-lpn}); each is stated concretely, and both regimes of \cref{sec:main-proof} follow by instantiation. \Cref{rem:local-prg-lfn} shows that \cref{cor:local-prg} also follows from \cref{cor:lfn}, with weaker parameters. \Cref{sec:inst-remarks} points to further constructions and to weaker generators, whose proofs are not included.
+
+\subsection{Local functions with noise}\label{sec:inst-lfn}
+
+A function $f\colon\{0,1\}^N\to\{0,1\}^{K}$ is \emph{$d'$-local} if each of its output bits depends on at most $d'$ input bits. LFN is due to~\cite{RVV24}, who credit the generalisation from sparse LPN to Jain, Lin and a TCC reviewer~\cite[fn.~5]{RVV24}. It says that a sampled local function of polynomial stretch, applied to a uniform input and perturbed by sparse Bernoulli noise, looks uniform to someone who knows the function, when the function comes from a good part of the sampler's law. We state it at a size bound $t$ and a gap $\varepsilon$, as \cref{def:sprg} states its security clause.
+
+\begin{assumption}[{Local functions with noise, concrete form; adapted from~\cite[Def.~8]{RVV24}}]\label{asm:lfn}\leanref{asm:lfn}
+Fix the following \emph{witnesses}: an integer $d'\ge1$ (the locality), reals $\rho>0$ and $\beta\in(0,1)$, with $K(N):=\lfloor N^{1+\rho}\rfloor$, and one uniform probabilistic algorithm $\mathsf{Eff}$ that on input $1^N$ runs in time polynomial in $N$ on every fair-coin tape and outputs a \emph{description} $X$ in address-and-table form: for each of the $K(N)$ outputs, $d'$ addresses $a\in[N]$, each written as $a-1$ in $\lceil\log N\rceil$ bits, and a truth table on $2^{d'}$ bits; $f_X\colon\{0,1\}^N\to\{0,1\}^{K(N)}$ is the $d'$-local function they define. Let $P_N$ be the law of $\mathsf{Eff}(1^N)$. For $t\ge0$, $\varepsilon\in[0,1]$ and $\mu\in(0,1]$, \emph{$\mathsf{LFN}_N(t,\varepsilon;\mu)$ holds} if there are distributions $\mathsf{Good}$ and $\mathsf{Bad}$ on descriptions, which may depend on $N$, $t$ and $\varepsilon$, such that $P_N=\mu\cdot\mathsf{Good}+(1-\mu)\cdot\mathsf{Bad}$ and every test of size at most $t$ has gap at most $\varepsilon$ between
+\[
+\bigl(X,\;f_X(\vs)\oplus\ve\bigr)\qquad\text{and}\qquad\bigl(X,\;U\bigr),
+\]
+where $X\leftarrow\mathsf{Good}$, $\vs$ is uniform on $\{0,1\}^N$, $\ve\leftarrow\Bern(N^{-\beta})^{K(N)}$ and $U$ is uniform on $\{0,1\}^{K(N)}$, all independent.
+\end{assumption}
+
+The security game is that of~\cite[Def.~8]{RVV24} at one input length $N$, with their locality $t$, sample exponent $\epsilon$ and noise exponent $\delta$ written $d'$, $\rho$ and $\beta$, and their $N^{1+\epsilon}$ samples read as $K(N)=\lfloor N^{1+\rho}\rfloor$. The definition fixes three points of reading. First, the generator of \cref{sec:inst-gen} runs the same sampler at every length, without advice. The outer law $P_N$ is exactly the law of this sampler. The convention of~\cite[Sec.~3.1]{RVV24} permits nonuniform probabilistic polynomial-time algorithms as well as nonuniform adversaries. Existence under that convention alone does not give our uniform witnesses. The tests here may still be nonuniform, and the proof never samples $\mathsf{Good}$ or $\mathsf{Bad}$. Second, a sampler whose descriptions are strings of a length that depends only on $N$, each evaluated in polynomial time as a $d'$-local function with between $\lfloor N^{1+\rho}\rfloor$ and $\lceil N^{1+\rho}\rceil$ outputs, gives one of this form if $K(N)$ is computable from $1^N$ in polynomial time, as it is when $\rho$ is rational or every description has exactly $K(N)$ outputs. \Cref{lem:canonical-description} computes the canonical description of its first $\lfloor N^{1+\rho}\rfloor$ outputs in polynomial time, and LFN for the original at size $t$ plus the size of a circuit for this computation, a polynomial in $N$, gives LFN for the new one at size $t$, with $\mathsf{Good}$ pushed forward. Third, $\mathsf{Good}$ and $\mathsf{Bad}$ may depend on $t$ and $\varepsilon$, as the weight of \cref{def:sprg} may. Nothing is assumed about $\mathsf{Bad}$, and every function in the support of $P_N$, not merely most, is $d'$-local. Since $\mu\cdot\mathsf{Good}\le P_N$ pointwise, $\mathsf{Good}$ is supported in the support of $P_N$; and a decomposition of mass $\mu'\ge\mu$ gives one of mass $\mu$, with $\mathsf{Bad}$ replaced by $((\mu'-\mu)\mathsf{Good}+(1-\mu')\mathsf{Bad})/(1-\mu)$ when $\mu<1$.
+
+The construction of \cref{sec:inst-gen} and \cref{cor:local-prg} use the following description of a local function, obtained by probing it; it depends only on the function, not on how the function is given. The argument is the standard one for finding the relevant variables of a function of few variables by queries; we include it for completeness.
+
+\begin{lemma}[Canonical description]\label{lem:canonical-description}\leanref{lem:canonical-description}
+Let $d'\ge1$ and let $f\colon\{0,1\}^N\to\{0,1\}$ depend on at most $d'$ coordinates. Call $j\in[N]$ \emph{relevant} if $f(\vy)\neq f(\vy^{(j)})$ for some $\vy$, where $\vy^{(j)}$ is $\vy$ with bit $j$ flipped. Let $a_1<\dots<a_r$ be the relevant coordinates and $a_{r+1}=\dots=a_{d'}:=1$, and for $\vx\in\{0,1\}^{d'}$ let $\mathsf{tab}^{\circ}(\vx):=f(\vy_{\vx})$, where $\vy_{\vx}$ has bit $x(l)$ at $a_l$ for $l\le r$ and $0$ elsewhere. Then $r\le d'$ and
+\[
+f(\vy)=\mathsf{tab}^{\circ}\bigl(y(a_1),\dots,y(a_{d'})\bigr)\qquad\text{for every }\vy\in\{0,1\}^N .
+\]
+The \emph{canonical description} $(a_1,\dots,a_{d'},\mathsf{tab}^{\circ})$ depends only on $f$, and a deterministic algorithm computes it from at most $2N(N+1)^{d'}+2^{d'}$ evaluations of $f$; so for constant $d'$ and $f$ given by a polynomial-time evaluator it runs in polynomial time. The canonical description of a $d'$-local function with $K$ output bits is the list of the canonical descriptions of its output bits.
+\end{lemma}
+
+\begin{proof}
+Let $S$ be the set of relevant coordinates and $S_0$ a set of at most $d'$ coordinates on which $f$ depends. Flipping a bit outside $S_0$ never changes $f$, so $S\subseteq S_0$ and $r=|S|\le d'$. Flipping a bit outside $S$ never changes $f$ either, by the definition of $S$; flipping such bits one at a time shows that $f(\vy)=f(\vy')$ whenever $\vy$ and $\vy'$ agree on $S$. Taking $\vy'=\vy_{\vx}$ with $x(l)=y(a_l)$ for $l\le r$ gives the identity (the padded inputs $x(l)$, $l>r$, are ignored).
+
+We claim that relevance is witnessed at low weight: $j\in S$ if and only if $f(\vy)\neq f(\vy^{(j)})$ for some $\vy$ of Hamming weight at most $d'$. The ``if'' direction is the definition. Conversely, let $j\in S$ with witness $\vy$, and let $\vy'$ agree with $\vy$ on $S$ and be $0$ elsewhere. Then $f(\vy')=f(\vy)$, and $f(\vy'^{(j)})=f(\vy^{(j)})$, since $\vy'^{(j)}$ and $\vy^{(j)}$ agree on $S$ (as $j\in S$). So $\vy'$ is a witness, of weight at most $|S|\le d'$.
+
+The algorithm decides relevance coordinate by coordinate: for each $j\in[N]$ it compares $f(\vy)$ with $f(\vy^{(j)})$ at the at most $\sum_{v\le d'}\binom Nv\le(N+1)^{d'}$ strings $\vy$ of weight at most $d'$, which takes at most $2N(N+1)^{d'}$ evaluations. It then evaluates $f$ at the $2^{r}\le2^{d'}$ points $\vy_{\vx}$, one for each value of $x(1),\dots,x(r)$, which give the table, since $\vy_{\vx}$ does not depend on $x(l)$ for $l>r$. Its output is determined by $S$ and by values of $f$, so it depends only on $f$.
+\end{proof}
+
+Run on a function that is not $d'$-local, the algorithm may find more than $d'$ relevant coordinates; it then stops and outputs the address $1$ repeated $d'$ times with the zero table.
+
+\paragraph{Two readings.} The usual readings of sub-exponential hardness are instances of \cref{asm:lfn}. In both, the witnesses are fixed, there is for every $N$ a decomposition $P_N=\mu(N)\cdot\mathsf{Good}_N+(1-\mu(N))\cdot\mathsf{Bad}_N$, there are constants $\mu_0>0$ and $N_0$ with $\mu(N)\ge\mu_0$ for $N\ge N_0$ (this is the condition $\mu=\Omega(1)$ of~\cite{RVV24}), and there is a constant $c_{\mathsf L}\in(0,1]$ (no loss: either reading at $c_{\mathsf L}>1$ implies it at $c_{\mathsf L}=1$).
+\begin{itemize}[nosep]
+\item[(R1)] The security quantifiers of~\cite[Defs.~1 and~8]{RVV24}: for every non-uniform probabilistic polynomial-time adversary there is a threshold beyond which its gap on $\mathsf{Good}_N$ is at most $\exp(-N^{c_{\mathsf L}})$.
+\item[(R2)] A size reading: there is $N_1\ge N_0$ such that $\mathsf{LFN}_N(2^{N^{c_{\mathsf L}}},2^{-N^{c_{\mathsf L}}};\mu(N))$ holds with $(\mathsf{Good}_N,\mathsf{Bad}_N)$ for every $N\ge N_1$.
+\end{itemize}
+\cite{RVV24} do not state (R2). In (R1) we read the sub-exponential clause of~\cite[Def.~1]{RVV24} with a threshold, as its negligible clause has one; the reading without a threshold is stronger and implies ours.
+
+\begin{lemma}[LFN against polynomial-size tests]\label{lem:lfn-readings}
+Assume (R1). For every polynomial $Q$ there is $N_Q\ge N_0$ such that $\mathsf{LFN}_N(Q(N),2^{-N^{c_{\mathsf L}}};\mu(N))$ holds with $(\mathsf{Good}_N,\mathsf{Bad}_N)$ for every $N\ge N_Q$. So, given the uniform sampler of \cref{asm:lfn}, the security clause of~\cite[Def.~8]{RVV24} under (R1) gives every instance of \cref{asm:lfn} at polynomial size that \cref{lem:lfn-regimes}(ii) uses, with one decomposition for all of them.
+\end{lemma}
+
+\begin{proof}
+Since $\exp(-x)\le2^{-x}$ for $x\ge0$, it suffices to bound the gap by $\exp(-N^{c_{\mathsf L}})$. Suppose that this fails for a polynomial $Q$. Then there are infinitely many $N$, each with a circuit $C_N$ of size at most $Q(N)$ whose gap on $\mathsf{Good}_N$ exceeds $\exp(-N^{c_{\mathsf L}})$. The family that runs $C_N$ at these $N$, and a constant circuit at the other $N$, is a non-uniform polynomial-time adversary, whose advice is the description of $C_N$. Its gap exceeds $\exp(-N^{c_{\mathsf L}})$ at infinitely many $N$, contrary to (R1). Taking $N_Q\ge N_0$ makes $\mu(N)$ positive. The decomposition is that of (R1) for every $Q$, so it does not depend on $Q$; nothing is claimed about the converse.
+\end{proof}
+
+\cite{RVV24} instantiate decision sparse LPN with independent uniform rows~\cite[Sec.~3.4]{RVV24}. A sampler with fair coins and bounded running time draws such rows only up to a factor close to one; the next lemma shows that this costs nothing in the gap.
+
+\begin{lemma}[Pointwise domination]\label{lem:lfn-dominate}\leanref{lem:lfn-dominate}
+Let $P$ and $\tilde P$ be distributions on descriptions, with $\tilde P\ge\Upsilon\cdot P$ pointwise for some $\Upsilon\in(0,1]$, and let $P=\mu\cdot\mathsf{Good}+(1-\mu)\cdot\mathsf{Bad}$. Then $\tilde P=\Upsilon\mu\cdot\mathsf{Good}+(1-\Upsilon\mu)\cdot\mathsf{Bad}'$ for a distribution $\mathsf{Bad}'$ supported in the support of $\tilde P$. Hence, if $\tilde P$ is the exact output law of a uniform sampler that runs in polynomial time on every tape and outputs descriptions in the address-and-table form of \cref{asm:lfn}, and every test of size at most $t$ has gap at most $\varepsilon$ in the game of \cref{asm:lfn} on $\mathsf{Good}$, then $\mathsf{LFN}_N(t,\varepsilon;\Upsilon\mu)$ holds with this algorithm as $\mathsf{Eff}$ and with the same $\mathsf{Good}$. The law $P$ need not be samplable.
+\end{lemma}
+
+\begin{proof}
+The measure $\tilde P-\Upsilon\mu\cdot\mathsf{Good}=\Upsilon(1-\mu)\cdot\mathsf{Bad}+(\tilde P-\Upsilon P)$ is a sum of two nonnegative measures, of total mass $1-\Upsilon\mu$. If $\Upsilon\mu<1$, put $\mathsf{Bad}':=(\tilde P-\Upsilon\mu\cdot\mathsf{Good})/(1-\Upsilon\mu)$; if $\Upsilon\mu=1$, then $\tilde P=\mathsf{Good}$, and put $\mathsf{Bad}':=\tilde P$. Since $\mathsf{Bad}'\le\tilde P/(1-\Upsilon\mu)$ in the first case and $\mathsf{Good}\le P/\mu\le\tilde P/(\Upsilon\mu)$, both are supported in the support of $\tilde P$. The game concerns $\mathsf{Good}$ only.
+\end{proof}
+
+The two special cases are stated in the same form.
+
+\begin{assumption}[{Local PRG, concrete form; adapted from~\cite[Def.~5]{RVV24}}]\label{asm:local-prg}\leanref{asm:local-prg}
+Let $d\ge1$ be an integer and $\tau'>0$ a real. A \emph{$d$-local generator family} with stretch $\tau'$ consists of a uniform probabilistic polynomial-time algorithm $\IdSamp(1^m)$, which outputs an index $I$ of a length that depends only on $m$, and a uniform deterministic polynomial-time algorithm $\mathsf{Eval}$ with $\mathsf{Eval}(I,\cdot)\colon\{0,1\}^m\to\{0,1\}^{K(m)}$ and $K(m)\ge\lfloor m^{1+\tau'}\rfloor$, such that for every index in the support each output bit of $\mathsf{Eval}(I,\cdot)$ depends on at most $d$ input bits. For $t\ge0$, $\varepsilon\in[0,1]$ and $\mu\in(0,1]$, \emph{$\mathsf{PRG}_m(t,\varepsilon;\mu)$ holds} if the law of $\IdSamp(1^m)$ is $\mu\cdot\mathsf{Good}+(1-\mu)\cdot\mathsf{Bad}$ for distributions that may depend on $m$, $t$ and $\varepsilon$, such that every test of size at most $t$ has gap at most $\varepsilon$ between $(I,\mathsf{Eval}(I,\vs))$ and $(I,U)$, where $I\leftarrow\mathsf{Good}$, $\vs$ is uniform on $\{0,1\}^m$ and $U$ is uniform on $\{0,1\}^{K(m)}$.
+\end{assumption}
+
+With $\mu=1$ this is the usual security of a PRG in $\NCz$, on average over the index; with $\mu<1$ it is the $\mu$-security of~\cite[Def.~5]{RVV24}, with uniform $\IdSamp$ and $\mathsf{Eval}$, read as for \cref{asm:lfn}.
+
+\begin{assumption}[{Decision sparse LPN over $\F_2$, concrete form; adapted from~\cite[Def.~7]{RVV24}}]\label{asm:decision-sparse-lpn}\leanref{asm:decision-sparse-lpn}
+Fix witnesses $d'$, $\rho$ and $\beta$ as in \cref{asm:lfn}, with $K(N):=\lfloor N^{1+\rho}\rfloor$, and a uniform probabilistic polynomial-time algorithm $\mathsf{Eff}$ that on input $1^N$ outputs a matrix $\mathbf A\in\F_2^{K(N)\times N}$ with exactly $d'$ nonzero entries in each row when $N\ge d'$. At $1\le N<d'$ use the matrix of all ones, of row weight $N$; this defines the sampler at every unary length. For $t\ge0$, $\varepsilon\in[0,1]$ and $\mu\in(0,1]$, \emph{$\mathsf{SLPN}_N(t,\varepsilon;\mu)$ holds} if the law of $\mathsf{Eff}(1^N)$ is $\mu\cdot\mathsf{Good}+(1-\mu)\cdot\mathsf{Bad}$ for distributions that may depend on $N$, $t$ and $\varepsilon$, such that every test of size at most $t$ has gap at most $\varepsilon$ between $(\mathbf A,\mathbf A\mathbf s+\mathbf e)$ and $(\mathbf A,U)$, where $\mathbf A\leftarrow\mathsf{Good}$, $\mathbf s$ is uniform on $\F_2^N$, $\mathbf e\leftarrow\Bern(N^{-\beta})^{K(N)}$ and $U$ is uniform on $\F_2^{K(N)}$.
+\end{assumption}
+
+For $N\ge d'$ this is~\cite[Def.~7]{RVV24} over $\Z_2$, at one input length, with the reading of \cref{asm:lfn}; their Definitions~7 and~8 have the same quantifiers and constants.
+
+\begin{remark}[Goldreich's generator with noise]\label{rem:goldreich-noise}
+The instance that motivates LFN is Goldreich's generator~\cite{Gol00} with Bernoulli noise, proposed in~\cite[Sec.~3.5]{RVV24}: for a fixed predicate $P\colon\{0,1\}^{d'}\to\{0,1\}$, the sampler draws $K(N)$ independent hyperedges $S_1,\dots,S_{K(N)}$, each a uniformly random ordered $d'$-tuple of distinct elements of $[N]$ (the ideal law; a sampler with fair coins draws it only up to a factor close to one, which by \cref{lem:lfn-dominate} changes only constants below), and $f(\vx)_i:=P(\vx|_{S_i})$. We make no security claim for it; two observations constrain how it can be stated, for every predicate. Write $K=K(N)$ and $\eta=N^{-\beta}$.
+
+\emph{It needs $\mu<1$.} Two hyperedges coincide with probability at least $1-\exp(-K(K-1)/(2N^{d'}))\ge\min(1/2,K(K-1)/(4N^{d'}))$, which is inverse-polynomial (the birthday bound). The test that outputs $\mathbf 1[y_i=y_j]$ for the first coinciding pair $S_i=S_j$, and $0$ if there is none, then has gap this probability times $(1-2\eta)^2/2$ when $\mathsf{Good}$ is the whole law: on the real side $y_i\oplus y_j=e_i\oplus e_j$ is $0$ with probability $(1+(1-2\eta)^2)/2$, and on the uniform side with probability $1/2$. So the instance must be stated with $\mathsf{Good}$ a law on good hypergraphs and $\mu<1$, as~\cite[Sec.~3.4]{RVV24} do for sparse matrices, or with a sampler that avoids bad hypergraphs.
+
+\emph{The predicate must be exactly balanced}, which sharpens the remark after~\cite[Def.~8]{RVV24}. The bias $\Pr_{\vx}[P(\vx)=1]-1/2$ is a multiple of $2^{-d'}$, so it is either $0$ or at least $2^{-d'}$ in absolute value. In the second case, compare the Hamming weight of $\vy$ with $K/2$ plus half its expected shift $K(1-2\eta)(\Pr_{\vx}[P(\vx)=1]-1/2)$. Outputs on disjoint hyperedges are independent, and under the hyperedge law an ordered pair of hyperedges intersects with probability at most $d'^2/N$, so under a $\mathsf{Good}$ of mass at least $\mu_0$ the expected number of intersecting pairs is at most $K^2d'^2/(\mu_0N)$. By Chebyshev's inequality the test errs on either side with probability at most $(1/K+d'^2/(\mu_0N))\cdot2^{2d'}/(1-2\eta)^2$, which tends to $0$; so its gap tends to $1$.
+\end{remark}
+
+\subsection{A structured-seed local PRG from LFN}\label{sec:inst-gen}
+
+A function of constant locality cannot produce sparse Bernoulli noise from uniform bits~\cite[Secs.~1 and~2.2]{RVV24}, so our generator puts the noise into the seed in compressed form. The first outputs are split into \emph{bins}, each arranged as a square array of cells. A bin receives a random number of \emph{hits}, at most $A_{\mathsf L}$, and each hit is stored in the seed as two one-hot vectors, the row and the column of its cell. The noise bit of an output is the parity of the hits on its cell, a sum of products of a row bit and a column bit. So the noise of a bin is a binary matrix of rank at most $A_{\mathsf L}$, stored through its factors, in the spirit of the low-rank compression of sparse noise in~\cite{JLS21,JLS22} as used in~\cite{RVV24}; here the decompression has constant locality. The number of hits follows a truncated Poisson law, which makes the noise of a bin a Bernoulli product up to a signed correction of small norm (\cref{lem:bucket-kernel}).
+
+\paragraph{Construction.} Fix the witnesses of \cref{asm:lfn} and an integer $A_{\mathsf L}\ge\max(\lceil13/\beta\rceil,\lceil2/\rho\rceil)$, so that $A_{\mathsf L}\beta\ge13$, $A_{\mathsf L}\rho\ge2$ and, as $\beta<1$, $A_{\mathsf L}\ge14$. Put $d:=d'+2A_{\mathsf L}$ and $\tau:=1/(2(A_{\mathsf L}+1))$. In this subsection the letters $r$, $z$, $Z$, $x$, $y$, $V_b$ and $J_b$ are local.
+\begin{itemize}[nosep]
+\item \textbf{Parameters.} For a seed length $m$, let $z=2^r$ be the largest power of two with $z^{A_{\mathsf L}+1}\le m$. Call $m$ \emph{active} if $r\ge2A_{\mathsf L}+3$, that is, if $m\ge2^{(2A_{\mathsf L}+3)(A_{\mathsf L}+1)}$. At active $m$ put $N:=z^{A_{\mathsf L}}$ (the LFN input length) and $Z:=z^{A_{\mathsf L}+2}$. The outputs $1,\dots,Z$ form $z^{A_{\mathsf L}-2}$ \emph{bins} of $z^4$ consecutive outputs; output $i$ of bin $b$ is the cell $(x(i),y(i))\in[z^2]^2$ of that bin, in row-major order. Let
+\[
+\Psi_j:=\frac{\sum_{j'\le j}z^{-8j'}/j'!}{\sum_{j'\le A_{\mathsf L}}z^{-8j'}/j'!}\qquad(0\le j\le A_{\mathsf L}),
+\]
+the distribution function of the Poisson law of mean $z^{-8}$ conditioned on at most $A_{\mathsf L}$; multiplying numerator and denominator by $A_{\mathsf L}!\,z^{8A_{\mathsf L}}$ makes it a ratio of integers.
+\item \textbf{Index.} At active $m$, $\IdSamp(1^m)$ runs $\mathsf{Eff}(1^N)$, which outputs a description $X$, and outputs $I(X):=(1^m0,(a_1(i),\dots,a_{d'}(i),\mathsf{tab}^{\circ}_i)_{i\le Z})$, where $(a_1(i),\dots,a_{d'}(i),\mathsf{tab}^{\circ}_i)$ is the canonical description of output $i$ of $f_X$ (\cref{lem:canonical-description}): $a_1(i),\dots,a_{d'}(i)\in[N]$ are its relevant coordinates in increasing order, padded with the coordinate $1$, each written in binary on $\lceil\log(N+1)\rceil$ bits, and $\mathsf{tab}^{\circ}_i$ is its truth table on these $d'$ inputs, written on $2^{d'}$ bits; so the index has a length that depends only on $m$. The public string $\pi(I)$ is empty.
+\item \textbf{Seed sampler.} At active $m$ the tape has $m$ bits. The sampler takes $\vs$, the first $N$ bits, and for each bin $b$ a uniform integer $V_b\in\{0,\dots,z^{4A_{\mathsf L}}-1\}$ and $A_{\mathsf L}$ uniform cells $(x_{b,\ell},y_{b,\ell})\in[z^2]^2$, $\ell=1,\dots,A_{\mathsf L}$, all from fresh tape bits. Hit $\ell$ of bin $b$ is \emph{enabled} if $V_b\ge\lfloor z^{4A_{\mathsf L}}\Psi_{\ell-1}\rfloor$. Let $\mathbf r_{b,\ell},\mathbf c_{b,\ell}\in\{0,1\}^{z^2}$ be the one-hot vectors of $x_{b,\ell}$ and of $y_{b,\ell}$ if hit $\ell$ is enabled, and zero otherwise. The seed is $\vsigma:=\vs\,\|\,(\mathbf r_{b,1},\mathbf c_{b,1},\dots,\mathbf r_{b,A_{\mathsf L}},\mathbf c_{b,A_{\mathsf L}})_{b<z^{A_{\mathsf L}-2}}\,\|\,0\cdots0$, padded with zeros to $m$ bits.
+\item \textbf{Wiring.} For $i\le\lfloor m^{1+\tau}\rfloor$ in bin $b$, $\Wire(I,i)$ outputs the $d'$ addresses $a_1(i),\dots,a_{d'}(i)$, then for $\ell=1,\dots,A_{\mathsf L}$ the addresses in $\vsigma$ of entry $x(i)$ of $\mathbf r_{b,\ell}$ and of entry $y(i)$ of $\mathbf c_{b,\ell}$, and the table
+\[
+\mathsf{tab}_i(s'_1,\dots,s'_{d'},x'_1,y'_1,\dots,x'_{A_{\mathsf L}},y'_{A_{\mathsf L}}):=\mathsf{tab}^{\circ}_i(s'_1,\dots,s'_{d'})\oplus\bigoplus_{\ell=1}^{A_{\mathsf L}}(x'_\ell\wedge y'_\ell).
+\]
+\item \textbf{Inactive lengths and ill-formed indices.} At an inactive $m$, $\IdSamp(1^m)$ outputs $1^m0$ and the seed sampler outputs its $m$-bit tape. At an inactive $m$, and for an index that does not parse, $\Wire$ outputs the address $1$ repeated $d$ times and the zero table.
+\end{itemize}
+
+At active $m$, write $e^{\mathsf c}_i$ for the parity of the enabled hits of the bin of output $i$ that lie on its cell $(x(i),y(i))$, so that the noise of a bin is $\bigoplus_\ell\mathbf r_{b,\ell}\mathbf c_{b,\ell}^\top$, read as a $z^2\times z^2$ matrix of bits.
+
+\Cref{lem:lfn-params,lem:lfn-generator} give the syntax, the costs and the exact form of the outputs; \cref{lem:poisson-walk,lem:bucket-kernel} express the bin noise through Bernoulli noise and a signed kernel; \cref{lem:lfn-to-sprg} combines them.
+
+\begin{lemma}[Parameters of the construction]\label{lem:lfn-params}
+Let $m$ be active. Then (1) $z^{A_{\mathsf L}+1}\le m<(2z)^{A_{\mathsf L}+1}$, so $N>m^{A_{\mathsf L}/(A_{\mathsf L}+1)}/2^{A_{\mathsf L}}$ and $m<2^{A_{\mathsf L}+1}N^2$; (2) $\lfloor m^{1+\tau}\rfloor\le Z\le K(N)$; (3) the seed layout has $(1+2A_{\mathsf L})N\le m$ bits; and (4) the sampler uses $N+8A_{\mathsf L}r\,z^{A_{\mathsf L}-2}\le m$ tape bits. Moreover $z^2\ge48A_{\mathsf L}+12$ and $13A_{\mathsf L}r\le z$.
+\end{lemma}
+
+\begin{proof}
+(1) The first inequality is the choice of $z$, and the second holds because $2z$ is a larger power of two. So $z>m^{1/(A_{\mathsf L}+1)}/2$, which gives the bound on $N=z^{A_{\mathsf L}}$, and $m<2^{A_{\mathsf L}+1}z^{A_{\mathsf L}+1}=2^{A_{\mathsf L}+1}N^{(A_{\mathsf L}+1)/A_{\mathsf L}}\le2^{A_{\mathsf L}+1}N^2$.
+
+(2) Since $(A_{\mathsf L}+1)(1+\tau)=A_{\mathsf L}+3/2$, (1) gives $m^{1+\tau}<(2z)^{A_{\mathsf L}+3/2}$, and $(2z)^{A_{\mathsf L}+3/2}\le z^{A_{\mathsf L}+2}$ holds if and only if $(r+1)(A_{\mathsf L}+3/2)\le r(A_{\mathsf L}+2)$, that is, $r\ge2A_{\mathsf L}+3$. So $\lfloor m^{1+\tau}\rfloor\le Z$. Also $Z=z^{A_{\mathsf L}+2}\le z^{A_{\mathsf L}(1+\rho)}=N^{1+\rho}$, as $A_{\mathsf L}\rho\ge2$, and $Z$ is an integer, so $Z\le\lfloor N^{1+\rho}\rfloor\le K(N)$.
+
+(3) The seed holds $\vs$ and, for each of the $z^{A_{\mathsf L}-2}$ bins, $2A_{\mathsf L}$ vectors of $z^2$ bits, so $N+2A_{\mathsf L}z^{A_{\mathsf L}}=(1+2A_{\mathsf L})N$ bits; and $1+2A_{\mathsf L}<2^{2A_{\mathsf L}+3}\le z$, so $(1+2A_{\mathsf L})N<z^{A_{\mathsf L}+1}\le m$.
+
+(4) Each bin uses $4A_{\mathsf L}r$ bits for $V_b$ (as $z^{4A_{\mathsf L}}=2^{4A_{\mathsf L}r}$) and $4A_{\mathsf L}r$ bits for its $A_{\mathsf L}$ cells, so the sampler uses $N+8A_{\mathsf L}rz^{A_{\mathsf L}-2}$ bits. Now $A_{\mathsf L}\le(r-3)/2<r$, so $8A_{\mathsf L}r<8r^2\le4^r=z^2$ (as $r\ge4$), and $N+8A_{\mathsf L}rz^{A_{\mathsf L}-2}\le2z^{A_{\mathsf L}}\le z^{A_{\mathsf L}+1}\le m$.
+
+Finally, $z^2=4^r\ge4^{2A_{\mathsf L}+3}=64\cdot16^{A_{\mathsf L}}\ge64(1+15A_{\mathsf L})\ge48A_{\mathsf L}+12$ by Bernoulli's inequality, and $13A_{\mathsf L}r\le13r(r-3)/2\le2^r=z$, where the last step holds for every $r\ge9$ (at $r=9$ it reads $351\le512$, and the ratio of the right side to the left increases from $r$ to $r+1$ when $r^2-5r+2\ge0$); here $r\ge2A_{\mathsf L}+3\ge31$.
+\end{proof}
+
+\begin{lemma}[The generator]\label{lem:lfn-generator}
+The construction is a structured-seed local PRG (\cref{def:sprg}) with arity $d=d'+2A_{\mathsf L}$, stretch $\tau=1/(2(A_{\mathsf L}+1))$, empty public string and sampler exponent $e_0=4$; its seed sampler has a tape of $m$ bits and a circuit of size at most $4m+2$ when each wire is counted once, at its head (at most $(17/3)m+2$ when both ends are counted). At every active $m$, for every description $X$ in the support of $P_N$, every tape $\vu$ and every $i\le\lfloor m^{1+\tau}\rfloor$, with $\vsigma$ the seed sampled on $\vu$ and $\vs$ the first $N$ bits of $\vu$,
+\begin{equation}\label{eq:lfn-exact}
+G_{I(X)}(\vsigma)_i=f_X(\vs)_i\oplus e^{\mathsf c}_i .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+\emph{Syntax.} $\Wire(I,i)$ depends on $I$ and $i$ only, has exactly $d$ inputs on every branch, and its addresses lie in $[m]$: the addresses $a_1(i),\dots,a_{d'}(i)$ lie in $[N]$, and the vectors $\mathbf r_{b,\ell},\mathbf c_{b,\ell}$ lie inside the first $(1+2A_{\mathsf L})N\le m$ bits (\cref{lem:lfn-params}(3)). Every output $i\le\lfloor m^{1+\tau}\rfloor$ lies in a bin, by \cref{lem:lfn-params}(2). The outputs are bits and $G_I$ is defined for every $\vsigma$. At active $m$, $\IdSamp$ runs $\mathsf{Eff}(1^N)$ in time polynomial in $N\le m$ and computes $Z\le K(N)$ canonical descriptions, each in time polynomial in $N$ for constant $d'$ (\cref{lem:canonical-description}); $\Wire$ parses $I$, computes offsets and writes a table of $2^d$ entries. So both run in polynomial time.
+
+\emph{Identity \eqref{eq:lfn-exact}.} The first $N$ bits of $\vsigma$ are $\vs$, so, by \cref{lem:canonical-description},
+\[
+\mathsf{tab}^{\circ}_i(\sigma(a_1(i)),\dots,\sigma(a_{d'}(i)))=\mathsf{tab}^{\circ}_i(s(a_1(i)),\dots,s(a_{d'}(i)))=f_X(\vs)_i .
+\]
+For hit $\ell$ of the bin of $i$, the product of the two addressed bits is $1$ if and only if hit $\ell$ is enabled and lies on the cell $(x(i),y(i))$; the parity of these products is $e^{\mathsf c}_i$.
+
+\emph{Seed sampler.} The tape has $m$ bits (\cref{lem:lfn-params}(4); unused bits are ignored). At inactive $m$ the circuit copies its tape, with size $3m$. At active $m$, for each bin and each hit the enabling bit compares the $4A_{\mathsf L}r$-bit integer $V_b$ with a public constant, which a scan from the least significant bit does with at most $4\cdot4A_{\mathsf L}r$ gates; each of the two coordinates is decoded by $2r$ negations and, for each of the $z^2$ values, an $\mathsf{AND}$ of $2r$ literals; and $2z^2$ further gates combine the decoded bits with the enabling bit. This gives $\ngt:=z^{A_{\mathsf L}-2}\cdot A_{\mathsf L}\cdot(16A_{\mathsf L}r+4r+4rz^2)$ gates, and
+\[
+3\ngt=12A_{\mathsf L}r\,z^{A_{\mathsf L}}+A_{\mathsf L}r(48A_{\mathsf L}+12)z^{A_{\mathsf L}-2}\le13A_{\mathsf L}r\,z^{A_{\mathsf L}}\le z^{A_{\mathsf L}+1}\le m
+\]
+(by $z^2\ge48A_{\mathsf L}+12$ and $13A_{\mathsf L}r\le z$, \cref{lem:lfn-params}). The circuit has $m$ input ports, $m$ output ports, two constants and $\ngt$ gates, and at most $2\ngt+m$ wire incidences counted at their heads, so its size is at most $3m+2+3\ngt\le4m+2$; counting both ends adds at most $2\ngt+m$, which gives $(17/3)m+2$. The public string is empty. Every count here is at most $6m\le m(\log(m+2))^4$, as $(\log3)^4>6$ (for $(17/3)m+2$ this uses $m\ge6$, which holds at active $m$). The integer arithmetic on $O(\log m)$-bit numbers and the circuit, which has $O(m)$ nodes generated by nested loops, are computed and printed in polynomial time.
+\end{proof}
+
+The noise $\ve^{\mathsf c}$ is not Bernoulli. We relate it to Bernoulli noise by signed measures on the group $(\{0,1\}^n,\oplus)$. Write $\ast$ for convolution, $\delta_{\mathbf 0}$ for the point mass at $\mathbf 0$, $\|\cdot\|_1$ for the sum of absolute masses, and $\mathsf{mass}(\mathsf R)$ for the total mass of $\mathsf R$. We use that $\|\mathsf R\ast \mathsf S\|_1\le\|\mathsf R\|_1\|\mathsf S\|_1$, that mass is multiplicative under $\ast$ and $\otimes$ and $\|\cdot\|_1$ under $\otimes$, that $(\mathsf R_1\ast \mathsf S_1)\otimes(\mathsf R_2\ast \mathsf S_2)=(\mathsf R_1\otimes \mathsf R_2)\ast(\mathsf S_1\otimes \mathsf S_2)$, and that $\mathsf R$ is determined by its Fourier transform $\hat{\mathsf R}(\mathbf t)=\sum_{\mathbf w}\mathsf R(\mathbf w)(-1)^{\langle \mathbf t,\mathbf w\rangle}$, with $\widehat{\mathsf R\ast\mathsf S}=\hat{\mathsf R}\hat{\mathsf S}$. On $\{0,1\}^{z^4}$ let $\mathsf{Unit}$ be the uniform law on the $z^4$ unit vectors, $\mathsf{Unit}^{\ast0}:=\delta_{\mathbf 0}$, and for a real $v$
+\[
+\mathsf{Po}_v:=e^{-v}\sum_{j\ge0}\frac{v^j}{j!}\,\mathsf{Unit}^{\ast j}.
+\]
+For $v>0$ this is the law of the parity vector of a Poisson number, of mean $v$, of independent uniform unit vectors.
+
+\begin{lemma}[The Poisson walk]\label{lem:poisson-walk}
+For all reals $u,v$: $\mathsf{Po}_u\ast\mathsf{Po}_v=\mathsf{Po}_{u+v}$, $\mathsf{Po}_0=\delta_{\mathbf 0}$, $\mathsf{mass}(\mathsf{Po}_v)=1$ and $\|\mathsf{Po}_v\|_1\le e^{|v|-v}$. For $v\ge0$, $\mathsf{Po}_v=\Bern(p_v)^{\otimes z^4}$ with $p_v:=(1-e^{-2v/z^4})/2$.
+\end{lemma}
+
+\begin{proof}
+The series converges absolutely, as $\|\mathsf{Unit}^{\ast j}\|_1=1$; this gives the bounds on the norm and the mass. Since $\widehat{\mathsf{Unit}}(\mathbf t)=1-2|\mathbf t|/z^4$, where $|\mathbf t|$ is the Hamming weight, $\widehat{\mathsf{Po}_v}(\mathbf t)=e^{-v}\exp(v(1-2|\mathbf t|/z^4))=\exp(-2v|\mathbf t|/z^4)$. This is multiplicative in $v$ and equals $1$ at $v=0$, which gives the first two identities. The transform of $\Bern(p)^{\otimes z^4}$ is $(1-2p)^{|\mathbf t|}$, which equals $\exp(-2v|\mathbf t|/z^4)$ for $p=p_v$.
+\end{proof}
+
+\begin{lemma}[A signed kernel for the noise]\label{lem:bucket-kernel}
+Let $m$ be active and $\eta_0:=N^{-\beta}$. There is a signed measure $\mathsf{Ker}$ on $\{0,1\}^Z$ with $\mathsf{mass}(\mathsf{Ker})=1$ and $\|\mathsf{Ker}\|_1\le e^{1/2}<2$ such that $\ve^{\mathsf c}$ on the coordinates $1,\dots,Z$, for a uniform tape, has the law $\Bern(\eta_0)^{\otimes Z}\ast \mathsf{Ker}$, and is independent of $\vs$.
+\end{lemma}
+
+\begin{proof}
+Put $\eta_1:=p_{z^{-8}}=(1-e^{-2z^{-12}})/2$ and $\Delta:=4z^{-8(A_{\mathsf L}+1)}+2A_{\mathsf L}\,z^{-4A_{\mathsf L}}$. The bins use disjoint tape bits, also disjoint from $\vs$, so $\ve^{\mathsf c}$ is independent of $\vs$ and its law is $\mathsf{Hit}^{\otimes z^{A_{\mathsf L}-2}}$, where $\mathsf{Hit}$ is the law of one bin.
+
+\emph{The law of a bin.} The cells are uniform on $[z^2]^2$ (each coordinate is a uniform integer of $2r$ bits, plus one) and independent of $V_b$. The thresholds are nondecreasing, $\lfloor z^{4A_{\mathsf L}}\Psi_{A_{\mathsf L}}\rfloor=z^{4A_{\mathsf L}}$, and the number $J_b$ of enabled hits is the least $j$ with $V_b<\lfloor z^{4A_{\mathsf L}}\Psi_j\rfloor$, with $\nu_j:=\Pr[J_b=j]$. The noise of the bin is the parity of the unit vectors of its first $J_b$ cells, so $\mathsf{Hit}=\sum_{j\le A_{\mathsf L}}\nu_j\,\mathsf{Unit}^{\ast j}$.
+
+\emph{Distance to the walk.} Let $\psi_j:=e^{-z^{-8}}z^{-8j}/j!$ be the Poisson probabilities and $\psi_{\le}:=\sum_{j\le A_{\mathsf L}}\psi_j$, so that $\Psi_j-\Psi_{j-1}=\psi_j/\psi_{\le}$ for $j\le A_{\mathsf L}$ (with $\Psi_{-1}:=0$); put $\psi_j/\psi_{\le}:=0$ for $j>A_{\mathsf L}$. Since $\|\mathsf{Unit}^{\ast j}\|_1=1$, $\|\mathsf{Hit}-\mathsf{Po}_{z^{-8}}\|_1\le\sum_j|\nu_j-\psi_j/\psi_{\le}|+\sum_j|\psi_j/\psi_{\le}-\psi_j|$. The second sum is $2(1-\psi_{\le})\le2\sum_{j>A_{\mathsf L}}z^{-8j}\le4z^{-8(A_{\mathsf L}+1)}$. In the first, $\nu_j-\psi_j/\psi_{\le}=\phi_{j-1}-\phi_j$ for the rounding errors $\phi_j:=\Psi_j-\lfloor z^{4A_{\mathsf L}}\Psi_j\rfloor/z^{4A_{\mathsf L}}\in[0,z^{-4A_{\mathsf L}})$, with $\phi_{A_{\mathsf L}}=\phi_{-1}=0$, so it is at most $2A_{\mathsf L}z^{-4A_{\mathsf L}}$. Hence $\|\mathsf{Hit}-\mathsf{Po}_{z^{-8}}\|_1\le\Delta$.
+
+\emph{The kernel.} Let $\mathsf R:=\mathsf{Hit}\ast\mathsf{Po}_{-z^{-8}}=\delta_{\mathbf 0}+(\mathsf{Hit}-\mathsf{Po}_{z^{-8}})\ast\mathsf{Po}_{-z^{-8}}$ (\cref{lem:poisson-walk}). Then $\mathsf{Po}_{z^{-8}}\ast \mathsf R=\mathsf{Hit}$, $\mathsf{mass}(\mathsf R)=1$ and $\|\mathsf R\|_1\le1+\Delta e^{2z^{-8}}\le1+2\Delta$. Moreover
+\[
+2z^{A_{\mathsf L}-2}\Delta=8z^{-7A_{\mathsf L}-10}+4A_{\mathsf L}\,z^{-3A_{\mathsf L}-2}\le2^{-14}+A_{\mathsf L}\,2^{-3A_{\mathsf L}}<1/2,
+\]
+so $\|\mathsf R^{\otimes z^{A_{\mathsf L}-2}}\|_1\le(1+2\Delta)^{z^{A_{\mathsf L}-2}}\le e^{1/2}$.
+
+\emph{From Bernoulli noise.} We have $\eta_0=z^{-A_{\mathsf L}\beta}\le z^{-13}\le z^{-12}/2\le\eta_1<1/2$, using $1-e^{-y}\ge y-y^2/2$. Put $\eta_2:=(\eta_1-\eta_0)/(1-2\eta_0)\in[0,1/2)$; the XOR of independent bits of rates $\eta_0$ and $\eta_2$ has rate $\eta_1$. With $\mathsf{Ker}:=\Bern(\eta_2)^{\otimes Z}\ast \mathsf R^{\otimes z^{A_{\mathsf L}-2}}$, which has mass $1$ and $\|\mathsf{Ker}\|_1\le e^{1/2}$, we get
+\begin{align*}
+\Bern(\eta_0)^{\otimes Z}\ast \mathsf{Ker}&=\Bern(\eta_1)^{\otimes Z}\ast \mathsf R^{\otimes z^{A_{\mathsf L}-2}} &&\text{(the rates $\eta_0$ and $\eta_2$ give $\eta_1$)}\\
+&=(\mathsf{Po}_{z^{-8}}\ast \mathsf R)^{\otimes z^{A_{\mathsf L}-2}} &&\text{($\Bern(\eta_1)^{\otimes z^4}=\mathsf{Po}_{z^{-8}}$, \cref{lem:poisson-walk})}\\
+&=\mathsf{Hit}^{\otimes z^{A_{\mathsf L}-2}} &&\text{($\mathsf{Po}_{z^{-8}}\ast \mathsf R=\mathsf{Hit}$).}\qedhere
+\end{align*}
+\end{proof}
+
+We can now state and prove the main lemma of this section. Let $q_{\mathsf{idx}}(m)$ be the size of a circuit that computes the index $I(X)$ from a description $X$ of the fixed length $|X|$ at $N=N(m)$; it is bounded by a fixed polynomial in $m$, since $I(X)$ is computed in polynomial time (\cref{lem:canonical-description}). Put
+\[
+q_{\mathsf{red}}(m):=q_{\mathsf{idx}}(m)+|X|+K(N)+2\lfloor m^{1+\tau}\rfloor .
+\]
+
+\begin{lemma}[A structured-seed local PRG from LFN]\label{lem:lfn-to-sprg}\leanref{lem:lfn-to-sprg}
+Fix the witnesses of \cref{asm:lfn} and an integer $A_{\mathsf L}\ge\max(\lceil13/\beta\rceil,\lceil2/\rho\rceil)$. The construction above is a structured-seed local PRG with arity $d=d'+2A_{\mathsf L}$, stretch $\tau=1/(2(A_{\mathsf L}+1))$, empty public string, tape length $m$ and a seed sampler circuit of size at most $4m+2$, counting each wire once at its head, so that $e_0=4$. Let $m\ge2^{(2A_{\mathsf L}+3)(A_{\mathsf L}+1)}$ and $N=N(m)$. If $\mathsf{LFN}_N(t+q_{\mathsf{red}}(m),\varepsilon;\mu)$ holds, then the generator is $(t,2\mu\varepsilon)$-secure with mass $\mu$ at length $m$ (indeed $(t,e^{1/2}\mu\varepsilon)$-secure), with the weight \eqref{eq:projected-weight} of the decomposition of $P_N$. Each advantage bound here is truncated at $1$ if it exceeds $1$.
+\end{lemma}
+
+\begin{proof}
+The syntax and the costs are \cref{lem:lfn-generator}. Let $m$ be active, fix the decomposition $P_N=\mu\cdot\mathsf{Good}+(1-\mu)\cdot\mathsf{Bad}$, let $g$ be the weight \eqref{eq:projected-weight} for the map $X\mapsto I(X)$, and let $F$ be a test of size at most $t$. Write $n':=\lfloor m^{1+\tau}\rfloor$ and $\vy_{\le k}$ for the first $k$ bits of a string $\vy$. The seed sampler never reads the index, so the left side of \eqref{eq:sprg-security} is $|\E[g(I)\Phi(I)]|$ with $\Phi(I):=\E_{\vsigma} F(I,G_I(\vsigma))-\E F(I,U)$, and by \cref{rem:sprg-strength}
+\begin{equation}\label{eq:lfn-projection}
+\E[g(I)\Phi(I)]=\mu\cdot\E_{X\leftarrow\mathsf{Good}}[\Phi(I(X))].
+\end{equation}
+
+We claim that $\Phi(I(X))=\sum_{\mathbf w}\mathsf{Ker}(\mathbf w)\,\Delta_{\mathbf w}(X)$ for every $X$ in the support of $\mathsf{Good}$, where $\mathsf{Ker}$ is the kernel of \cref{lem:bucket-kernel}, $\mathbf w$ ranges over $\{0,1\}^Z$, and
+\[
+\Delta_{\mathbf w}(X):=\E_{\vs,\ve}F\bigl(I(X),(f_X(\vs)_{\le Z}\oplus\ve\oplus\mathbf w)_{\le n'}\bigr)-\E_{U'}F\bigl(I(X),(U'\oplus\mathbf w)_{\le n'}\bigr),
+\]
+with $\vs$ uniform on $\{0,1\}^N$, $\ve\leftarrow\Bern(\eta_0)^{\otimes Z}$ and $U'$ uniform on $\{0,1\}^Z$. Indeed, by \eqref{eq:lfn-exact} and \cref{lem:lfn-params}(2), $G_{I(X)}(\vsigma)=(f_X(\vs)_{\le Z}\oplus\ve^{\mathsf c})_{\le n'}$ with $\ve^{\mathsf c}$ independent of $\vs$, and by \cref{lem:bucket-kernel} $\E\varphi(\ve^{\mathsf c})=\sum_{\mathbf w}\mathsf{Ker}(\mathbf w)\E\varphi(\ve\oplus\mathbf w)$ for every function $\varphi$ on $\{0,1\}^Z$; this gives the first term. For the second, $(U'\oplus\mathbf w)_{\le n'}$ is uniform for every $\mathbf w$ and $\mathsf{mass}(\mathsf{Ker})=1$.
+
+For each $\mathbf w$ let $F_{\mathbf w}(X,\vy):=F(I(X),(\vy_{\le Z}\oplus\mathbf w)_{\le n'})$, for $\vy\in\{0,1\}^{K(N)}$; this is defined since $Z\le K(N)$. It consists of a circuit for $I(X)$, at most $n'$ negations for the bits of $\mathbf w$, each with one incidence, the body of $F$, and $|X|+K(N)$ input ports, so its size is at most $t+q_{\mathsf{red}}(m)$. In the game of \cref{asm:lfn} on $\mathsf{Good}$, its real side is $(X,f_X(\vs)\oplus\ve')$ with $\ve'\leftarrow\Bern(\eta_0)^{K(N)}$ independent of $X$ and $\vs$, so $\ve'_{\le Z}$ has the law of $\ve$; its ideal side is $(X,U)$ with $U_{\le Z}$ uniform. So $\E_{X\leftarrow\mathsf{Good}}\Delta_{\mathbf w}(X)$ is the gap of $F_{\mathbf w}$, which is at most $\varepsilon$ in absolute value. Hence
+\begin{align*}
+|\E[g(I)\Phi(I)]|&=\mu\,\Bigl|\sum_{\mathbf w}\mathsf{Ker}(\mathbf w)\,\E_{X\leftarrow\mathsf{Good}}\Delta_{\mathbf w}(X)\Bigr| &&\text{(by \eqref{eq:lfn-projection} and the claim)}\\
+&\le\mu\,\|\mathsf{Ker}\|_1\,\varepsilon\le e^{1/2}\mu\varepsilon &&\text{(\cref{lem:bucket-kernel}).}
+\end{align*}
+Finally $\E g(I)=\mu$ (\cref{rem:sprg-strength}).
+\end{proof}
+
+As $\E g(I)=\mu$ and $2\mu\varepsilon\le2\varepsilon$, the generator is then $(t,2\varepsilon)$-secure with mass $\theta$ for every $0<\theta\le\mu$.
+
+The weight is never evaluated, and no test rejects an index: each $F_{\mathbf w}$ fixes the word $\mathbf w$ as advice. The proof uses about $f_X$ only that $I(X)$ determines it on the first $Z$ outputs, and about the decomposition only that $\mu\cdot\mathsf{Good}\le P_N$ and the game on $\mathsf{Good}$. At inactive lengths the generator is constant by design, so the security clause fails there; \cref{cor:lfn} uses only active lengths.
+
+\subsection{Corollaries}\label{sec:inst-cor}
+
+The regimes of LFN give the hypotheses of \cref{cor:main-subexp,cor:main-poly} for the generator of \cref{lem:lfn-to-sprg}. Let $\hat q$ be a nondecreasing polynomial with $\hat q\ge q_{\mathsf{red}}$.
+
+\begin{lemma}[Regimes for the generator from LFN]\label{lem:lfn-regimes}
+Assume (R1), (R2) or the conclusion of \cref{lem:lfn-readings}, with the decompositions $(\mathsf{Good}_N,\mathsf{Bad}_N)$ and the constants $\mu_0$, $N_0$ and $c_{\mathsf L}$ of the two readings, so that $\mu(N)\ge\mu_0$ for $N\ge N_0$, and let $\theta\in(0,\mu_0]$. At an active $m$ with $N(m)\ge N_0$ let $g_m$ be the weight \eqref{eq:projected-weight} of $(\mathsf{Good}_{N(m)},\mathsf{Bad}_{N(m)})$, and let $g_m\equiv1$ at every other $m$. Put $c_{\mathsf S}:=c_{\mathsf L}/2$.
+\begin{enumerate}[nosep,label=(\roman*)]
+\item Under (R2) there is $n_{\mathsf{on}}$ such that the generator is $(2^{m^{c_{\mathsf S}}},2^{-m^{c_{\mathsf S}}})$-secure with mass $\theta$, with the weight $g_m$, at every $m\ge n_{\mathsf{on}}$.
+\item Under (R1), or under the conclusion of \cref{lem:lfn-readings}, for every polynomial $Q$ there is $n_Q$ such that the generator is $(Q(m),2^{-m^{c_{\mathsf S}}})$-secure with mass $\theta$, with the weight $g_m$, at every $m\ge n_Q$. The weight does not depend on $Q$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Every $g_m$ has mass at least $\theta$, and none depends on a size bound. We first show that if $\log m\ge2(A_{\mathsf L}+1)(A_{\mathsf L}+1/c_{\mathsf L})/(A_{\mathsf L}-1)$, then $N^{c_{\mathsf L}}\ge2m^{c_{\mathsf S}}$ for $N=N(m)$. By \cref{lem:lfn-params}(1), $N^{c_{\mathsf L}}>m^{c_{\mathsf L}A_{\mathsf L}/(A_{\mathsf L}+1)}2^{-c_{\mathsf L}A_{\mathsf L}}$, and $m^{c_{\mathsf L}(A_{\mathsf L}/(A_{\mathsf L}+1)-1/2)}\ge2^{c_{\mathsf L}A_{\mathsf L}+1}$ is equivalent to $\log m\ge2(A_{\mathsf L}+1)(c_{\mathsf L}A_{\mathsf L}+1)/(c_{\mathsf L}(A_{\mathsf L}-1))$, which is the assumption.
+
+(i) Let $n_{\mathsf{on}}$ be such that every $m\ge n_{\mathsf{on}}$ is active, has $N(m)\ge N_1$ and $\log m\ge2(A_{\mathsf L}+1)(A_{\mathsf L}+1/c_{\mathsf L})/(A_{\mathsf L}-1)$, and satisfies $\hat q(m)\le2^{m^{c_{\mathsf S}}}$. Each condition holds for all large $m$, since $N(m)>m^{A_{\mathsf L}/(A_{\mathsf L}+1)}/2^{A_{\mathsf L}}$. At $m\ge n_{\mathsf{on}}$, with $t=2^{m^{c_{\mathsf S}}}$,
+\begin{align*}
+t+q_{\mathsf{red}}(m)&\le2\cdot2^{m^{c_{\mathsf S}}} &&\text{($\hat q(m)\le2^{m^{c_{\mathsf S}}}$)}\\
+&\le2^{2m^{c_{\mathsf S}}}\le2^{N^{c_{\mathsf L}}} &&\text{($m^{c_{\mathsf S}}\ge1$, and $N^{c_{\mathsf L}}\ge2m^{c_{\mathsf S}}$),}
+\end{align*}
+so (R2) gives $\mathsf{LFN}_N(t+q_{\mathsf{red}}(m),2^{-N^{c_{\mathsf L}}};\mu(N))$, and \cref{lem:lfn-to-sprg} gives gap at most $2\mu(N)2^{-N^{c_{\mathsf L}}}\le2^{1-2m^{c_{\mathsf S}}}\le2^{-m^{c_{\mathsf S}}}$ with the weight $g_m$.
+
+(ii) Let $\hat Q\ge Q$ be a nondecreasing polynomial and $Q_0(N):=\hat Q(2^{A_{\mathsf L}+1}N^2)+\hat q(2^{A_{\mathsf L}+1}N^2)$, so that $Q(m)+q_{\mathsf{red}}(m)\le Q_0(N(m))$ by \cref{lem:lfn-params}(1). Let $N_{Q_0}$ be given by the conclusion of \cref{lem:lfn-readings} (under (R1), by that lemma), and let $n_Q$ be such that every $m\ge n_Q$ is active, has $N(m)\ge N_{Q_0}$ and $\log m\ge2(A_{\mathsf L}+1)(A_{\mathsf L}+1/c_{\mathsf L})/(A_{\mathsf L}-1)$. At $m\ge n_Q$, that conclusion gives $\mathsf{LFN}_N(Q(m)+q_{\mathsf{red}}(m),2^{-N^{c_{\mathsf L}}};\mu(N))$ with $(\mathsf{Good}_N,\mathsf{Bad}_N)$, and \cref{lem:lfn-to-sprg} gives gap at most $2\mu(N)2^{-N^{c_{\mathsf L}}}\le2^{-m^{c_{\mathsf S}}}$ with the weight $g_m$, as in (i).
+\end{proof}
+
+In (ii) the exponent $c_{\mathsf S}$ depends only on $c_{\mathsf L}$, which is fixed before the polynomial; only the threshold $n_Q$ depends on it, and the bound $2^{-m^{c_{\mathsf S}}}$ is the same for every polynomial. Under (R1) nothing is asserted about tests of super-polynomial size.
+
+For the corollaries, recall from \cref{thm:main} the native lengths $\Lambda(\Xi)$, the group parameters $\mathcal K(\Xi)$, the scale $w$ of a shape $\Xi$, the overheads $q_{\mathsf B}(w)$ and $q_{\mathsf P}(w)$, the loss $2^{n^2}q_{\mathsf L}(w)$ and the statistical term $\varepsilon_{\mathsf{stat}}(\Xi,\theta)$, and that every native length is at least $w^{5A}$, where $A$ is the exponent of \cref{def:params} (\cref{lem:native-lengths}(2)).
+
+\begin{corollary}[\iO{} from LFN]\label{cor:lfn}\leanref{cor:lfn}
+Fix witnesses of \cref{asm:lfn} and $A_{\mathsf L}$ as in \cref{lem:lfn-to-sprg}, and let $\Obf$ be the obfuscator of \cref{thm:main} built on the generator of \cref{lem:lfn-to-sprg}. Put $w_{\mathsf{act}}:=\lceil2^{(2A_{\mathsf L}+3)(A_{\mathsf L}+1)/(5A)}\rceil$. For every $t\ge0$, every shape $\Xi$ of scale $w\ge w_{\mathsf{act}}$, every $\theta\in(0,1]$ and all $\varepsilon,\varepsilon_P\in[0,1]$, suppose that at every $m\in\Lambda(\Xi)$ the assumption $\mathsf{LFN}_{N(m)}(t+q_{\mathsf B}(w)+q_{\mathsf{red}}(m),\varepsilon;\mu_m)$ holds for some $\mu_m\ge\theta$, and that bilateral 2-Lin is $(t+q_{\mathsf P}(w),\varepsilon_P)$-hard at every $\kappa\in\mathcal K(\Xi)$. Then every test of size at most $t$ distinguishes the obfuscations of two equivalent circuits of shape $\Xi$ with gap at most $2^{n^2}q_{\mathsf L}(w)(2\varepsilon+\varepsilon_P)+\varepsilon_{\mathsf{stat}}(\Xi,\theta)$.
+
+Both regimes follow. Under (R2) the hypothesis on the PRG of \cref{cor:main-subexp} holds with $c_{\mathsf S}=c_{\mathsf L}/2$, and if, for every polynomial $Q$, $\mathsf{LFN}_N(Q(N),2^{-N^{c_{\mathsf L}}};\mu(N))$ holds with one decomposition $(\mathsf{Good}_N,\mathsf{Bad}_N)$ per length beyond a threshold that depends on $Q$, with $\mu(N)\ge\mu_0$ beyond $N_0$ (the conclusion of \cref{lem:lfn-readings}), that of \cref{cor:main-poly} holds with the same $c_{\mathsf S}$, fixed before any polynomial; in both, $\theta$ is any constant in $(0,\mu_0]$. So, with the hypothesis on bilateral 2-Lin of the respective corollary, \cref{cor:main-subexp} or \cref{cor:main-poly} applies to the obfuscator built on this generator with $\bar c\le c_{\mathsf S}$.
+\end{corollary}
+
+By the averaging in \cref{def:io}, the same bound holds when a first stage chooses the two circuits of shape $\Xi$, the state counted in the test's size. By \cref{lem:lfn-readings}, (R1) gives the hypothesis of the second regime.
+
+\begin{proof}
+Let $\Xi$ be a shape of scale $w\ge w_{\mathsf{act}}$. Every $m\in\Lambda(\Xi)$ satisfies $m\ge w^{5A}\ge2^{(2A_{\mathsf L}+3)(A_{\mathsf L}+1)}$, so it is active. By \cref{lem:lfn-to-sprg} and the sentence after it, at every such $m$ the generator is $(t+q_{\mathsf B}(w),2\varepsilon)$-secure with mass $\theta$, with one weight per length. \Cref{thm:main} with $\varepsilon_S:=\min\{1,2\varepsilon\}$ gives the bound.
+
+For the regimes, \cref{lem:lfn-regimes} gives the hypothesis on the PRG of \cref{cor:main-subexp} under (R2), with $c_{\mathsf S}=c_{\mathsf L}/2$ and onset $n_{\mathsf{on}}$, and that of \cref{cor:main-poly} under the hypothesis of the second regime, by \cref{lem:lfn-regimes}(ii), with the same $c_{\mathsf S}$, fixed before any polynomial, and onsets $n_Q$. The activity condition is part of these onsets, and the corollaries absorb them into their thresholds in $\lambda$.
+\end{proof}
+
+The concrete statement is restricted to shapes with $w\ge w_{\mathsf{act}}$, a condition on the shape and never on $t$. Alternatively, one can raise the construction's constant $w_0$ of \cref{def:main-obfuscator} to at least $w_{\mathsf{act}}$; the statement then holds for every shape.
+
+For a local PRG we use the generator itself; \cref{rem:local-prg-lfn} compares this with going through LFN.
+
+\begin{corollary}[\iO{} from a local PRG]\label{cor:local-prg}\leanref{cor:local-prg}
+Let $(\IdSamp,\mathsf{Eval})$ be a $d$-local generator family with stretch $\tau'$ (\cref{asm:local-prg}), and let $\tau\le\tau'$ be a positive rational. On $1^m$ sample $I\leftarrow\IdSamp(1^m)$ and output $\widehat I:=1^m0\|I$. From this prefix $\Wire(\widehat I,i)$ reads the seed length. It outputs the canonical description of the $i$th bit of $\mathsf{Eval}(I,\cdot)$ on $m$-bit seeds (\cref{lem:canonical-description}), padded to $d$ addresses with the address $1$. For malformed indices or failed probes, and if the procedure finds more than $d$ relevant coordinates, use $d$ copies of address $1$ and the zero table. Let $\pi(\widehat I)$ be empty and let the seed sampler output its $m$-bit tape. This is a structured-seed local PRG with arity $d$, stretch $\tau$ and sampler exponent $e_0=3$, counting each wire once at its head. If $\mathsf{PRG}_m(t+K(m)-\lfloor m^{1+\tau}\rfloor,\varepsilon;\mu)$ holds, it is $(t,\varepsilon)$-secure with mass $\mu$ at length $m$; for $\mu=1$ the weight is $g\equiv1$. With \cref{thm:main}, a local PRG and bilateral 2-Lin give \iO{}, in both regimes, with the hypothesis on bilateral 2-Lin of \cref{cor:main-subexp} in (a) and of \cref{cor:main-poly} in (b):
+\begin{enumerate}[nosep,label=(\alph*)]
+\item if there are $c_1>0$, $\mu_0>0$ and $m_1$ such that $\mathsf{PRG}_m(2^{m^{c_1}},2^{-m^{c_1}};\mu_0)$ holds at every $m\ge m_1$, then \cref{cor:main-subexp} applies with $\theta=\mu_0$ and any $c_{\mathsf S}<c_1$;
+\item if there are $c_1>0$ and $\mu_0>0$, fixed before the polynomial, such that for every polynomial $Q$ there is $m_Q$ such that $\mathsf{PRG}_m(Q(m),2^{-m^{c_1}};\mu_0)$ holds at every $m\ge m_Q$, then \cref{cor:main-poly} applies with $\theta=\mu_0$ and $c_{\mathsf S}=c_1$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+\emph{Syntax.} The unary prefix can be printed and read in linear time. It specifies the dimension for the probes even when the same raw $I$ occurs at several seed lengths. By \cref{lem:canonical-description}, $\Wire$ runs in polynomial time, as $d$ is constant and $\mathsf{Eval}$ runs in polynomial time, and its table applied to the addressed bits equals output $i$ of $\mathsf{Eval}(I,\vsigma)$ for every $\vsigma$. The outputs $i\le\lfloor m^{1+\tau}\rfloor\le K(m)$ are defined. The seed sampler has a tape of $m$ bits and a circuit of $m$ input ports, $m$ output ports and $m$ incidences, of size $3m\le m(\log3)^3\le m(\log(m+2))^3$, as $(\log3)^3>3$ (counting both ends, size $4m\le m(\log(m+2))^4$); it runs and is printed in linear time.
+
+\emph{Security.} Put $k_m=\lfloor m^{1+\tau}\rfloor$. For a test $F$ on the tagged index and $k_m$ output bits, define $F'(I,\vy')=F(1^m0\|I,\vy'_{\le k_m})$ on $K(m)$ output bits. At this fixed $m$, replace the $m+1$ tag input ports of $F$ by at most two constant gates and redirect their incident wires. Since $m\ge1$, this does not increase the size. Adding $K(m)-k_m$ unused output-string input ports gives $|F'|\le |F|+K(m)-k_m$ under \cref{conv:model}. Its gap on $\mathsf{Good}$ is the gap of $F$ on the tagged good indices, hence is at most $\varepsilon$ in absolute value. The tag is injective. For raw index law $P$, set $g(1^m0\|I)=\mu\,\mathsf{Good}(I)/P(I)$ on the support. Its mean is $\mu$ and the absolute weighted gap is at most $\mu\varepsilon$ by \eqref{eq:projected-weight}. At $\mu=1$ we can take $g\equiv1$.
+
+\emph{Regimes.} In (a), $2^{m^{c_{\mathsf S}}}+K(m)\le2^{m^{c_1}}$ for all large $m$, since $K(m)$ is bounded by a polynomial; so the family is $(2^{m^{c_{\mathsf S}}},\mu_02^{-m^{c_1}})$-secure with mass $\mu_0$, and $\mu_02^{-m^{c_1}}\le2^{-m^{c_{\mathsf S}}}$. In (b), apply the hypothesis to the polynomial $Q+\hat K$, where $\hat K\ge K$ is a polynomial. Then \cref{cor:main-subexp,cor:main-poly} apply.
+\end{proof}
+
+By \eqref{eq:projected-weight}, the family is in fact $(t,\mu\varepsilon)$-secure with mass $\mu$ at length $m$, as the proof shows. In (a) and (b), a larger mass at some lengths can be lowered to $\mu_0$, as noted after \cref{asm:lfn}.
+
+In (b) the exponent $c_1$ must be fixed before the polynomial bound on the test size; we claim nothing for a reading of sub-exponential security that lets it depend on the test. If a family is given only at seed lengths $n(\lambda)$, for a polynomial $n$ indexed by a security parameter, using the generator at length $n(\lambda)$ for every seed length $m$ with $n(\lambda)\le m<n(\lambda+1)$, and ignoring the other seed bits, gives a family at every seed length, with the same locality, any stretch below $\tau'$ for large $m$ (as $n(\lambda+1)/n(\lambda)\to1$), and a smaller exponent in (a).
+
+\begin{lemma}[Decision sparse LPN as LFN]\label{lem:dslpn-lfn}\leanref{lem:dslpn-lfn}
+Fix $d'$, $\rho$ and $\beta$ as in \cref{asm:decision-sparse-lpn}, and let $N\ge d'$. There is a circuit $\mathsf{Desc}$, which depends only on $N$, $K(N)$ and $d'$ and so is fixed before every law, parameter and sampler, that maps every matrix $\mathbf A\in\F_2^{K(N)\times N}$ with exactly $d'$ nonzero entries in each row, given as a string of $K(N)\cdot N$ bits, to its address-and-table description (\cref{asm:lfn}): for each row, its support in increasing order and the parity table on $d'$ bits. The circuit that applies $\mathsf{Desc}$ to the matrix and passes $K(N)$ further bits through unchanged has size $q_{\mathsf{desc}}(N)\le64K(N)\bigl(Nd'(\lceil\log N\rceil+1)+2^{d'}\bigr)$, so $|\mathsf{Desc}|\le q_{\mathsf{desc}}(N)$. Let $\mathsf S$ be a circuit that maps a uniform tape to such matrices, with output law $\Lambda$. If $\mathsf{SLPN}_N(t+q_{\mathsf{desc}}(N),\varepsilon;\mu)$ holds for $\mathsf S$ in place of $\mathsf{Eff}(1^N)$, then $\mathsf{Desc}\circ\mathsf S$ is a sampler of size at most $|\mathsf S|+|\mathsf{Desc}|$ on the same tape, its output law is the push-forward of $\Lambda$ by $\mathsf{Desc}$, and $\mathsf{LFN}_N(t,\varepsilon;\mu)$ holds for it in place of $\mathsf{Eff}(1^N)$.
+\end{lemma}
+
+\begin{proof}
+Each row of $\mathbf A$ has exactly $d'$ nonzero entries, so $f_{\mathbf A}(\mathbf s):=\mathbf A\mathbf s$ is $d'$-local, and its address-and-table description lists, for each row, the support in increasing order and the parity table on $d'$ bits, a constant string. For one row with entries $x_1,\dots,x_N$, let $h_{i,j}$ indicate that exactly $j$ of $x_1,\dots,x_i$ are $1$, for $0\le j\le d'$. Then $h_{i,j}=(h_{i-1,j}\wedge\neg x_i)\vee(h_{i-1,j-1}\wedge x_i)$, and bit $b$ of address $\ell$, written as $a-1$, is the OR of the terms $h_{i-1,\ell-1}\wedge x_i$ over the positions $i$ whose number $i-1$ has bit $b$ equal to $1$. This takes at most $N(3d'+4)+Nd'\lceil\log N\rceil$ gates for the row, each with at most two wires, and $d'\lceil\log N\rceil+2^{d'}$ output ports; with the $N$ input ports of the row and three units for one bit passed through, the row costs at most $24Nd'(\lceil\log N\rceil+1)+2^{d'+1}+9\le64\bigl(Nd'(\lceil\log N\rceil+1)+2^{d'}\bigr)$, which gives the bound on $q_{\mathsf{desc}}(N)$. As $f_{\mathbf A}(\mathbf s)\oplus\mathbf e=\mathbf A\mathbf s+\mathbf e$ over $\F_2$, a test of size at most $t$ of the game of \cref{asm:lfn} on the pushed-forward $\mathsf{Good}$, preceded by $\mathsf{Desc}$ with the labels passed through, is a test of size at most $t+q_{\mathsf{desc}}(N)$ of the game of \cref{asm:decision-sparse-lpn} on $\mathsf{Good}$, with the same gap (\cref{lem:post}); the law of the description is $\mu$ times the pushed-forward $\mathsf{Good}$ plus $1-\mu$ times the pushed-forward $\mathsf{Bad}$. Composing $\mathsf{Desc}$ with $\mathsf S$ as in the proof of \cref{lem:post} gives a circuit of size at most $|\mathsf S|+|\mathsf{Desc}|$ on the same tape, whose output law is the push-forward of $\Lambda$.
+\end{proof}
+
+Applied to the sampler $\mathsf{Eff}$ of \cref{asm:decision-sparse-lpn}, with $\mathsf S$ a circuit that computes $\mathsf{Eff}(1^N)$ from its tape, \cref{lem:dslpn-lfn} shows that, for $N\ge d'$, $\mathsf{SLPN}_N(t+q_{\mathsf{desc}}(N),\varepsilon;\mu)$ gives $\mathsf{LFN}_N(t,\varepsilon;\mu)$ for the sampler $\mathsf{Desc}\circ\mathsf{Eff}$, which outputs the address-and-table description of $\mathbf A$; here $\mathsf{Desc}\circ\mathsf{Eff}$, which runs $\mathsf{Eff}$ and computes the description, and at $N<d'$ outputs a fixed description, is a uniform polynomial-time sampler.
+
+\begin{corollary}[\iO{} from decision sparse LPN]\label{cor:decision-sparse-lpn}\leanref{cor:decision-sparse-lpn}
+Fix witnesses $d'$, $\rho$ and $\beta$ of \cref{asm:decision-sparse-lpn}. For $N\ge d'$, let $P_N$ be the law of $K(N)$ independent rows, each uniform among the vectors of weight $d'$ in $\F_2^N$, with $K$ computable from $1^N$ in polynomial time. There is a sampler $\widetilde{\mathsf{Eff}}$ as in \cref{asm:decision-sparse-lpn}, which at every $N\ge d'$ uses $2NK(N)$ fair bits and has law at least $(1-2^{-N})^{K(N)}P_N$ pointwise, such that at every $N\ge d'$: if $P_N=\mu\cdot\mathsf{Good}+(1-\mu)\cdot\mathsf{Bad}$ and every test of size at most $t$ has gap at most $\varepsilon$ in the game of \cref{asm:decision-sparse-lpn} on $\mathsf{Good}$, then $\mathsf{SLPN}_N(t,\varepsilon;(1-2^{-N})^{K(N)}\mu)$ holds for $\widetilde{\mathsf{Eff}}$, with the same $\mathsf{Good}$, and $(1-2^{-N})^{K(N)}\ge1-K(N)2^{-N}$.
+\end{corollary}
+
+\begin{proof}
+The row count $K(N)$ must be computable in polynomial time from $1^N$; this is the hypothesis on $K$. Such a sampler exists: let $\widetilde{\mathsf{Eff}}$ draw each row by reducing a uniform $2N$-bit integer modulo $\binom{N}{d'}$ and unranking. Unranking a subset of fixed size $d'$ by its binomial counts and evaluating parity are uniform polynomial-time operations. At $N<d'$ the sampler outputs the fixed all-ones matrix of \cref{asm:decision-sparse-lpn}. The domination comparison is only for $N\ge d'$. Since $\binom{N}{d'}\le2^N$, each residue modulo $\binom{N}{d'}$ of a uniform $2N$-bit integer has probability at least $\lfloor2^{2N}/\binom{N}{d'}\rfloor2^{-2N}\ge(1-\binom{N}{d'}2^{-2N})/\binom{N}{d'}\ge(1-2^{-N})/\binom{N}{d'}$. So the law $\tilde P_N$ of $\widetilde{\mathsf{Eff}}(1^N)$ satisfies $\tilde P_N\ge(1-2^{-N})^{K(N)}P_N\ge(1-K(N)2^{-N})P_N$ pointwise, and its outputs have rows of weight $d'$. For every sampler with this domination, the argument of the first sentence of \cref{lem:lfn-dominate} gives the claim, as the game on $\mathsf{Good}$ does not change.
+\end{proof}
+
+The proof gives the conclusion of \cref{cor:decision-sparse-lpn} for every sampler as in \cref{asm:decision-sparse-lpn} whose law is at least $(1-2^{-N})^{K(N)}P_N$ pointwise.
+
+
+So \cref{cor:lfn} applies to decision sparse LPN, concretely and in both regimes: (R1) and (R2) for decision sparse LPN, with either kind of sampler (one of \cref{asm:decision-sparse-lpn}, or $\widetilde{\mathsf{Eff}}$ of \cref{cor:decision-sparse-lpn} for independent uniform rows), give (R1) and (R2) for LFN, with $\mu_0$ replaced by any constant below it for $\widetilde{\mathsf{Eff}}$, and in (R2) with $c_{\mathsf L}$ replaced by any smaller constant. Indeed, after \cref{cor:decision-sparse-lpn} for $\widetilde{\mathsf{Eff}}$, \cref{lem:dslpn-lfn} and the sentence after it turn every instance of decision sparse LPN at a length $N\ge d'$ and size $t+q_{\mathsf{desc}}(N)$ into an instance of \cref{asm:lfn} at size $t$, with the same $\varepsilon$, with $\mathsf{Good}$ pushed forward by $\mathsf{Desc}$, and with the mass $\mu$ for a sampler of \cref{asm:decision-sparse-lpn} and $(1-2^{-N})^{K(N)}\mu\ge(1-K(N)2^{-N})\mu$ for $\widetilde{\mathsf{Eff}}$; for $\mu=\mu(N)$ the latter exceeds any constant below $\mu_0$ for all large $N$; and as $q_{\mathsf{desc}}$ is bounded by a polynomial, tests of polynomial size stay of polynomial size, and $2^{N^{c}}+q_{\mathsf{desc}}(N)\le2^{N^{c_{\mathsf L}}}$ for every $0<c<c_{\mathsf L}$ and all large $N$. So the hypothesis of \cref{cor:lfn} at each length $N\ge d'$, and (R1) and (R2), pass from decision sparse LPN to LFN, and \cref{cor:lfn} applies.
+
+That sparse LPN over $\F_2$ is LFN with a linear predicate is the remark of~\cite[Sec.~3.5]{RVV24} after their Definition~8; \cref{lem:dslpn-lfn} makes it concrete, with the same $\varepsilon$ and $\mu$ and an overhead $q_{\mathsf{desc}}(N)$, bounded by a polynomial in $N$, in the test size. We make no claim about which reading of decision sparse LPN holds.
+
+\begin{remark}[Local PRGs through LFN]\label{rem:local-prg-lfn}
+\Cref{cor:local-prg} also follows from \cref{cor:lfn}, with weaker parameters, since adding noise turns a local PRG into LFN, by the same remark of~\cite{RVV24}. Fix a positive rational $\rho\le\tau'$, a real $\beta\in(0,1)$ and $k_N:=\lfloor N^{1+\rho}\rfloor$. With the locality $d$, $\rho$, $\beta$, $\IdSamp$ as $\mathsf{Eff}$ (its index is the description) and the first $k_N$ bits of $\mathsf{Eval}$ as the evaluator, $\mathsf{PRG}_N(t+2K(N),\varepsilon;\mu)$ implies $\mathsf{LFN}_N(t,\varepsilon;\mu)$ with the same decomposition. Indeed, for a test $F$ and $\ve\in\{0,1\}^{k_N}$, the test $F_{\ve}(I,\vy):=F(I,\vy_{\le k_N}\oplus\ve)$ on $\vy\in\{0,1\}^{K(N)}$ adds to $F$ at most $k_N$ negations, each with its wire, and $K(N)-k_N$ input ports; its gap in the game of \cref{asm:local-prg} is that of $F$ with the noise fixed to $\ve$, as $U'_{\le k_N}\oplus\ve$ is uniform for uniform $U'$; and the gap of $F$ is at most the average of these gaps over the noise. This is LFN with the index as a description of the general form noted after \cref{asm:lfn}; the conversion to the address-and-table form adds a polynomial in $N$ to the test size. So, as $K$ is bounded by a polynomial and the conversion adds only a polynomial, hypothesis~(a) of \cref{cor:local-prg} gives (R2) for every $c_{\mathsf L}<c_1$, and \cref{cor:lfn} applies with $\theta=\mu_0$ and any $c_{\mathsf S}<c_1/2$. In~(b) the decomposition may depend on the polynomial, but the hypothesis at $Q_0+2\hat K$ plus the conversion polynomial, with $Q_0$ as in the proof of \cref{lem:lfn-regimes}(ii) and a polynomial $\hat K\ge K$, gives $\mathsf{LFN}_N(Q_0(N),2^{-N^{c_1}};\mu)$ with some $\mu\ge\mu_0$ beyond an onset, which is all that the proof of \cref{lem:lfn-regimes}(ii) uses of (R1); so that proof gives the hypothesis of \cref{cor:main-poly} with $c_{\mathsf S}=c_1/2$ and a weight that depends on $Q$, which \cref{cor:main-poly} allows. The generator of \cref{lem:lfn-to-sprg} has arity $d+2A_{\mathsf L}\ge d+28$, stretch $1/(2(A_{\mathsf L}+1))\le1/30$, a structured seed and $e_0=4$, against arity $d$, any rational stretch $\tau\le\tau'$, a uniform seed and $e_0=3$ in \cref{cor:local-prg}.
+\end{remark}
+
+\subsection{Further constructions and weaker generators}\label{sec:inst-remarks}
+
+The two remarks below point to results whose proofs are not included in this paper.
+
+\begin{remark}[Further constructions]\label{rem:further-instances}
+The decisional sparse-function assumption of~\cite[Assumption~8.1]{ABW10} concerns Goldreich's generator~\cite{Gol00} on a uniformly random hypergraph, for a fixed predicate on $d_{\mathsf D}$ bits, at a polynomial number $\lfloor N^{1+\rho_{\mathsf D}}\rfloor$ of hyperedges; in the reading we use, tests of size $2^{N^{a_{\mathsf D}}}$ distinguish its output from uniform with advantage at most a small constant ($1/10$). A constant advantage does not give the security clause of \cref{def:sprg}. A generator built from it with a random mask does: it has arity $d_{\mathsf D}+3$ and a uniform seed, and it is secure with mass $\theta\ge1/2$. With \cref{thm:main}, the assumption with bilateral 2-Lin therefore also gives \iO{}. We have a complete proof for $\rho_{\mathsf D}\ge1/10$ and only a sketch for smaller $\rho_{\mathsf D}$; neither is included here.
+\end{remark}
+
+\begin{remark}[Weakly pseudorandom generators]\label{rem:weak}
+The security clause of \cref{def:sprg} can be weakened, at the cost of a different proof. Let $d\ge2$, and let $c_0$ be a rational with $0<c_0<1-\tau/(d-1)$. Each of the following, together with the syntax and cost clauses of \cref{def:sprg}, with the running time of the seed sampler and the time to print its circuit also at most $m(\log(m+2))^{e_0}$ (the form in which these results are proved), and the hypothesis of \cref{cor:main-subexp} on bilateral 2-Lin, gives \iO{} with the security of \cref{cor:main-subexp}:
+\begin{itemize}[nosep]
+\item[(W)] for a constant $C\ge1$ and all large $m$, every test of size at most $2^{m^{c_0}}$ distinguishes $(I,G_I(\vsigma))$ from $(I,U)$ with advantage at most $1-1/C$, over the whole index law and with no weight;
+\item[(V)] for a constant $C\ge1$ and all large $m$, every test of size at most $2^{m^{c_0}}$ has advantage at most $1-1/C$ at a fixed index, for every index in a set that may depend on the test and whose probability is at least a fixed inverse polynomial in $m$.
+\end{itemize}
+XOR of independent copies alone cannot amplify an advantage of $1/2$ or more~\cite{MT10,ABG26}. The construction gets past this limit in two steps before it XORs. It first trims the real and the uniform laws to parts of mass $1/(4C)$ on which they are close, in the manner of the hardcore lemma~\cite{Imp95,Hol05} in its form for indistinguishability~\cite{MT10}. It then makes the trimmed part exactly uniform up to a small signed error, by a public random choice of one of at least $16C$ disjoint groups of outputs, a second-moment estimate. XOR over independent indices then shrinks the remainder geometrically, and the construction draws a fresh sharing for each column of the output matrix. Under (V) the good set is not fixed, and the construction conditions on one reused index before repeating for the index mass. To our knowledge, these amplification techniques have not been applied inside an \iO{} construction to a generator that is weak per output; we do not include the proofs.
+\end{remark}

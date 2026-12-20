@@ -1,0 +1,579 @@
+\providecommand{\val}{\mathsf{val}}
+\providecommand{\Pop}{\mathsf{Pop}}
+\providecommand{\bit}{\mathsf{bit}}
+\providecommand{\Direct}{\mathsf{Direct}}
+\section{The bilinear decomposition}\label{sec:bilinear}
+
+In this section we prove the bilinear decomposition sketched in \cref{sec:ov-crux}. We state it for products of entries of $k$ arrays read at arbitrary public addresses, and rewrite these products one address per round. We first fix the objects: schedules, states and their cells (\cref{sec:bd-states}). We then treat one round: the matching identity on one grid (\cref{sec:bd-identity}), the partition of a grid into matchings whose cross pairs are exceptional (\cref{sec:bd-partition}), the two kinds of child state that a round produces (\cref{sec:bd-children}), and a theorem that collects the round with its counts (\cref{sec:bd-round}). \Cref{sec:bd-recursion} iterates rounds and bounds the growth and the cost of the resulting forests for every schedule. \Cref{sec:bd-tile} applies this to the schedule of the warm-up (\cref{cor:tile}), and \cref{sec:bd-descents} to the construction's schedule (\cref{cor:descents}).
+
+\paragraph{Setup.} Throughout this section, $k\ge1$, $M\ge1$ and $m\ge1$ are integers and $0<\alpha<1$ is a real number with $m\le M^{1-\alpha}$; logarithms are to base~$2$. Rows and columns are indexed by $[M]$ and addresses by $[m]$. Row $i$ reads the $k$ addresses $a_1(i),\dots,a_k(i)\in[m]$; the \emph{address maps} $a_1,\dots,a_k\colon[M]\to[m]$ are public and otherwise arbitrary (repetitions are allowed). Every state below comes with address maps, its children (\cref{lem:rebucket,lem:cross-descent,lem:weighted-descent}) have the same ones, and every statement about a state and its children uses that state's maps; the trees of a descent forest may have different maps (\cref{def:descent-forest}). For arrays $\mathbf X^1,\dots,\mathbf X^k\in\Z^{m\times M}$ we want the $M^2$ products
+\begin{equation}\label{eq:bd-products}
+X^1_{a_1(i),j}\,X^2_{a_2(i),j}\cdots X^k_{a_k(i),j}\qquad(i,j\in[M])
+\end{equation}
+as public bilinear forms in two short lists of integers. For the output matrix of \cref{sec:ov-crux}, column $j$ of each array is the seed $\vsigma_j$ or its complement, according to a pattern of $k$ bits, so that \eqref{eq:bd-products} is the indicator that the bits which row $i$ reads from seed $j$ follow the pattern.
+
+\subsection{Schedules and states}\label{sec:bd-states}
+
+A round at $\nu$ uses grids of side $B_\nu$ and matchings of at most $r_\nu$ cells. A schedule fixes both as powers of $M$, together with an exponent $\gamma$ that measures the saving.
+
+\begin{definition}[Schedules]\label{def:schedule-general}\leanref{def:schedule-general}
+A \emph{schedule} consists of reals $\beta_1,\dots,\beta_k\ge0$, $\rho_1,\dots,\rho_{k-1}\ge0$ and $\gamma>0$. It determines, for $1\le\nu\le k$,
+\[
+B_\nu=2^{\lfloor\beta_\nu\log M\rfloor},\qquad r_\nu=2^{\lfloor\rho_\nu\log M\rfloor}\ \ (\nu<k),\qquad \Pi_\nu=\prod_{\nu'<\nu}B_{\nu'},\qquad \beta_{<\nu}=\sum_{\nu'<\nu}\beta_{\nu'},
+\]
+\[
+\bar\rho_\nu=\max\{\rho_\nu,\ \beta_{\nu+1}-\beta_\nu/64\}\ \ (\nu<k),\qquad \bar\rho_{<\nu}=\sum_{\nu'<\nu}\bar\rho_{\nu'},\qquad \gamma_\nu=\gamma+\bar\rho_{<\nu}.
+\]
+We use three conditions on a schedule:
+\begin{itemize}[nosep]
+\item[(A)] $\beta_1\le1$, and $\beta_{\nu+1}\le\beta_\nu$ and $\rho_\nu\le1$ for $\nu<k$;
+\item[(R)] $km\Pi_k\le M/2$;
+\item[(T)] $\gamma_\nu\le\min\{\alpha-\beta_{<\nu+1},\ \beta_\nu/128,\ 7\beta_\nu/128-\rho_\nu/2,\ \rho_\nu/2\}$ for $\nu<k$, and $\gamma_k\le\min\{\alpha-\beta_{<k},\ \beta_k\}$.
+\end{itemize}
+\end{definition}
+
+The structural statements below need at most (A). Condition (R) keeps every history populated (\cref{lem:layer}(v)). The exponent $\bar\rho_\nu$ bounds the growth of the number of cells from round $\nu$ to round $\nu+1$ (\cref{lem:forest-count}), and (T) makes every cost at round $\nu$ smaller than the number of cells by a factor $M^{\gamma_\nu}$ (\cref{lem:costs}); since $\gamma_\nu-\bar\rho_{<\nu}=\gamma$, each round then leaves $M^{2-\gamma}$.
+
+\begin{lemma}[Floors]\label{lem:bd-floors}\leanref{lem:bd-floors}
+\begin{enumerate}[label=(\alph*),nosep]
+\item $M^{\beta_\nu}/2<B_\nu\le M^{\beta_\nu}$, and $M^{\rho_\nu}/2<r_\nu\le M^{\rho_\nu}$ for $\nu<k$.
+\item Under (A), $B_{\nu+1}$ divides $B_\nu$, $B_1\le M$ and $r_\nu\le M$.
+\item $\Pi_{\nu+1}=\Pi_\nu B_\nu$; $\Pi_\nu$ is nondecreasing in $\nu$, and $\Pi_\nu\le M^{\beta_{<\nu}}$.
+\item $B_{\nu+1}B_\nu^{-1/64}<2^{1/64}M^{\bar\rho_\nu}$ for $\nu<k$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part (a) holds because $x-1<\lfloor x\rfloor\le x$ and $2^{x\log M}=M^x$. For (b), (A) gives $\lfloor\beta_{\nu+1}\log M\rfloor\le\lfloor\beta_\nu\log M\rfloor$, and a power of two divides every larger power of two; also $\lfloor\beta_1\log M\rfloor\le\log M$, and likewise for $r_\nu$. Part (c) follows from the definition, from $B_{\nu'}\ge1$ and from (a). For (d), the exponent of $2$ in $B_{\nu+1}B_\nu^{-1/64}$ is less than $\beta_{\nu+1}\log M-(\beta_\nu\log M-1)/64$, and $\beta_{\nu+1}-\beta_\nu/64\le\bar\rho_\nu$.
+\end{proof}
+
+The objects that a round transforms are the following. Each row has a history, which records its places in the row groups of the earlier rounds, and a multiplier, which collects the factors of those rounds; the columns are grouped in buckets, and the tables of a bucket give, for each remaining address index $q$, what each of its columns contributes at each address.
+
+\begin{definition}[States]\label{def:arith-node}\leanref{def:arith-node}
+Let $\nu\in[k]$ and $w\ge1$. A \emph{state} $\mathfrak S$ at round $\nu$ of width $w$ consists of \emph{address maps} $a_1,\dots,a_k\colon[M]\to[m]$ and of:
+\begin{itemize}[nosep]
+\item[(S1)] a finite set $\mathcal H$ of \emph{histories};
+\item[(S2)] for each $\eta\in\mathcal H$, a set $R_\eta\subseteq[M]$ of \emph{rows}, the sets $R_\eta$ pairwise disjoint;
+\item[(S3)] for each $\eta\in\mathcal H$, a finite set $\mathcal B_\eta$ of \emph{buckets}, these sets pairwise disjoint; we write $\mathcal B$ for their union and $\eta(b)$ for the history of a bucket $b$;
+\item[(S4)] a \emph{multiplier} $\zeta_{i,b}\in\Z$ for each $b\in\mathcal B$ and $i\in R_{\eta(b)}$;
+\item[(S5)] a \emph{table} $\mathbf t^q_{b,y}\in\Z^{[m]}$ for each $q\in[\nu,k]$, $b\in\mathcal B$ and \emph{column} $y\in[w]$.
+\end{itemize}
+The \emph{cells} of $\mathfrak S$ are the triples $(i,b,y)$ with $b\in\mathcal B$, $i\in R_{\eta(b)}$ and $y\in[w]$, and $|\mathfrak S|=w\sum_{\eta}|R_\eta||\mathcal B_\eta|$ is their number. The \emph{value} of a cell, for the address maps $a_1,\dots,a_k$ of $\mathfrak S$, is
+\begin{equation}\label{eq:bd-value}
+\val_{\mathfrak S}(i,b,y)=\zeta_{i,b}\prod_{q=\nu}^{k}t^q_{b,y}\bigl(a_q(i)\bigr).
+\end{equation}
+The \emph{shape} of $\mathfrak S$ is $(\nu,w,\mathcal H,(R_\eta)_\eta,(\mathcal B_\eta)_\eta)$, and the multipliers and table entries are its \emph{entries}. The state is \emph{reduced} if every history has a row and a bucket, and a \emph{bit state} if all its entries lie in $\{0,1\}$. It is \emph{column-labelled} by arrays $\mathbf X^\nu,\dots,\mathbf X^k\in\Z^{m\times M}$ if some map $J\colon\mathcal B\times[w]\to[M]$ satisfies $t^q_{b,y}(a)=X^q_{a,J(b,y)}$ for all $q,b,y,a$, and \emph{monomial} if moreover every multiplier $\zeta_{i,b}$ is a product of one entry of each of $\mathbf X^1,\dots,\mathbf X^{\nu-1}$. For a schedule, $\mathfrak S$ satisfies $\Pop_\nu$ if $|R_\eta|\,\Pi_\nu\ge M-\sum_{\nu'<\nu}m\Pi_{\nu'+1}$ for every $\eta\in\mathcal H$.
+\end{definition}
+
+Deleting the histories without cells changes no cell and no value; what remains is the \emph{reduction} of the state. A column may occur in several places of a bucket, with its own copy of the tables at each place, and nothing is assumed about the entries. The \emph{root} of arrays $\mathbf X^1,\dots,\mathbf X^k\in\Z^{m\times M}$ and address maps $a_1,\dots,a_k$ is the state $\mathfrak S_X$ with these maps, at round~$1$ of width $M$ with one history whose rows are all of $[M]$, one bucket, multiplier~$1$ and tables $t^q_{1,j}(a)=X^q_{a,j}$; its value at $(i,1,j)$ is the product \eqref{eq:bd-products}. A round at $\nu$ needs width $B_\nu$, so we first cut the buckets.
+
+\begin{lemma}[Rebucketing]\label{lem:rebucket}\leanref{lem:rebucket}
+Let $\mathfrak S$ be a state at round $\nu$ of width $w$, and let $1\le B\le w$. Let $\mathfrak S^{(B)}$ have the histories and rows of $\mathfrak S$; buckets $(b,z)$ for $b\in\mathcal B$ and $z\in[\lceil w/B\rceil]$, with $\eta(b,z)=\eta(b)$; multipliers $\zeta_{i,(b,z)}=\zeta_{i,b}$; and tables $\mathbf t^q_{(b,z),y}=\mathbf t^q_{b,\bar y}$, where $\bar y=(z-1)B+y$ if this is at most $w$ and $\bar y=(z-1)B+1$ otherwise. Then $\mathfrak S^{(B)}$ is a state of width $B$ with $\val_{\mathfrak S^{(B)}}(i,(b,z),y)=\val_{\mathfrak S}(i,b,\bar y)$. Its cells with $(z-1)B+y\le w$ correspond bijectively to the cells of $\mathfrak S$ (the others are \emph{padding cells}), $|\mathfrak S^{(B)}|=\lceil w/B\rceil (B/w)\,|\mathfrak S|\le2|\mathfrak S|$, and each of the properties reduced, bit, column-labelled, monomial and $\Pop_\nu$ passes from $\mathfrak S$ to $\mathfrak S^{(B)}$. The root $\mathfrak S_X$ satisfies $\Pop_1$, is column-labelled and monomial, and is a bit state if the arrays are. Under (A), $|\mathfrak S_X^{(B_1)}|\le2M^2$, and $|\mathfrak S_X^{(B_1)}|=M^2$ if $M$ is a power of two.
+\end{lemma}
+
+\begin{proof}
+Column $y$ of the bucket $(b,z)$ has the tables of column $\bar y$ of $b$, and the multiplier is copied, so $\val_{\mathfrak S^{(B)}}(i,(b,z),y)=\zeta_{i,b}\prod_qt^q_{b,\bar y}(a_q(i))=\val_{\mathfrak S}(i,b,\bar y)$. On the cells with $(z-1)B+y\le w$, the map $(i,(b,z),y)\mapsto(i,b,(z-1)B+y)$ is a bijection onto the cells of $\mathfrak S$. Each bucket of width $w$ becomes $\lceil w/B\rceil B\le w+B-1$ columns. Histories and rows are unchanged, and every entry of $\mathfrak S^{(B)}$ is an entry of $\mathfrak S$ (padding repeats entries; column labels become $J(b,\bar y)$), so the properties pass. For the root, $\Pop_1$ reads $M\ge M$, the labels are $J(1,j)=j$, and the multiplier $1$ is the empty product. Under (A), $B_1\le M$ (\cref{lem:bd-floors}(b)); if $M$ is a power of two, $B_1$ divides $M$ and there are no padding cells.
+\end{proof}
+
+\subsection{One round: the matching identity}\label{sec:bd-identity}
+
+A round at $\nu<k$ consumes the address $a_\nu$. It groups rows that read the same address, so that the table of round $\nu$ becomes a factor that depends only on the column, and it stores one private sum for each matching of a grid.
+
+\begin{definition}[Row groups and grids]\label{def:row-groups}\leanref{def:row-groups}
+Let $\nu<k$ and let $\mathfrak S$ be a state at round $\nu$ of width $B_\nu$. In each history $\eta$, split $R_\eta$ into classes by the address $a_\nu(i)$, list each class in increasing order, and cut it into consecutive \emph{row groups} of $B_\nu$ rows; fewer than $B_\nu$ \emph{leftover} rows remain in each class. Let $\Gamma_\eta$ be the set of row groups of $\eta$. A row group $R$ has rows $i_{R,1}<\dots<i_{R,B_\nu}$, which all read the same address $a_R$ at round $\nu$; row $i_{R,x}$ is at \emph{place} $x$ of $R$, and for a row $i$ in a row group we write $R(i)$ for its row group and $x(i)$ for its place. A \emph{grid} is a pair $(R,b)$ of a row group and a bucket of the same history, that is, $R\in\Gamma_{\eta(b)}$; $\mathcal G$ is the set of grids. The cell $(x,y)\in[B_\nu]^2$ of the grid $(R,b)$ is the cell $(i_{R,x},b,y)$ of $\mathfrak S$. For a grid $(R,b)$ and $x,y\in[B_\nu]$, the \emph{column factor} and the \emph{remainder} are
+\[
+Z_{R,b,y}=t^\nu_{b,y}(a_R),\qquad P_{R,b,x,y}=\zeta_{i_{R,x},b}\prod_{q=\nu+1}^{k}t^q_{b,y}\bigl(a_q(i_{R,x})\bigr),
+\]
+and the \emph{private sum} of a set $\mathcal M\subseteq[B_\nu]^2$ is $\Sigma_{R,b,\mathcal M}=\sum_{(x,y)\in\mathcal M}P_{R,b,x,y}$. A \emph{matching} is a set of cells of $[B_\nu]^2$ in distinct rows and distinct columns.
+\end{definition}
+
+Since every row of $R$ reads $a_R$ at round $\nu$, \eqref{eq:bd-value} gives
+\begin{equation}\label{eq:bd-grid}
+\val_{\mathfrak S}(i_{R,x},b,y)=Z_{R,b,y}\,P_{R,b,x,y}.
+\end{equation}
+The column factor depends on the column $y$ only, not on the row; this is why rows are grouped by a shared address. The remainder has one address fewer.
+
+\begin{lemma}[{Matching identity; adapted from~\cite[Sec.~2]{STD17}}]\label{lem:matching-identity}\leanref{lem:matching-identity}
+Let $\mathfrak S$ be as in \cref{def:row-groups}. For every grid $(R,b)$, every matching $\mathcal M\subseteq[B_\nu]^2$ and every $(x,y)\in\mathcal M$,
+\begin{equation}\label{eq:bd-matching}
+\val_{\mathfrak S}(i_{R,x},b,y)=Z_{R,b,y}\,\Sigma_{R,b,\mathcal M}-\sum_{(x',y')\in\mathcal M\setminus\{(x,y)\}}Z_{R,b,y}\,P_{R,b,x',y'}.
+\end{equation}
+If $\mathfrak S$ is a bit state, then $0\le\Sigma_{R,b,\mathcal M}\le|\mathcal M|$. If $\mathfrak S$ is monomial, then $\Sigma_{R,b,\mathcal M}$ is a sum of $|\mathcal M|$ products of $k-1$ entries of the arrays.
+\end{lemma}
+
+\begin{proof}
+Move the terms $(x',y')\ne(x,y)$ of $\Sigma_{R,b,\mathcal M}=\sum_{(x',y')\in\mathcal M}P_{R,b,x',y'}$ to the other side, multiply by $Z_{R,b,y}$, and use \eqref{eq:bd-grid}. For a bit state every remainder is $0$ or $1$. For a monomial state, $\zeta_{i,b}$ is a product of $\nu-1$ entries and the tables of rounds $\nu+1,\dots,k$ add $k-\nu$ more.
+\end{proof}
+
+The first term of \eqref{eq:bd-matching} is a table entry times one stored number, and one private sum serves all the cells of $\mathcal M$. We call the other terms \emph{cross terms}. The cross term $Z_{R,b,y}P_{R,b,x',y'}$ that the cell $(x,y)$ receives from $(x',y')$ \emph{belongs to} the cell $(x',y)$ of the grid. Since the cells of $\mathcal M$ lie in distinct rows and distinct columns, $(x',y)$ is not a cell of $\mathcal M$, and the cross term has the shape of a value with one address fewer: the column factor of column $y$ times the remainder of $(x',y')$. The rest of the round arranges that these cells $(x',y)$ lie in no matching, so that their values can be stored directly, and that the cross terms form a new state. The identity \eqref{eq:bd-matching} adapts the delivery step of coded caching~\cite{STD17}; \cref{rem:one-round} gives the comparison.
+
+\subsection{Matchings whose cross pairs are exceptional}\label{sec:bd-partition}
+
+We name the rows and the columns of a grid by binary words and choose the matchings by Hamming distance. The construction adapts the coding construction of Ruzsa--Szemer\'edi graphs by Alon, Moitra and Sudakov~\cite[Sec.~2.2]{AMS12} to a bipartite grid of binary words. For $B=2^{s_B}$ we identify $[B]$ with $\{0,1\}^{s_B}$ by mapping $x$ to the binary word of $x-1$; $|u|$ is the Hamming weight of a word $u$ and $\oplus$ is bitwise XOR.
+
+\begin{definition}[The partition $\mathcal P(B,r)$]\label{def:partition}\leanref{def:partition}
+Let $B=2^{s_B}$ and $r\ge1$ be integers. The partition $\mathcal P(B,r)=(\mathcal E,\mathfrak M)$ of $[B]^2$ is built as follows.
+\begin{itemize}[nosep]
+\item The \emph{exceptional} cells are $\mathcal E=\{(x,y)\in[B]^2:\ |x\oplus y|\notin[7s_B/16,\,9s_B/16]\}$.
+\item Two non-exceptional cells $(x,y)$ and $(x',y')$ are in the same \emph{class} if $x\oplus y=x'\oplus y'$ and $x$ and $x'$ agree outside the support of $x\oplus y$. The \emph{orientation} of $(x,y)$ is the restriction of $x$ to the support of $x\oplus y$, a word of length $|x\oplus y|$.
+\item For each $q\le s_B$, colour the words of $\{0,1\}^q$ greedily in a fixed public order: each word gets the least colour that no earlier word at distance less than $q/4$ has. A non-exceptional cell gets the colour of its orientation.
+\item List the cells of each colour in each class in a fixed public order and cut them into consecutive \emph{matchings} of at most $r$ cells. $\mathfrak M$ is the set of these matchings, and $\mathcal M(x,y)$ is the matching that contains the non-exceptional cell $(x,y)$.
+\end{itemize}
+A \emph{cross pair} is a cell $(x',y)$ such that some matching in $\mathfrak M$ contains two distinct cells $(x,y)$ and $(x',y')$; $\mathcal E^+$ is the set of cross pairs.
+\end{definition}
+
+The counts use Hoeffding's inequality~\cite{Hoe63}: for a uniform word $u\in\{0,1\}^{s_B}$ and $\varepsilon\ge0$, the weight $|u|$ is binomial with parameters $s_B$ and $1/2$, so $\Pr[|u|\le s_B/2-\varepsilon s_B]=\Pr[|u|\ge s_B/2+\varepsilon s_B]\le e^{-2\varepsilon^2s_B}$.
+
+\begin{lemma}[{Matchings; adapted from~\cite[Sec.~2.2]{AMS12}}]\label{lem:matching-partition}\leanref{lem:matching-partition}
+The partition $\mathcal P(B,r)=(\mathcal E,\mathfrak M)$ has the following properties.
+\begin{itemize}[nosep]
+\item[(P1)] $[B]^2$ is the disjoint union of $\mathcal E$ and the matchings in $\mathfrak M$. The cells of a class, and hence of a matching, lie in distinct rows and distinct columns, and every matching has at most $r$ cells.
+\item[(P2)] If $(x,y)\ne(x',y')$ lie in one matching in $\mathfrak M$, then $|x'\oplus y|=|x\oplus y'|\le\tfrac34|x\oplus y|\le\tfrac{27}{64}s_B$, and $(x',y)$ and $(x,y')$ are exceptional.
+\item[(P3)] $|\mathcal E|\le2B^{2-1/128}$, $|\mathfrak M|\le B^{2-7/128}+B^2/r$, and $\sum_{\mathcal M\in\mathfrak M}|\mathcal M|(|\mathcal M|-1)\le(r-1)B^2$.
+\item[(P4)] $\mathcal P(B,r)$ is computable in time polynomial in $B$.
+\item[(P5)] $\mathcal E^+\subseteq\mathcal E$, every $(x',y)\in\mathcal E^+$ has $|x'\oplus y|\le\tfrac{27}{64}s_B$, and $|\mathcal E^+|\le B^{2-1/64}$.
+\end{itemize}
+\end{lemma}
+
+\begin{proof}
+(P1) Classes partition the non-exceptional cells, colours partition each class, and the cut partitions each colour. In a class the word $x\oplus y$ is fixed, so the row $x$ determines the column $y$, and conversely.
+
+(P2) Let $u=x\oplus y=x'\oplus y'$ and $q=|u|$. Outside the support of $u$ we have $x'=x=y$, and on it $y=x\oplus1$. So $x'\oplus y$ vanishes outside the support and equals $x'\oplus x\oplus1$ on it, and $|x'\oplus y|=q-|x\oplus x'|$; by symmetry $|x\oplus y'|=q-|x\oplus x'|$. The two cells have distinct orientations (as $x\ne x'$ by (P1)) of the same colour, so $|x\oplus x'|\ge q/4$: otherwise the later of the two orientations would have avoided the colour of the earlier one. Hence $|x'\oplus y|\le3q/4\le27s_B/64$, as $q\le9s_B/16$. If $s_B\ge1$, then $27s_B/64<7s_B/16$, so $(x',y)$ and $(x,y')$ are exceptional; if $s_B=0$, there is a single cell.
+
+(P3) A cell is determined by $x$ and $u=x\oplus y$, so
+\begin{align*}
+|\mathcal E|=B\cdot\#\{u:|u|\notin[7s_B/16,9s_B/16]\}&\le2B^2e^{-s_B/128}&&\text{(Hoeffding, $\varepsilon=1/16$)}\\
+&\le2B^{2-1/128}&&\text{($e^{-1}<1/2$)}.
+\end{align*}
+A class with $|u|=q\ge1$ uses at most $\sum_{j<q/4}\binom qj$ colours, since the earlier words at distance less than $q/4$ from a word are fewer than this sum, which counts the word itself (one colour suffices if $q=0$); and $\sum_{j<q/4}\binom qj\le\sum_j\binom qj3^{q/4-j}=3^{q/4}(4/3)^q\le2^{7q/8}$, because $(3(4/3)^4)^2\le2^7$. There are $\binom{s_B}q2^{s_B-q}$ classes with $|u|=q$, so the number of pairs of a class and a colour is at most
+\begin{align*}
+\sum_{7s_B/16\le q\le9s_B/16}\binom{s_B}q2^{s_B-q}\,2^{7q/8}&\le2^{s_B}\,2^{-7s_B/128}\sum_q\binom{s_B}q&&\text{($2^{-q/8}\le2^{-7s_B/128}$ for $q\ge7s_B/16$)}\\
+&=B^{2-7/128}.
+\end{align*}
+Each colour of each class gives at most one matching with fewer than $r$ cells, which gives the bound on $|\mathfrak M|$. Finally, $\sum_{\mathcal M}|\mathcal M|(|\mathcal M|-1)\le(r-1)\sum_{\mathcal M}|\mathcal M|\le(r-1)B^2$.
+
+(P4) Enumerate the $B^2$ cells, colour $\{0,1\}^q$ once for each $q\le s_B$ in $O(q4^q)$ steps, and sort.
+
+(P5) The first two claims are (P2). If $s_B=0$, there are no cross pairs. Otherwise Hoeffding's inequality with $\varepsilon=5/64$ gives $|\mathcal E^+|\le B\cdot\#\{u:|u|\le27s_B/64\}\le B^2e^{-25s_B/2048}$, and $e^{-25/2048}\le2^{-1/64}$ since $\ln2<25/32$.
+\end{proof}
+
+In graph terms, take the rows and the columns of the grid as vertices and the non-exceptional cells as edges. A matching of a graph is \emph{induced} if no other edge joins two of its vertices, and a graph whose edges split into pairwise disjoint induced matchings, in the interesting cases large ones, is called a \emph{Ruzsa--Szemer\'edi graph}, after the construction of~\cite{RS78} (see~\cite[Sec.~1.1]{AMS12}). By (P2), the edges joining the vertices of a matching $\mathcal M\in\mathfrak M$ other than its own cells are cross pairs, which are exceptional; so every matching in $\mathfrak M$ is induced, and the graph of non-exceptional cells is a Ruzsa--Szemer\'edi graph.
+
+Fix a cross pair $(x',y)$. The cross terms that belong to it, over all the matchings of one grid, are $Z_{R,b,y}P_{R,b,x',y'}$ for the columns $y'$ of a list; they share the row $x'$ and the factor $Z_{R,b,y}$. For $(x',y)\in\mathcal E$, the \emph{list} $L(x',y)$ is the set of columns $y'\in[B]$ such that $(x',y')$ lies in a matching in $\mathfrak M$ that contains a cell in column $y$, in increasing order. For a length $B'\ge1$ we cut $L(x',y)$ into $\lceil|L(x',y)|/B'\rceil$ consecutive \emph{segments} of $B'$ entries, padding the last segment by repeating its first entry (so that every segment lists columns of the grid); $L(x',y)_{z,y''}$ is the entry at place $y''\in[B']$ of segment $z$, and the places after the end of the list are \emph{padding places}.
+
+\begin{lemma}[Lists]\label{lem:cross-lists}\leanref{lem:cross-lists}
+The map $\bigl((x,y),(x',y')\bigr)\mapsto(x',y,y')$ is a bijection from the ordered pairs of distinct cells of a common matching in $\mathfrak M$ onto the triples $(x',y,y')$ with $(x',y)\in\mathcal E$ and $y'\in L(x',y)$. Hence $\sum_{(x,y)\in\mathcal E}|L(x,y)|=\sum_{\mathcal M\in\mathfrak M}|\mathcal M|(|\mathcal M|-1)\le(r-1)B^2$, and $\mathcal E^+$ is the set of exceptional cells with nonempty lists.
+\end{lemma}
+
+\begin{proof}
+The map is well defined: $(x',y)$ is a cross pair, hence exceptional by (P2), and $y'\in L(x',y)$ by definition. It is injective: $(x',y')$ lies in the matching $\mathcal M(x',y')$, and $(x,y)$ is the only cell of $\mathcal M(x',y')$ in column $y$ by (P1). It is onto: for $(x',y)\in\mathcal E$ and $y'\in L(x',y)$, the matching $\mathcal M(x',y')$ contains a cell $(x,y)$, and $(x,y)\ne(x',y')$, since otherwise $(x',y)=(x',y')$ would be non-exceptional. The count follows with (P3), and the last claim is the definition of a cross pair.
+\end{proof}
+
+\subsection{The two children}\label{sec:bd-children}
+
+For the rest of the round, fix a reduced state $\mathfrak S$ at round $\nu<k$ of width $B_\nu$, the partition $\mathcal P_\nu=\mathcal P(B_\nu,r_\nu)=(\mathcal E_\nu,\mathfrak M_\nu)$, applied alike to every grid, its cross pairs $\mathcal E^+_\nu$, and its lists $L_\nu$, cut into segments of length $B_{\nu+1}$. The cross terms of all the matchings form a state at round $\nu+1$, the subtraction child (\cref{lem:cross-descent}). Separately, \cref{sec:delegation} needs the products of the private sums with integer weights at the next level, and a round writes these as values of further states at round $\nu+1$, the weighted children (\cref{lem:weighted-descent}).
+
+\begin{lemma}[Subtraction child]\label{lem:cross-descent}\leanref{lem:cross-descent}
+Let $\mathfrak S^\times$ be the reduction of the following state at round $\nu+1$ of width $B_{\nu+1}$:
+\begin{itemize}[nosep]
+\item histories $\eta\cdot x$ for $\eta\in\mathcal H$ and $x\in[B_\nu]$, with rows $R_{\eta\cdot x}=\{i_{R,x}:R\in\Gamma_\eta\}$;
+\item buckets $(b,x,y,z)$ of $\eta(b)\cdot x$, for $b\in\mathcal B$, $(x,y)\in\mathcal E_\nu$ and $z\in[\lceil|L_\nu(x,y)|/B_{\nu+1}\rceil]$;
+\item multipliers $\zeta^\times_{i,(b,x,y,z)}=\zeta_{i,b}\,t^\nu_{b,y}(a_\nu(i))$;
+\item tables $\mathbf t^{\times,q}_{(b,x,y,z),y''}=\mathbf t^q_{b,y'}$ with $y'=L_\nu(x,y)_{z,y''}$, for $q\in[\nu+1,k]$ and $y''\in[B_{\nu+1}]$.
+\end{itemize}
+Then the following hold.
+\begin{enumerate}[label=(\alph*),nosep]
+\item $\mathfrak S^\times$ is a reduced state at round $\nu+1$. If $\mathfrak S$ is a bit state, column-labelled or monomial, so is $\mathfrak S^\times$, and if $\mathfrak S$ satisfies $\Pop_\nu$, then $\mathfrak S^\times$ satisfies $\Pop_{\nu+1}$.
+\item For a grid $(R,b)$ and distinct cells $(x,y)$ and $(x',y')$ of one matching in $\mathfrak M_\nu$, let
+\[
+\Phi\bigl(R,b,(x,y),(x',y')\bigr)=\bigl(i_{R,x'},\,(b,x',y,z),\,y''\bigr),
+\]
+where $(z,y'')$ is the place of $y'$ in $L_\nu(x',y)$. Then $\Phi$ is a bijection onto the cells of $\mathfrak S^\times$ that are not at padding places, and
+\begin{equation}\label{eq:bd-cross}
+Z_{R,b,y}\,P_{R,b,x',y'}=\val_{\mathfrak S^\times}\bigl(\Phi(R,b,(x,y),(x',y'))\bigr).
+\end{equation}
+\item $|\mathfrak S^\times|=|\mathcal G|\,B_{\nu+1}\sum_{(x,y)\in\mathcal E_\nu}\lceil|L_\nu(x,y)|/B_{\nu+1}\rceil\le|\mathcal G|\bigl((r_\nu-1)B_\nu^2+(B_{\nu+1}-1)|\mathcal E^+_\nu|\bigr)\le\bigl(r_\nu-1+B_{\nu+1}B_\nu^{-1/64}\bigr)|\mathfrak S|$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We first check (a). The histories $\eta\cdot x$ are distinct. Their row sets are disjoint, since distinct places of a row group hold distinct rows, distinct row groups are disjoint, and distinct histories of $\mathfrak S$ have disjoint rows. The bucket names are distinct. The multiplier of $(b,x,y,z)$ is defined for every row of $\eta(b)\cdot x$, a subset of $R_{\eta(b)}$, and does not depend on the column $y''$. The tables depend only on $(b,x,y,z,y'')$, since $L_\nu$ depends only on the partition; so all rows of $\eta\cdot x$, whichever row group they come from, share them. Bit, column-labelled (with labels $J(b,y')$) and monomial states give states of the same kind, because $\zeta^\times$ is $\zeta$ times one table entry and the tables are copied. For $\Pop$, each class of $R_\eta$ by $a_\nu$ leaves fewer than $B_\nu$ rows and there are at most $m$ classes, so $|R_{\eta\cdot x}|=|\Gamma_\eta|\ge|R_\eta|/B_\nu-m$, and
+\begin{align*}
+|R_{\eta\cdot x}|\,\Pi_{\nu+1}&\ge|R_\eta|\,\Pi_\nu-m\Pi_{\nu+1}&&\text{($\Pi_{\nu+1}=\Pi_\nu B_\nu$, \cref{lem:bd-floors}(c))}\\
+&\ge M-\textstyle\sum_{\nu'<\nu+1}m\Pi_{\nu'+1}&&\text{($\Pop_\nu$)}.
+\end{align*}
+Reduction deletes histories without cells and keeps all of this.
+
+For (b), $(x',y)$ is exceptional by (P2), and $y'\in L_\nu(x',y)$ is at a place $(z,y'')$ that is not a padding place; so $(b,x',y,z)$ is a bucket of $\eta(b)\cdot x'$, whose rows include $i_{R,x'}$. Since $a_\nu(i_{R,x'})=a_R$ and $L_\nu(x',y)_{z,y''}=y'$,
+\[
+\val_{\mathfrak S^\times}\bigl(\Phi(R,b,(x,y),(x',y'))\bigr)=\zeta_{i_{R,x'},b}\,t^\nu_{b,y}(a_R)\prod_{q>\nu}t^q_{b,y'}\bigl(a_q(i_{R,x'})\bigr)=Z_{R,b,y}\,P_{R,b,x',y'}.
+\]
+The map $\Phi$ is injective: the row gives $(R,x')$, the bucket gives $(b,y,z)$, the place gives $y'$, and \cref{lem:cross-lists} gives $(x,y)$. It is onto the cells not at padding places: such a cell $(i_{R,x'},(b,x',y,z),y'')$ gives $y'=L_\nu(x',y)_{z,y''}\in L_\nu(x',y)$, hence a cell $(x,y)\ne(x',y')$ of $\mathcal M(x',y')$ (\cref{lem:cross-lists}).
+
+For (c), the history $\eta\cdot x$ has $|\Gamma_\eta|$ rows, and each of its buckets has $B_{\nu+1}$ columns; summing over $\eta$ and $x$ gives the equality. The first inequality follows from $B'\lceil|L|/B'\rceil\le|L|+(B'-1)\mathbf 1[L\ne\emptyset]$, from $\sum_{\mathcal E_\nu}|L_\nu|\le(r_\nu-1)B_\nu^2$, and from the fact that the nonempty lists number $|\mathcal E^+_\nu|$ (\cref{lem:cross-lists}). For the second, $|\mathfrak S|=B_\nu\sum_\eta|R_\eta||\mathcal B_\eta|\ge B_\nu^2\sum_\eta|\Gamma_\eta||\mathcal B_\eta|=B_\nu^2|\mathcal G|$, and $|\mathcal E^+_\nu|\le B_\nu^{2-1/64}$ by (P5).
+\end{proof}
+
+In the weighted children, the row multipliers are multiplied by the bits of a weight $\varphi_{R,b}$ of the grid and the first remaining table by the bits of a weight $\psi_{\mathcal M}$ of the matching, so that the sum over a matching gives back $\varphi_{R,b}\psi_{\mathcal M}\Sigma_{R,b,\mathcal M}$. Bits keep the children bit states, which the next level needs (\cref{cor:descents}).
+
+\begin{lemma}[Weighted children]\label{lem:weighted-descent}\leanref{lem:weighted-descent}
+Assume that $B_{\nu+1}$ divides $B_\nu$, and that $\mathfrak S$ is a bit state. Let $n_{\mathsf{wt}}\ge1$, and let $\varphi_{R,b}\in[0,2^{n_{\mathsf{wt}}})$ for $(R,b)\in\mathcal G$ and $\psi_{\mathcal M}\in[0,2^{n_{\mathsf{wt}}})$ for $\mathcal M\in\mathfrak M_\nu$ be integers. Put $\psi_{(x,y)}=\psi_{\mathcal M(x,y)}$ for $(x,y)\notin\mathcal E_\nu$, $\psi_{(x,y)}=0$ for $(x,y)\in\mathcal E_\nu$, and $y(z,y'')=(z-1)B_{\nu+1}+y''$. Write $\bit_{\tilde s}(\varphi)$ for bit $\tilde s$ of the binary expansion of $\varphi$, bit $0$ being the least significant. For $\tilde s_1,\tilde s_2\in[0,n_{\mathsf{wt}})$, let $\mathfrak S^{\tilde s_1\tilde s_2}$ be the reduction of the following state at round $\nu+1$ of width $B_{\nu+1}$:
+\begin{itemize}[nosep]
+\item histories $\eta\cdot x$ with the rows $R_{\eta\cdot x}$ of \cref{lem:cross-descent};
+\item buckets $(b,x,z)$ of $\eta(b)\cdot x$, for $b\in\mathcal B$, $x\in[B_\nu]$ and $z\in[B_\nu/B_{\nu+1}]$;
+\item multipliers $\zeta_{i,b}\cdot\bit_{\tilde s_1}(\varphi_{R(i),b})$;
+\item tables $\mathbf t^{\nu+1}_{b,y(z,y'')}\cdot\bit_{\tilde s_2}(\psi_{(x,y(z,y''))})$ for $q=\nu+1$, and $\mathbf t^q_{b,y(z,y'')}$ for $q\in[\nu+2,k]$, at column $y''$ of $(b,x,z)$.
+\end{itemize}
+Then every $\mathfrak S^{\tilde s_1\tilde s_2}$ is a reduced bit state, and it satisfies $\Pop_{\nu+1}$ if $\mathfrak S$ satisfies $\Pop_\nu$. All $n_{\mathsf{wt}}^2$ of them have the same shape, which depends neither on the weights nor on the entries, and each has $|\mathcal G|B_\nu^2\le|\mathfrak S|$ cells. For every grid $(R,b)$ and every matching $\mathcal M\in\mathfrak M_\nu$, as integers,
+\begin{equation}\label{eq:bd-weighted}
+\sum_{\tilde s_1,\tilde s_2=0}^{n_{\mathsf{wt}}-1}2^{\tilde s_1+\tilde s_2}\sum_{(x,y)\in\mathcal M}\val_{\mathfrak S^{\tilde s_1\tilde s_2}}\bigl(i_{R,x},(b,x,z),y''\bigr)=\varphi_{R,b}\,\psi_{\mathcal M}\,\Sigma_{R,b,\mathcal M},\qquad\text{where }y=y(z,y'').
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Since $B_{\nu+1}$ divides $B_\nu$, the map $(z,y'')\mapsto y(z,y'')$ is a bijection from $[B_\nu/B_{\nu+1}]\times[B_{\nu+1}]$ onto $[B_\nu]$. We check the axioms. The multiplier depends only on $i$ and $b$, since $R(i)$ is determined by $i$. The table at column $y''$ of $(b,x,z)$ depends only on $(b,x,z,y'')$, since $\psi_{(x,y)}$ is determined by the cell $(x,y)$. The table for $q=\nu+1$ exists because $\nu<k$, and all entries are bits. The rows are those of \cref{lem:cross-descent}, so $\Pop_{\nu+1}$ follows as there. Histories, rows and buckets are defined without the weights and the entries. The history $\eta\cdot x$ has $|\Gamma_\eta|$ rows and $|\mathcal B_\eta|B_\nu/B_{\nu+1}$ buckets of width $B_{\nu+1}$, so summing over $\eta$ and $x$ gives $B_\nu^2|\mathcal G|\le|\mathfrak S|$ cells. Finally, let $(x,y)\in\mathcal M$, $i=i_{R,x}$ and $y=y(z,y'')$. The value of $\mathfrak S^{\tilde s_1\tilde s_2}$ at $(i,(b,x,z),y'')$ is
+\[
+\zeta_{i,b}\,\bit_{\tilde s_1}(\varphi_{R,b})\,t^{\nu+1}_{b,y}(a_{\nu+1}(i))\,\bit_{\tilde s_2}(\psi_{\mathcal M})\prod_{q\ge\nu+2}t^q_{b,y}(a_q(i))=\bit_{\tilde s_1}(\varphi_{R,b})\,\bit_{\tilde s_2}(\psi_{\mathcal M})\,P_{R,b,x,y}.
+\]
+Summing over $(x,y)\in\mathcal M$ gives $\bit_{\tilde s_1}(\varphi_{R,b})\bit_{\tilde s_2}(\psi_{\mathcal M})\Sigma_{R,b,\mathcal M}$, and \eqref{eq:bd-weighted} follows from
+\[
+\sum_{\tilde s_1,\tilde s_2}2^{\tilde s_1+\tilde s_2}\bit_{\tilde s_1}(\varphi_{R,b})\,\bit_{\tilde s_2}(\psi_{\mathcal M})=\varphi_{R,b}\,\psi_{\mathcal M}.
+\]
+\end{proof}
+
+\subsection{One round}\label{sec:bd-round}
+
+The following theorem collects one round. Part~(0) is the last round; parts (i)--(iv) say how each cell at a round $\nu<k$ is written; parts (v) and~(vi) give the counts and the public shape.
+
+\begin{theorem}[{Bilinear decomposition, one round; its matching identity adapted from~\cite[Sec.~2]{STD17}}]\label{lem:layer}\leanref{lem:layer}
+Let $\mathfrak S$ be a reduced state at round $\nu$.
+\begin{itemize}[nosep]
+\item[(0)] \emph{Last round.} If $\nu=k$, then $\val_{\mathfrak S}(i,b,y)=t^k_{b,y}(a_k(i))\cdot\zeta_{i,b}$ at every width $w$; the stored numbers are the $|\mathfrak S|/w$ multipliers.
+\end{itemize}
+In (i)--(iv), (v)(a) and (v)(c), let $\nu<k$ and let $\mathfrak S$ have width $B_\nu$.
+\begin{itemize}[nosep]
+\item[(i)] \emph{Direct cells.} The cells whose row is leftover, and the exceptional cells $(x,y)\in\mathcal E_\nu$ of the grids, have their values stored directly, against the constant $1$.
+\item[(ii)] \emph{Matching cells.} Every other cell is a cell $(x,y)$ of a grid $(R,b)$ with $(x,y)$ in a matching $\mathcal M\in\mathfrak M_\nu$, and satisfies \eqref{eq:bd-matching}. There are $|\mathcal G||\mathfrak M_\nu|$ private sums. If $\mathfrak S$ is a bit state, each of them lies in $[0,r_\nu]$, and $r_\nu\le M$ under (A); if $\mathfrak S$ is monomial, each is a sum of at most $r_\nu$ products of $k-1$ entries of the arrays.
+\item[(iii)] \emph{Cross terms.} The cross terms in (ii) are, one for one, the values of the cells of $\mathfrak S^\times$ that are not at padding places (\cref{lem:cross-descent}), and $|\mathfrak S^\times|\le(r_\nu-1+B_{\nu+1}B_\nu^{-1/64})|\mathfrak S|$.
+\item[(iv)] \emph{Weighted children.} If $B_{\nu+1}$ divides $B_\nu$ and $\mathfrak S$ is a bit state, then for all weights the weighted children of \cref{lem:weighted-descent} give the products $\varphi_{R,b}\psi_{\mathcal M}\Sigma_{R,b,\mathcal M}$ by \eqref{eq:bd-weighted}, and their shape does not depend on the weights.
+\item[(v)] \emph{Counts.}
+(a) The exceptional cells number $|\mathcal G||\mathcal E_\nu|\le2B_\nu^{-1/128}|\mathfrak S|$, the private sums number $|\mathcal G||\mathfrak M_\nu|\le(B_\nu^{-7/128}+1/r_\nu)|\mathfrak S|$, $|\mathcal G|\le|\mathfrak S|/B_\nu^2$, and the pairs of a row and a bucket number $|\mathfrak S|/B_\nu$.
+(b) Let $\nu\le k$, let $\mathfrak S$ have width $B_\nu$ and satisfy $\Pop_\nu$, and assume (R). Then every history has $|R_\eta|\,\Pi_\nu\ge M/2$, and the table entries number $(k-\nu+1)m|\mathcal B|B_\nu\le(2(k-\nu+1)m\Pi_\nu/M)|\mathfrak S|$. If $\nu<k$, then every history has a row group and the leftover cells number at most $(2m\Pi_{\nu+1}/M)|\mathfrak S|$.
+(c) Under the assumptions of (b) with $\nu<k$, the directly stored values and the private sums number at most $(2m\Pi_{\nu+1}/M+2B_\nu^{-1/128}+B_\nu^{-7/128}+1/r_\nu)|\mathfrak S|$ in all.
+(d) If $\nu=k$, $\mathfrak S$ has width $B_k$ and $|\mathfrak S|>0$, then $|\mathfrak S|/B_k<2M^{-\beta_k}|\mathfrak S|$.
+\item[(vi)] \emph{Public shape.} Assume (A). The row groups, the classes of cells in (i) and (ii), the shapes of $\mathfrak S^\times$ and of the weighted children, the map $\Phi$ and the index sets of \eqref{eq:bd-matching}, \eqref{eq:bd-cross} and \eqref{eq:bd-weighted} depend only on the shape of $\mathfrak S$, on $a_\nu$ and on $B_\nu$, $B_{\nu+1}$ and $r_\nu$, not on any entry or weight. Before reduction, the bucket names and table recipes of the children do not depend on the row groups (only their rows and multipliers do); reduction then deletes the children with no rows, which depends on the row groups and so only on the shape and $a_\nu$. All of this is computable in time polynomial in $|\mathfrak S|+M$.
+\end{itemize}
+\end{theorem}
+
+\begin{proof}
+Part (0) is \eqref{eq:bd-value} with the single table $q=k$. Part (i) is a definition: we put these values on the second list, opposite the constant $1$ on the first. For (ii), a cell that is neither leftover nor exceptional lies in exactly one matching by (P1); apply \cref{lem:matching-identity}, with $|\mathcal M|\le r_\nu$ and, under (A), $r_\nu\le M$ (\cref{lem:bd-floors}(b)). Parts (iii) and (iv) are \cref{lem:cross-descent}(b),(c) and \cref{lem:weighted-descent}.
+
+(v)(a) Apply (P3) to the $B_\nu^2$ cells of each grid and use $|\mathfrak S|\ge B_\nu^2|\mathcal G|$ (proof of \cref{lem:cross-descent}(c)); every pair of a row and a bucket has $B_\nu$ cells.
+
+(v)(b) Since $\Pi$ is nondecreasing, $\sum_{\nu'<\nu}m\Pi_{\nu'+1}\le(k-1)m\Pi_k\le(k-1)M/(2k)$ by (R), so $\Pop_\nu$ gives $|R_\eta|\Pi_\nu\ge M/2$. A history has $(k-\nu+1)m|\mathcal B_\eta|B_\nu$ table entries and $|R_\eta||\mathcal B_\eta|B_\nu$ cells, a ratio $(k-\nu+1)m/|R_\eta|\le2(k-\nu+1)m\Pi_\nu/M$; summing over the histories gives the bound (a reduced state has no history with buckets and no rows). For $\nu<k$, $|R_\eta|\ge M/(2\Pi_\nu)\ge mB_\nu$, because $m\Pi_{\nu+1}\le m\Pi_k\le M/2$; so one of the at most $m$ classes by $a_\nu$ has $B_\nu$ rows, and $\eta$ has a row group. A history has fewer than $mB_\nu$ leftover rows, a fraction less than $mB_\nu/|R_\eta|\le2m\Pi_{\nu+1}/M$ of its rows; since all rows of a history have the same buckets, this is also the fraction of its cells.
+
+(v)(c) is the sum of (a) and (b), and (v)(d) is \cref{lem:bd-floors}(a).
+
+(vi) Every construction above reads only the histories, rows and buckets, the values of $a_\nu$ on the rows and the partition $\mathcal P_\nu$ (the weighted children also the divisibility of $B_\nu$ by $B_{\nu+1}$, which (A) gives); the weights and the entries enter only the values. The partition costs time polynomial in $B_\nu$ by (P4), and $B_\nu\le|\mathfrak S|$ when $|\mathfrak S|>0$. A reduced state has at most $|\mathcal H|+\sum_\eta|R_\eta|+|\mathcal B|\le3|\mathfrak S|$ elements in its shape.
+\end{proof}
+
+\begin{remark}[One round and prior work]\label{rem:one-round}
+One round of the decomposition adapts the induced-matching delivery of coded caching by Shanmugam, Tulino and Dimakis~\cite[Sec.~2]{STD17} to a partition in the style of Alon, Moitra and Sudakov~\cite[Sec.~2.2]{AMS12}.
+\begin{itemize}[nosep]
+\item In~\cite[Def.~4 and Thm.~1]{STD17}, one sum is sent for each induced matching of a graph, and each user cancels the other terms of its sum with packets that it stores for its non-edges. \Cref{lem:matching-identity} adapts this step: the sum is a private integer, multiplied by the column factor, and the cross pairs play the role of the non-edges. In~\cite[Sec.~2.1]{STD17} this delivery runs over the geometric Ruzsa--Szemer\'edi graphs of~\cite[Sec.~2.1]{AMS12}.
+\item Our partition follows instead the coding construction of~\cite[Sec.~2.2]{AMS12}, which groups pairs of words by the coordinates where they differ and their common values, and splits each group by a binary code on the differing coordinates, so that every cross pair agrees in many coordinates~\cite[Defs.~2.14--2.15 and Lemma~2.20]{AMS12}. We use binary words, a two-sided band of distances in place of a one-sided threshold (the hypothesis $d/n\ge2/(C-1)$ of~\cite[Thm.~2.21]{AMS12} rules out a binary alphabet), a greedy colouring in place of the cosets of a linear code, and matchings of at most $r_\nu$ cells. Their theorem~\cite[Thm.~2.21]{AMS12}, made bipartite, could replace \cref{lem:matching-partition}, with other constants (it would need explicit bounds in place of its $o(1)$ terms, an explicit or public random code for a partition computable in polynomial time, and a schedule adjusted to its exponents).
+\item A partition of the same kind, with this delivery step, is~\cite[Def.~1 and Construction~3]{WPC+26}, in the language of placement delivery arrays.
+\end{itemize}
+What no black-box use of these results gives is the recursion over addresses. In~\cite{STD17} the terms to cancel are stored in caches; here they are cross terms, which \cref{lem:cross-descent} turns into a state with one address fewer, and the last round stores one multiplier per row and bucket for the terms that reach it (\cref{lem:layer}(0)).
+\end{remark}
+
+\subsection{Iterating rounds}\label{sec:bd-recursion}
+
+Iterating \cref{lem:layer} writes every value as a public bilinear form (\cref{cor:layer-realise}): the first list holds the constant~$1$ and the tables, the second list the stored values and the private sums. The construction also follows the weighted children, which start a new level; descent forests (\cref{def:descent-forest}) record both kinds of child. \Cref{lem:descent-terminates} gives their structure, \cref{lem:forest-count} their growth, and \cref{lem:costs} the number of list entries per node.
+
+\begin{corollary}[Realisation]\label{cor:layer-realise}\leanref{cor:layer-realise}
+Let $\mathfrak F$ be a finite family of reduced states, which may have different address maps, each of width $B_\nu$ if it is at a round $\nu<k$, that contains the subtraction child of each of its members at rounds below $k$ whenever that child is nonempty. The \emph{first-side entries} of a member at round $\nu$ are the constant $1$ and its tables of round $\nu$, $t^\nu_{b,y}(a)$; its \emph{second-side entries} are the constant $1$, its directly stored values ((0) and (i) of \cref{lem:layer}) and its private sums. Let $\mathbf l_1$ and $\mathbf l_2$ list the first-side and the second-side entries of all members, each member in its own range of coordinates. Then for every member $\mathfrak S$ and every cell $(i,b,y)$ of $\mathfrak S$,
+\[
+\val_{\mathfrak S}(i,b,y)=\mathbf l_1^\top\,\mF_{\mathfrak S,(i,b,y)}\,\mathbf l_2
+\]
+for an integer matrix $\mF_{\mathfrak S,(i,b,y)}$ that depends only on the shapes and the address maps of the members, the partitions $\mathcal P_\nu$ and the layout of the lists. Every term pairs one entry of $\mathbf l_1$ with one entry of $\mathbf l_2$ (the constants $1$ of the second side receive coefficient zero), and the expansion has at most $k-\nu$ nested steps and branching at most $r_\nu$ at round $\nu$.
+\end{corollary}
+
+\begin{proof}
+By induction on $k-\nu$. At $\nu=k$, \cref{lem:layer}(0) writes the value as the table entry $t^k_{b,y}(a_k(i))$ times the multiplier $\zeta_{i,b}$, a first-side entry times a second-side entry. At $\nu<k$, the value of a direct cell is $1$ times a stored value. The value of a matching cell is, by \eqref{eq:bd-matching} and \eqref{eq:bd-cross}, the first-side entry $Z_{R,b,y}=t^\nu_{b,y}(a_R)$ times the second-side entry $\Sigma_{R,b,\mathcal M}$, minus $|\mathcal M|-1\le r_\nu-1$ values of cells of $\mathfrak S^\times\in\mathfrak F$, which has the address maps of $\mathfrak S$; these values have such expansions by induction. No value of $\mathfrak S^\times$ is multiplied by an entry of $\mathfrak S$. The coefficients are integers, and the index sets are public by \cref{lem:layer}(vi).
+\end{proof}
+
+\begin{definition}[Descent forests]\label{def:descent-forest}\leanref{def:descent-forest}
+Fix a schedule satisfying (A) and an integer $n_{\mathsf{wt}}\ge1$. A \emph{descent forest} is a finite forest $\mathfrak T$ of nonempty reduced bit states, each with a round $\nu$ and a \emph{level} $t$, built as follows.
+\begin{itemize}[nosep]
+\item The roots are rebucketed roots $\mathfrak S_X^{(B_1)}$ (\cref{lem:rebucket}) of tuples $X=(\mathbf X^1,\dots,\mathbf X^k)$ of bit arrays in $\{0,1\}^{m\times M}$, each root with its own address maps, at round $1$ and level $0$; every node has the address maps of the root of its tree.
+\item A node $\mathfrak S$ at round $\nu<k$ and level $t$ has as children its subtraction child, if it is nonempty, at round $\nu+1$ and level $t$; and, for each of $W(\mathfrak S)$ invocations of \cref{lem:weighted-descent} with bit length $n_{\mathsf{wt}}$, each with its own weights, the nonempty weighted children, at round $\nu+1$ and level $t+1$. Here $W(\mathfrak S)\ge0$ is an integer that is $0$ if $\mathfrak S$ has no private sums and otherwise depends only on the shape of $\mathfrak S$.
+\item Nodes at round $k$ are leaves.
+\end{itemize}
+An edge of the forest is a \emph{descent}.
+\end{definition}
+
+\begin{lemma}[Structure of descent forests]\label{lem:descent-terminates}\leanref{lem:descent-terminates}
+In a descent forest, every node is a reduced bit state at a round $\nu\le k$ and a level $t\le\nu-1$, and it satisfies $\Pop_\nu$. Every descent raises the round by one, so every path from a root has at most $k-1$ descents, and the levels lie in $\{0,\dots,k-1\}$. For each level $t$, the nodes at level $t$ form a family that contains the nonempty subtraction children of its members, so \cref{cor:layer-realise} applies to it. The shape of the forest, and the index sets of \eqref{eq:bd-matching}, \eqref{eq:bd-cross} and \eqref{eq:bd-weighted} at all its nodes, depend only on $M$, $m$, $k$, the schedule, the address maps of the roots, the number of roots, $n_{\mathsf{wt}}$ and the rule $W$, not on the entries of the roots or on the weights.
+\end{lemma}
+
+\begin{proof}
+The rebucketed roots satisfy $\Pop_1$ (\cref{lem:rebucket}), and \cref{lem:cross-descent}(a) and \cref{lem:weighted-descent} keep reduced bit states and $\Pop$. Both kinds of child raise the round by one, and only weighted children raise the level, by one and only from rounds below $k$; so $t\le\nu-1\le k-1$ by induction on the round. The subtraction child of a node is at the node's level. All roots have the same shape, and whether a child is nonempty and the number $W(\mathfrak S)$ depend only on shapes and address maps, so the last claim follows from \cref{lem:layer}(vi), applied to each node with the address maps of its root, by induction on the round.
+\end{proof}
+
+\begin{lemma}[Growth of a descent forest]\label{lem:forest-count}\leanref{lem:forest-count}
+In a descent forest with $\bar W\ge0$ and $W(\mathfrak S)\le\bar W r_\nu$ for every node $\mathfrak S$ at every round $\nu<k$, let $n^{\mathsf{cell}}_\nu$ be the total number of cells of the nodes at round $\nu$. Then
+\[
+n^{\mathsf{cell}}_{\nu+1}\le\bigl((1+2^{1/64})M^{\bar\rho_\nu}+\bar W n_{\mathsf{wt}}^2M^{\rho_\nu}\bigr)n^{\mathsf{cell}}_\nu\le(1+2^{1/64}+\bar W n_{\mathsf{wt}}^2)\,M^{\bar\rho_\nu}n^{\mathsf{cell}}_\nu,
+\]
+and hence $n^{\mathsf{cell}}_\nu\le(1+2^{1/64}+\bar W n_{\mathsf{wt}}^2)^{\nu-1}M^{\bar\rho_{<\nu}}n^{\mathsf{cell}}_1$.
+\end{lemma}
+
+\begin{proof}
+Every node at round $\nu+1$ is a child of exactly one node at round $\nu$. A node $\mathfrak S$ at round $\nu$ has a subtraction child with at most $(r_\nu-1+B_{\nu+1}B_\nu^{-1/64})|\mathfrak S|<(M^{\rho_\nu}+2^{1/64}M^{\bar\rho_\nu})|\mathfrak S|\le(1+2^{1/64})M^{\bar\rho_\nu}|\mathfrak S|$ cells (\cref{lem:cross-descent}(c) and \cref{lem:bd-floors}(a),(d)). It has at most $W(\mathfrak S)n_{\mathsf{wt}}^2$ weighted children with at most $|\mathfrak S|$ cells each (\cref{lem:weighted-descent}), so at most $\bar W n_{\mathsf{wt}}^2r_\nu|\mathfrak S|\le \bar W n_{\mathsf{wt}}^2M^{\rho_\nu}|\mathfrak S|$ cells in all, and $\rho_\nu\le\bar\rho_\nu$. Summing over the nodes at round $\nu$ gives the first claim, and induction gives the second.
+\end{proof}
+
+The \emph{costs} of a node are the numbers of entries that it puts on the lists of \cref{cor:layer-realise} and, in the construction, on the lists of the next level. The following lemma bounds each of them by $M^{-\gamma_\nu}$ times the number of cells.
+
+\begin{lemma}[Costs of a node]\label{lem:costs}\leanref{lem:costs}
+Assume (A), (R) and (T). Let $\mathfrak S$ be a reduced state at round $\nu$, of width $B_\nu$, that satisfies $\Pop_\nu$ and has $|\mathfrak S|>0$. If $\nu<k$ and $D\le2M^{\rho_\nu/2}$, then:
+\begin{itemize}[nosep]
+\item the two constants $1$: $2<4M^{-\gamma_\nu}|\mathfrak S|$;
+\item the table entries number at most $2(k-\nu+1)M^{-\gamma_\nu}|\mathfrak S|$;
+\item the leftover cells number at most $2M^{-\gamma_\nu}|\mathfrak S|$;
+\item the exceptional cells number less than $2^{1+1/128}M^{-\gamma_\nu}|\mathfrak S|$;
+\item $D$ times the number of private sums is less than $(2^{1+7/128}M^{\rho_\nu/2-7\beta_\nu/128}+4M^{-\rho_\nu/2})|\mathfrak S|\le(2^{1+7/128}+4)M^{-\gamma_\nu}|\mathfrak S|$.
+\end{itemize}
+If $\nu=k$, then the two constants and the multipliers number $2+|\mathfrak S|/B_k<6M^{-\gamma_k}|\mathfrak S|$, and the table entries at most $2M^{-\gamma_k}|\mathfrak S|$.
+\end{lemma}
+
+\begin{proof}
+The cells come in multiples of the width, so $|\mathfrak S|\ge B_\nu$ and $2\le2|\mathfrak S|/B_\nu<4M^{-\beta_\nu}|\mathfrak S|$ by \cref{lem:bd-floors}(a); and $\beta_\nu\ge\gamma_\nu$ by (T). By \cref{lem:layer}(v)(b), with $m\le M^{1-\alpha}$ and $\Pi_\nu\le M^{\beta_{<\nu}}$ (\cref{lem:bd-floors}(c)), the table entries number at most $2(k-\nu+1)M^{-(\alpha-\beta_{<\nu})}|\mathfrak S|$ and the leftover cells at most $2M^{-(\alpha-\beta_{<\nu+1})}|\mathfrak S|$, and $\alpha-\beta_{<\nu}\ge\alpha-\beta_{<\nu+1}\ge\gamma_\nu$ by (T). By \cref{lem:layer}(v)(a) and \cref{lem:bd-floors}(a), the exceptional cells number at most $2B_\nu^{-1/128}|\mathfrak S|<2^{1+1/128}M^{-\beta_\nu/128}|\mathfrak S|$, and $\beta_\nu/128\ge\gamma_\nu$. For the private sums, $B_\nu^{-7/128}<2^{7/128}M^{-7\beta_\nu/128}$ and $1/r_\nu<2M^{-\rho_\nu}$, so
+\begin{align*}
+D\,|\mathcal G||\mathfrak M_\nu|&<2M^{\rho_\nu/2}\bigl(2^{7/128}M^{-7\beta_\nu/128}+2M^{-\rho_\nu}\bigr)|\mathfrak S|&&\text{($D\le2M^{\rho_\nu/2}$, \cref{lem:layer}(v)(a))}\\
+&=\bigl(2^{1+7/128}M^{\rho_\nu/2-7\beta_\nu/128}+4M^{-\rho_\nu/2}\bigr)|\mathfrak S|,
+\end{align*}
+and both exponents are at most $-\gamma_\nu$ by (T). At round $k$, $2+|\mathfrak S|/B_k\le3|\mathfrak S|/B_k<6M^{-\beta_k}|\mathfrak S|$, and the tables number at most $2M^{-(\alpha-\beta_{<k})}|\mathfrak S|$ by \cref{lem:layer}(v)(b); both bounds use $\gamma_k\le\min\{\beta_k,\alpha-\beta_{<k}\}$.
+\end{proof}
+
+\subsection{The schedule of the warm-up}\label{sec:bd-tile}
+
+The warm-up (\cref{sec:warmup}) uses only subtraction children, on the schedule with geometrically falling exponents
+\[
+\beta_\nu=\tfrac{\alpha}{16}\,512^{1-\nu},\qquad\rho_\nu=\beta_k\,4^{\nu-k}/1024\quad(1\le\nu\le k),\qquad\gamma=\rho_1/2;
+\]
+here $\rho_k$ is defined although round $k$ has no matching, and we write $\rho_{<\nu}=\sum_{\nu'<\nu}\rho_{\nu'}$. On this schedule $\gamma$ is the length exponent of \cref{cor:tile}; condition (T) and the exponents $\gamma_\nu$ of \cref{def:schedule-general} are not used.
+
+\begin{lemma}[The warm-up's schedule]\label{lem:tile-schedule}\leanref{lem:tile-schedule}
+On this schedule, the following hold.
+\begin{enumerate}[label=(\arabic*),nosep]
+\item $\sum_{\nu\le k}\beta_\nu<\alpha/4$; hence $\Pi_\nu\le M^{\alpha/4}$ for $\nu\le k$, and $\alpha-\beta_{<k}>3\alpha/4$.
+\item (A) holds, $B_{\nu+1}$ divides $B_\nu$, and $B_{\nu+1}\le2B_\nu^{1/128}$.
+\item $\rho_{<\nu}=(\rho_\nu-\rho_1)/3$.
+\item $\rho_\nu\le\beta_\nu/1024$; hence $B_\nu^{-1/128}\le1/r_\nu$ and $B_\nu^{-7/128}\le1/r_\nu$ for $\nu<k$.
+\item $\gamma=\alpha\,2^{-11k-4}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) $\sum_{\nu\le k}\beta_\nu<\frac{\alpha}{16}\cdot\frac{512}{511}<\frac\alpha4$; then use \cref{lem:bd-floors}(c). (2) The sequence $\beta$ decreases, $\beta_1=\alpha/16<1$ and $\rho_\nu\le\beta_k/1024<1$; divisibility is \cref{lem:bd-floors}(b). Since $\beta_{\nu+1}\log M=\beta_\nu\log M/512<(\lfloor\beta_\nu\log M\rfloor+1)/512$, we get $B_{\nu+1}\le(2B_\nu)^{1/512}\le2B_\nu^{1/128}$. (3) $\rho_\nu=\rho_14^{\nu-1}$, a geometric sum. (4) $\rho_\nu\le\beta_k/1024\le\beta_\nu/1024$, so $\lfloor\beta_\nu\log M\rfloor\ge\lfloor1024\rho_\nu\log M\rfloor\ge1024\lfloor\rho_\nu\log M\rfloor$ and $B_\nu\ge r_\nu^{1024}$. (5) $\rho_1=\frac{\alpha}{16}\,512^{1-k}\,4^{1-k}/1024=\alpha2^{-11k-3}$.
+\end{proof}
+
+\begin{corollary}[Decoding and length on the warm-up's schedule]\label{cor:tile}\leanref{cor:tile}
+Let $\mathbf X^1,\dots,\mathbf X^k\in\Z^{m\times M}$, use the schedule above with $\gamma=\alpha2^{-11k-4}$, and let $\mathbf l_1$ list the constant $1$ and the entries of $\mathbf X^1,\dots,\mathbf X^k$. There is a list $\mathbf l_2$ with the following properties.
+\begin{enumerate}[label=(\arabic*),nosep]
+\item For all $i,j\in[M]$, $X^1_{a_1(i),j}\cdots X^k_{a_k(i),j}=\mathbf l_1^\top\mF_{ij}\,\mathbf l_2$ for an integer matrix $\mF_{ij}$ that depends only on $M$, $m$, $k$, $\alpha$ and the addresses, and is computable from them in time polynomial in $M$ for fixed $k$.
+\item Every entry of $\mathbf l_2$ is a product of at most $k$ entries of the arrays, or a sum of at most $M$ such products, and which entries enter depends only on $M$, $m$, $k$, $\alpha$ and the addresses, and is computable from them in time polynomial in $M$ for fixed $k$.
+\item $|\mathbf l_1|+|\mathbf l_2|\le A_{k,\alpha}M^{2-\gamma}$, with $A_{k,\alpha}=4k+24\cdot10^k$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+Suppose first that $kM^{-3\alpha/4}\le1/2$. Then (R) holds, since $km\Pi_k\le kM^{1-\alpha}M^{\alpha/4}\le M/2$ by \cref{lem:tile-schedule}(1). If $k=1$, let $\mathbf l_2$ list the $M$ multipliers of the root $\mathfrak S_X$, of width $M$ (\cref{lem:layer}(0)); then $|\mathbf l_1|+|\mathbf l_2|=1+mM+M\le3M^{2-\gamma}$. If $k\ge2$, let $\mathfrak S_1=\mathfrak S_X^{(B_1)}$ and $\mathfrak S_{\nu+1}=\mathfrak S_\nu^\times$ as long as this is nonempty, and let $\mathbf l_2$ list the directly stored values and the private sums of the $\mathfrak S_\nu$ with $\nu<k$ and the multipliers of $\mathfrak S_k$. By \cref{lem:rebucket} and \cref{lem:cross-descent}(a), every $\mathfrak S_\nu$ is monomial, column-labelled by $\mathbf X^\nu,\dots,\mathbf X^k$, and satisfies $\Pop_\nu$. So its first-side entries are $1$ or entries of the arrays, and \cref{cor:layer-realise}, with these entries read in $\mathbf l_1$ and with the constants $1$ of the second side left out (they receive coefficient zero), gives item~1; \cref{lem:layer}(0)--(ii) give item~2.
+
+For item~3, first $|\mathbf l_1|\le1+kmM\le(1+k)M^{2-\gamma}$, as $\gamma<\alpha$. By \cref{lem:cross-descent}(c), with $|\mathcal E^+_\nu|\le|\mathcal E_\nu|\le2B_\nu^{2-1/128}$ (P3) and $B_{\nu+1}\le2B_\nu^{1/128}$,
+\begin{align*}
+|\mathfrak S_{\nu+1}|&\le|\mathcal G|B_\nu^2(r_\nu-1+4)&&\text{(\cref{lem:cross-descent}(c))}\\
+&\le4r_\nu|\mathfrak S_\nu|\le4M^{\rho_\nu}|\mathfrak S_\nu|&&\text{($|\mathcal G|B_\nu^2\le|\mathfrak S_\nu|$, $r_\nu\ge1$, \cref{lem:bd-floors}(a))},
+\end{align*}
+so $|\mathfrak S_\nu|\le2\cdot4^{\nu-1}M^{2+\rho_{<\nu}}$, since $|\mathfrak S_1|\le2M^2$ (\cref{lem:rebucket}). At a round $\nu<k$, \cref{lem:layer}(v)(c) and \cref{lem:tile-schedule}(1),(4) bound the new entries of $\mathbf l_2$ by
+\begin{align*}
+&\Bigl(\frac{2m\Pi_{\nu+1}}M+\frac2{B_\nu^{1/128}}+\frac1{B_\nu^{7/128}}+\frac1{r_\nu}\Bigr)|\mathfrak S_\nu|\\
+&\qquad\le\Bigl(2M^{-3\alpha/4}+\frac4{r_\nu}\Bigr)|\mathfrak S_\nu|&&\text{(\cref{lem:tile-schedule}(1),(4))}\\
+&\qquad<10M^{-\rho_\nu}|\mathfrak S_\nu|&&\text{($M^{-3\alpha/4}\le M^{-\rho_\nu}$, $1/r_\nu<2M^{-\rho_\nu}$)}.
+\end{align*}
+By \cref{lem:tile-schedule}(3), $\rho_{<\nu}-\rho_\nu=-(2\rho_\nu+\rho_1)/3\le-2\gamma$, so round $\nu$ contributes at most $20\cdot4^{\nu-1}M^{2-\gamma}$. Round $k$ contributes $|\mathfrak S_k|/B_k<2M^{-\beta_k}|\mathfrak S_k|\le4^kM^{2+\rho_{<k}-\beta_k}\le4^kM^{2-\gamma}$, since $\rho_{<k}\le\rho_k/3=\beta_k/3072$ and $\gamma\le\rho_k/2$. In all,
+\begin{align*}
+|\mathbf l_1|+|\mathbf l_2|&\le\Bigl(1+k+\tfrac{20}3(4^{k-1}-1)+4^k\Bigr)M^{2-\gamma}&&\text{(the bounds above, summed over the rounds)}\\
+&\le(k+3\cdot4^k)\,M^{2-\gamma}&&\text{(the bracket is $(8\cdot4^k+3k-17)/3$)}.
+\end{align*}
+If $kM^{-3\alpha/4}>1/2$, let $\mathbf l_2$ list the $M^2$ products themselves, each paired with the constant $1$. Then $M^\gamma\le M^{3\alpha/4}<2k$, so $|\mathbf l_1|+|\mathbf l_2|\le1+kM^{2-\alpha}+2kM^{2-\gamma}\le(1+3k)M^{2-\gamma}$. In both cases the bound is at most $(k+3\cdot4^k)M^{2-\gamma}\le A_{k,\alpha}M^{2-\gamma}$.
+
+For the running time in items~1 and~2: in the direct case and for $k=1$ it is clear. Otherwise every $\mathfrak S_\nu$ has at most $2\cdot4^kM^3$ cells by the bound above, so \cref{lem:layer}(vi), with (A) from \cref{lem:tile-schedule}(2), computes all shapes, index sets and maps $\Phi$ in time polynomial in $M$ for fixed $k$; the column labels of the $\mathfrak S_\nu$, and with them the entries that enter each entry of $\mathbf l_2$, follow from the same data by the definitions in \cref{lem:rebucket,lem:cross-descent}. The expansion of \cref{cor:layer-realise} has at most $k-1$ nested steps with branching at most $M$, so each $\mF_{ij}$ is computed in time polynomial in $M$ for fixed $k$.
+\end{proof}
+
+\subsection{The construction's schedule}\label{sec:bd-descents}
+
+The construction delegates each private sum to the next level (\cref{sec:delegation}). This costs a factor $D_{\mathfrak S}\approx\sqrt{r_\nu}$ per private sum (\cref{lem:node-costs}), and the matching exponents must then triple, not double, from one round to the next (\cref{sec:ov-crux}). The following schedule does this; each grid side is about the $64$th root of the previous one (about the $43$rd at the last step).
+
+\begin{definition}[The construction's schedule]\label{def:schedule}\leanref{def:schedule}
+Let $u_k=3^{k-1}$, $u_\nu=\max\{128\cdot3^{\nu-1},\ 64(u_{\nu+1}-2\cdot3^{\nu-1})\}$ for $\nu<k$, $u_{\le k}=\sum_{\nu=1}^ku_\nu$ and $\gamma=\alpha/u_{\le k}$. The \emph{construction's schedule} is
+\[
+\beta_\nu=\gamma u_\nu\quad(1\le\nu\le k),\qquad\rho_\nu=2\gamma\,3^{\nu-1}\quad(\nu<k),
+\]
+with this $\gamma$, and $B_\nu$, $r_\nu$, $\Pi_\nu$, $\beta_{<\nu}$, $\bar\rho_\nu$ and $\gamma_\nu$ as in \cref{def:schedule-general}; there is no matching at round $k$. The \emph{direct-branch test} is
+\[
+\Direct\quad:\Longleftrightarrow\quad kM^{-(\alpha-\beta_{<k})}>1/2 .
+\]
+In the construction, $k$ and $\alpha$ are those of \cref{def:params}.
+\end{definition}
+
+The saving exponent is tiny: $\log(\alpha/\gamma)=\log u_{\le k}$ is about $37.35$ at $k=6$ and about $219.39$ at $k=30$, the value of $k=6d$ for $d=5$ (\cref{rem:galactic}).
+
+\begin{lemma}[Properties of the construction's schedule]\label{lem:schedule}\leanref{lem:schedule}
+Let $k\ge1$ and $0<\alpha<1$. Then the following hold, the clauses that mention $\nu$ for every $1\le\nu<k$:
+\begin{enumerate}[label=(\arabic*),nosep]
+\item $u_{\nu+1}\ge3^\nu$, $u_\nu\ge128\cdot3^{\nu-1}$ and $u_\nu\ge\frac{64}3u_{\nu+1}$; hence $\beta_\nu>\beta_{\nu+1}$, $\rho_\nu\le\beta_\nu/64$, and $B_{\nu+1}$ divides $B_\nu$;
+\item $\sum_{\nu'=1}^k\beta_{\nu'}=\alpha$, $\alpha-\beta_{<\nu+1}\ge\beta_{\nu+1}\ge3^\nu\gamma$, and $\alpha-\beta_{<k}=\beta_k=3^{k-1}\gamma$;
+\item the schedule satisfies (A), and $\bar\rho_\nu=\rho_\nu$; hence $\bar\rho_{<\nu}=\gamma(3^{\nu-1}-1)$ and $\gamma_\nu=3^{\nu-1}\gamma$ for $1\le\nu\le k$;
+\item the schedule satisfies (T): $\gamma_\nu=\rho_\nu/2$, $\gamma_\nu\le\beta_\nu/128$, $6\gamma_\nu\le7\beta_\nu/128-\rho_\nu/2$ and $3\gamma_\nu\le\alpha-\beta_{<\nu+1}$, and $\gamma_k=\beta_k=\alpha-\beta_{<k}$;
+\item $\Direct$ fails if and only if $M^{3^{k-1}\gamma}\ge2k$, and then (R) holds.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) If $\nu+1=k$, then $u_{\nu+1}=3^\nu$; otherwise $u_{\nu+1}\ge128\cdot3^\nu$. The maximum gives $u_\nu\ge128\cdot3^{\nu-1}$, and since $2\cdot3^{\nu-1}\le\frac23u_{\nu+1}$, also $u_\nu\ge64(u_{\nu+1}-2\cdot3^{\nu-1})\ge\frac{64}3u_{\nu+1}$. Hence $\rho_\nu/\beta_\nu=2\cdot3^{\nu-1}/u_\nu\le1/64$, and divisibility follows from \cref{lem:bd-floors}(b) and~(3).
+(2) $\sum\beta=\gamma u_{\le k}=\alpha$, and $\alpha-\beta_{<\nu+1}=\gamma\sum_{\nu'>\nu}u_{\nu'}\ge\gamma u_{\nu+1}$, with equality if $\nu+1=k$.
+(3) $\beta_1\le\alpha<1$ and $\rho_\nu\le\beta_\nu/64<1$. Next, $\bar\rho_\nu=\rho_\nu$ means $\gamma u_{\nu+1}-\gamma u_\nu/64\le2\gamma3^{\nu-1}$, that is, $u_\nu\ge64(u_{\nu+1}-2\cdot3^{\nu-1})$, which the maximum gives. Then $\bar\rho_{<\nu}=\sum_{\nu'<\nu}2\gamma3^{\nu'-1}=\gamma(3^{\nu-1}-1)$.
+(4) $\rho_\nu/2=3^{\nu-1}\gamma$; $\beta_\nu/128=\gamma u_\nu/128\ge3^{\nu-1}\gamma$; $7\beta_\nu/128-\rho_\nu/2\ge7\cdot3^{\nu-1}\gamma-3^{\nu-1}\gamma$; and $\alpha-\beta_{<\nu+1}\ge3^\nu\gamma$ by (2). The last round is (2) again.
+(5) By (2), $\alpha-\beta_{<k}=3^{k-1}\gamma$, so $\Direct$ fails if and only if $kM^{-3^{k-1}\gamma}\le1/2$. Since $m\Pi_k\le M^{1-\alpha}M^{\beta_{<k}}$ (\cref{lem:bd-floors}(c)), this gives $km\Pi_k\le kM^{1-(\alpha-\beta_{<k})}\le M/2$, which is (R).
+\end{proof}
+
+\begin{lemma}[The direct-branch test]\label{lem:direct-test}\leanref{lem:direct-test}
+Let $1/\alpha$ be an integer and $M$ a power of two. Then
+\[
+\Direct\iff M^{3^{k-1}}<(2k)^{u_{\le k}/\alpha}\iff\log M\le\lambda_{\mathsf{dir}},\qquad\lambda_{\mathsf{dir}}=\Bigl\lceil\frac{u_{\le k}\log(2k)}{\alpha\,3^{k-1}}\Bigr\rceil-1 .
+\]
+The test reads only $M$, $k$ and $\alpha$, which are public, and $\lambda_{\mathsf{dir}}$ depends only on $k$ and $\alpha$. If $2k$ is a power of two, $\lambda_{\mathsf{dir}}$ is computed from integers. Otherwise $u_{\le k}\log(2k)/(\alpha3^{k-1})$ is irrational, and any rational enclosure of $\log(2k)$ whose image under $x\mapsto u_{\le k}x/(\alpha3^{k-1})$ contains no integer determines $\lambda_{\mathsf{dir}}$. For $k=8$ and $\alpha=1/3$, $\lambda_{\mathsf{dir}}=35\,555\,718\,823\,260$.
+\end{lemma}
+
+\begin{proof}
+By \cref{lem:schedule}(2), $\alpha-\beta_{<k}=3^{k-1}\gamma=3^{k-1}\alpha/u_{\le k}$, so $\Direct$ reads $M^{3^{k-1}\alpha/u_{\le k}}<2k$, that is, $M^{3^{k-1}}<(2k)^{u_{\le k}/\alpha}$, where $u_{\le k}/\alpha$ is an integer. Since $\log M$ is an integer, this is $\log M<\theta_{\mathsf{dir}}:=u_{\le k}\log(2k)/(\alpha3^{k-1})$, that is, $\log M\le\lceil\theta_{\mathsf{dir}}\rceil-1$. If $2k=2^{e}$, then $\theta_{\mathsf{dir}}=u_{\le k}e/(\alpha3^{k-1})$ is rational, and the test compares the integers $3^{k-1}\log M$ and $eu_{\le k}/\alpha$. Otherwise $\log(2k)$ is irrational (if $\log x=p'/q'$ for integers $p',q'$, then $x^{q'}=2^{p'}$, so $x$ is a power of two), hence so is $\theta_{\mathsf{dir}}$, and an enclosure of $\theta_{\mathsf{dir}}$ between two consecutive integers gives $\lceil\theta_{\mathsf{dir}}\rceil-1$. For $k=8$ and $\alpha=1/3$, $2k=16$, $u_{\le k}=6\,480\,029\,755\,539\,211$ and $\theta_{\mathsf{dir}}=12u_{\le k}/3^7$, which gives the value stated.
+\end{proof}
+
+For example, at $k=8$ the recursive branch starts only when $\log M$ exceeds about $3.6\cdot10^{13}$.
+
+\paragraph{The construction's descent forest.} For the rest of this section, $M$ is a power of two and the schedule is that of \cref{def:schedule}. We use four numbers from other sections: the number $t_0$ of templates (\cref{lem:template-counts}); the bit length $P_p$ of field elements, where every group order $p$ of every level satisfies $4M<p<2^{P_p}$ (\cref{lem:group-params}); and the bounds $\ell_1=\ell_1(\kappa)$ and $\ell_2=\ell_2(\kappa)$ on the lengths of the encodings of the elements of the two source groups, at the group parameter $\kappa$ of \cref{lem:group-params} (\cref{def:pairing-group}). Every such $p$ also satisfies $2^{\lceil\log(2M+2)\rceil+1}\le p<2^{\ell_1+1}$: the $p$ elements of $\G_1$ have distinct encodings of at most $\ell_1$ bits, and $\log p\ge2W^{4j_p}\ge2W\ge\lceil\log(2M+2)\rceil+1$ for the group scale $W$ of \cref{lem:group-params}. Put
+\[
+n_{\mathsf{pay}}=\ell_2+2\ell_1+3,\qquad L=1+2n_{\mathsf{pay}},\qquad A_M=L,\qquad F_M=8+16A_MP_p^2 .
+\]
+Here $n_{\mathsf{pay}}$ is the number of bits of one element of $\G_2$ and two of $\G_1$, each written as its encoding, then a $1$, then zeros, to $\ell_2+1$ or $\ell_1+1$ bits (\cref{sec:delegation}); $L$ is the payload length.
+In the recursive branch ($\Direct$ fails), the \emph{construction's descent forest} $\mathfrak T$ is the descent forest of \cref{def:descent-forest} with $n_{\mathsf{wt}}=P_p$ whose roots are the rebucketed roots of $t_02^k$ tuples of bit arrays (one for each template and each pattern in $\{0,1\}^k$; the $2^k$ roots of one template have that template's address maps, \cref{lem:pattern-forms}), and in which a node $\mathfrak S$ at round $\nu<k$ with $Z_{\mathfrak S}=|\mathcal G||\mathfrak M_\nu|>0$ private sums has $W(\mathfrak S)=4L_{\mathfrak S}D_{\mathfrak S}^2$ invocations of \cref{lem:weighted-descent}. Here $e_{\mathfrak S}$ is the least integer with $4^{e_{\mathfrak S}}\ge r_\nu+1$, $D_{\mathfrak S}=2^{e_{\mathfrak S}}$ and $L_{\mathfrak S}=L$, the same at every node. (Keyed column selection, \cref{sec:delegation}, writes each private sum in base $D_{\mathfrak S}$ and uses $L_{\mathfrak S}$ payload bits for each of the $D_{\mathfrak S}^2$ guesses of its two digits, a zero flag and two shares of $n_{\mathsf{pay}}$ bits, with four invocations for each guess and payload bit; it fixes the weights, and nothing below depends on them.)
+
+\begin{lemma}[Digit parameters]\label{lem:digit-facts}\leanref{lem:digit-facts}
+For a node $\mathfrak S$ of $\mathfrak T$ at round $\nu<k$ with private sums, $D_{\mathfrak S}\ge2$, $D_{\mathfrak S}^2\le4r_\nu$ (so $D_{\mathfrak S}\le2M^{\rho_\nu/2}$), and $2e_{\mathfrak S}<L_{\mathfrak S}\le A_M$.
+\end{lemma}
+
+\begin{proof}
+We have $e_{\mathfrak S}\ge1$, as $4^0<r_\nu+1$. If $e_{\mathfrak S}\ge2$, then $4^{e_{\mathfrak S}-1}<r_\nu+1$, so $4^{e_{\mathfrak S}-1}\le r_\nu$ and $D_{\mathfrak S}^2\le4r_\nu$; if $e_{\mathfrak S}=1$, then $D_{\mathfrak S}^2=4\le4r_\nu$. Hence $D_{\mathfrak S}\le2\sqrt{r_\nu}\le2M^{\rho_\nu/2}$ (\cref{lem:bd-floors}(a)). Next, $L_{\mathfrak S}=L=A_M$. If $e_{\mathfrak S}\ge2$, then $4^{e_{\mathfrak S}-1}<r_\nu+1\le M+1$ (\cref{lem:bd-floors}(b) and \cref{lem:schedule}(3)), so $e_{\mathfrak S}<1+\frac12\log(M+1)\le\log(2M+2)$; if $e_{\mathfrak S}=1$, then $e_{\mathfrak S}<2\le\log(2M+2)$. In both cases $e_{\mathfrak S}\le\lceil\log(2M+2)\rceil$. Let $p$ be a group order of some level. The $p$ elements of the group $\G_1$ of that level have distinct encodings of at most $\ell_1$ bits, and there are fewer than $2^{\ell_1+1}$ such strings, so $\log p<\ell_1+1$; and $\log p\ge2W^{4j_p}\ge2W$ for the group scale $W=Y+\lceil\log(2M+2)\rceil$ of \cref{lem:group-params}. Hence $\ell_1>2W-1\ge W>\lceil\log(2M+2)\rceil\ge e_{\mathfrak S}$, and $2e_{\mathfrak S}<2\ell_1<1+2n_{\mathsf{pay}}=L_{\mathfrak S}$.
+\end{proof}
+
+\begin{lemma}[Cells of the construction's forest]\label{lem:count}\leanref{lem:count}
+In the recursive branch, let $n^{\mathsf{cell}}_\nu$ be the total number of cells of the nodes of $\mathfrak T$ at round $\nu$. Then
+\begin{equation}\label{eq:bd-count}
+\begin{gathered}
+n^{\mathsf{cell}}_1=t_02^kM^2\le2t_02^kM^2,\qquad n^{\mathsf{cell}}_{\nu+1}\le(1+2^{1/64}+16A_MP_p^2)\,M^{\rho_\nu}n^{\mathsf{cell}}_\nu\le F_MM^{\rho_\nu}n^{\mathsf{cell}}_\nu,\\
+n^{\mathsf{cell}}_\nu\le2t_02^kF_M^{\nu-1}M^{2+\gamma(3^{\nu-1}-1)}.
+\end{gathered}
+\end{equation}
+Every node $\mathfrak S$ at round $\nu<k$ with private sums has $W(\mathfrak S)=4L_{\mathfrak S}D_{\mathfrak S}^2\le16A_Mr_\nu$.
+\end{lemma}
+
+\begin{proof}
+The value of $n^{\mathsf{cell}}_1$ is \cref{lem:rebucket}, as $M$ is a power of two. By \cref{lem:digit-facts}, $W(\mathfrak S)\le4A_M\cdot4r_\nu$. So \cref{lem:forest-count} applies with $\bar W=16A_M$ and $n_{\mathsf{wt}}=P_p$, and $\bar\rho_\nu=\rho_\nu$ by \cref{lem:schedule}(3); also $1+2^{1/64}<8$. The last bound follows by induction, with $\bar\rho_{<\nu}=\gamma(3^{\nu-1}-1)$.
+\end{proof}
+
+In this count, the $r_\nu-1$ cross terms of a matching cell and the at most $B_\nu^{2-1/64}$ partial segments of a grid (P5) give the term $(1+2^{1/64})M^{\rho_\nu}$, through $\beta_{\nu+1}-\beta_\nu/64\le\rho_\nu$, and the weighted children give the rest.
+
+\begin{lemma}[History rows]\label{lem:history-rows}\leanref{lem:history-rows}
+In the recursive branch, every history $\eta$ of every node of $\mathfrak T$ at round $\nu$ satisfies
+\[
+|R_\eta|\,\Pi_\nu\ \ge\ M-\sum_{\nu'<\nu}m\Pi_{\nu'+1}\ \ge\ M/2,\qquad\Pi_\nu\le M^{\beta_{<\nu}}.
+\]
+If $\nu<k$, then $\eta$ has a row group, and each child history $\eta\cdot x$ has exactly $|\Gamma_\eta|\ge|R_\eta|/B_\nu-m$ rows, one from each row group of $\eta$. A node with $|\mathfrak S|$ cells has at most $2M^{-(\alpha-\beta_{<\nu+1})}|\mathfrak S|$ leftover cells if $\nu<k$, at most $2(k-\nu+1)M^{-(\alpha-\beta_{<\nu})}|\mathfrak S|\le2kM^{-(\alpha-\beta_{<\nu})}|\mathfrak S|$ table entries, and at most $3|\mathfrak S|/B_\nu$ constants and (at round $k$) multipliers.
+\end{lemma}
+
+\begin{proof}
+By \cref{lem:descent-terminates} every node satisfies $\Pop_\nu$, and by \cref{lem:schedule}(5) condition (R) holds. So \cref{lem:layer}(v)(b) applies, with $m\le M^{1-\alpha}$ and \cref{lem:bd-floors}(c). The child rows were counted in the proof of \cref{lem:cross-descent}(a). Finally $|\mathfrak S|\ge B_\nu$, so $2+|\mathfrak S|/B_\nu\le3|\mathfrak S|/B_\nu$. (Below round $k$ no multipliers are stored, so this last bound counts more than needed.)
+\end{proof}
+
+\paragraph{Lists of a node, and the list total.} A node $\mathfrak S$ of $\mathfrak T$ at round $\nu$ and level $t$ puts on the first list of level $t$ the constant $1$ and all its table entries $t^q_{b,y}(a)$, $q\in[\nu,k]$, and on the second list of level $t$ the constant $1$, its directly stored values and its private sums; at round $k$ the second list gets its multipliers. These lists contain the entries of \cref{cor:layer-realise}; of the tables, only those of round $\nu$ are read at $\mathfrak S$, and the others reappear in the children. Keyed column selection for a node with private sums adds at most $32L_{\mathfrak S}D_{\mathfrak S}Z_{\mathfrak S}$ entries to the lists of level $t+1$, and uses $2e_{\mathfrak S}Z_{\mathfrak S}$ shift bits, $3Z_{\mathfrak S}$ masks and $L_{\mathfrak S}D_{\mathfrak S}(4|\mathcal G|+2|\mathfrak M_\nu|)$ other random field elements (\cref{lem:selector-realization}); \cref{lem:public-work} counts the masks with the omissions. The \emph{list total} $\Lambda$ is the sum of the following costs over all nodes of $\mathfrak T$, plus $6k$ for padding each of the $2k$ lists of the $k$ levels to length at least three. A node at round $\nu<k$ costs $2$ for its constants, plus its table entries, its leftover cells and its exceptional cells, plus, if $Z_{\mathfrak S}>0$,
+\[
+D_{\mathfrak S}Z_{\mathfrak S}+32L_{\mathfrak S}D_{\mathfrak S}Z_{\mathfrak S}+2e_{\mathfrak S}Z_{\mathfrak S}+L_{\mathfrak S}D_{\mathfrak S}\bigl(4|\mathcal G|+2|\mathfrak M_\nu|\bigr),
+\]
+where each private sum is counted $D_{\mathfrak S}\ge1$ times. A node at round $k$ costs $2$, plus its table entries and its $|\mathfrak S|/B_k$ multipliers. So $\Lambda$ bounds the total length of the lists of all levels, together with the shift bits and the random field elements of keyed column selection. In the direct branch, the lists of level $0$ are $(1)$ and the $t_02^kM^2$ values of the roots, the other levels are empty, and $\Lambda$ is their total length after padding.
+
+\begin{lemma}[Costs at the construction's nodes]\label{lem:node-costs}\leanref{lem:node-costs}
+In the recursive branch, let $\mathfrak S$ be a node of $\mathfrak T$ at round $\nu$, with $|\mathfrak S|>0$. If $\nu<k$, then:
+\begin{enumerate}[label=(\alph*),nosep]
+\item its exceptional cells number at most $2B_\nu^{-1/128}|\mathfrak S|$, and $Z_{\mathfrak S}\le(B_\nu^{-7/128}+1/r_\nu)|\mathfrak S|$;
+\item its constants cost less than $4M^{-\gamma_\nu}|\mathfrak S|$, its table entries at most $2(k-\nu+1)M^{-\gamma_\nu}|\mathfrak S|$, its leftover cells at most $2M^{-\gamma_\nu}|\mathfrak S|$, and its exceptional cells less than $2^{1+1/128}M^{-\gamma_\nu}|\mathfrak S|$;
+\item if $Z_{\mathfrak S}>0$, then $D_{\mathfrak S}Z_{\mathfrak S}<(2^{1+7/128}M^{\rho_\nu/2-7\beta_\nu/128}+4M^{-\rho_\nu/2})|\mathfrak S|$, and the four costs displayed above total at most $39.5\,L_{\mathfrak S}D_{\mathfrak S}Z_{\mathfrak S}<39.5\,(2^{1+7/128}+4)\,A_MM^{-\gamma_\nu}|\mathfrak S|$.
+\end{enumerate}
+If $\nu=k$, its constants and multipliers cost less than $6M^{-\gamma_k}|\mathfrak S|$ and its table entries at most $2M^{-\gamma_k}|\mathfrak S|$. Here $\gamma_\nu=3^{\nu-1}\gamma$, and since $\gamma_\nu-\bar\rho_{<\nu}=\gamma$, the count \eqref{eq:bd-count} leaves $M^{2-\gamma}$ at every round.
+\end{lemma}
+
+\begin{proof}
+Part (a) is \cref{lem:layer}(v)(a). The schedule satisfies (A), (R) and (T) (\cref{lem:schedule}), and the node satisfies $\Pop_\nu$ (\cref{lem:descent-terminates}); so \cref{lem:costs} gives (b), the bounds at round $k$, and the first bound in (c), with $D=D_{\mathfrak S}\le2M^{\rho_\nu/2}$ (\cref{lem:digit-facts}). For the rest of (c), $D_{\mathfrak S}Z_{\mathfrak S}\le L_{\mathfrak S}D_{\mathfrak S}Z_{\mathfrak S}$ and $2e_{\mathfrak S}Z_{\mathfrak S}<L_{\mathfrak S}Z_{\mathfrak S}\le\frac12L_{\mathfrak S}D_{\mathfrak S}Z_{\mathfrak S}$ by \cref{lem:digit-facts}; and since $Z_{\mathfrak S}>0$, both $|\mathcal G|$ and $|\mathfrak M_\nu|$ are at least $1$, so $4|\mathcal G|+2|\mathfrak M_\nu|\le6Z_{\mathfrak S}$. The four costs therefore total at most $(1+32+\frac12+6)L_{\mathfrak S}D_{\mathfrak S}Z_{\mathfrak S}$, and $L_{\mathfrak S}\le A_M$ together with the bound of \cref{lem:costs} on $D_{\mathfrak S}Z_{\mathfrak S}$ gives the last inequality. The values of $\gamma_\nu$ and $\bar\rho_{<\nu}$ are \cref{lem:schedule}(3).
+\end{proof}
+
+\begin{lemma}[List total]\label{lem:list-length}\leanref{lem:list-length}
+In both branches,
+\begin{equation}\label{eq:bd-list-length}
+\Lambda\ \le\ 6k+K_k\,A_M\,t_0\,2^kF_M^{k-1}M^{2-\gamma},\qquad K_k=2k^2+500k-486\ \le\ 2k(k+250).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Consider first the recursive branch. By \cref{lem:node-costs} and $A_M\ge1$, a node at round $\nu<k$ costs at most $(2(k-\nu+1)+249)A_MM^{-\gamma_\nu}|\mathfrak S|$, since $4+2+2^{1+1/128}+39.5(2^{1+7/128}+4)<249$ (by $2^{1/128}\le1.0055$ and $2^{7/128}\le1.039$); a node at round $k$ costs at most $8M^{-\gamma_k}|\mathfrak S|$. Summing over the nodes at round $\nu<k$ and using \eqref{eq:bd-count} and $\gamma_\nu=3^{\nu-1}\gamma$,
+\begin{align*}
+\sum_{\mathfrak S\text{ at round }\nu}\bigl(\text{costs of }\mathfrak S\bigr)&\le\bigl(2(k-\nu+1)+249\bigr)A_MM^{-\gamma_\nu}n^{\mathsf{cell}}_\nu&&\text{(\cref{lem:node-costs})}\\
+&\le2\bigl(2(k-\nu+1)+249\bigr)A_Mt_02^kF_M^{\nu-1}M^{2-\gamma}&&\text{(\eqref{eq:bd-count}, $\gamma_\nu=3^{\nu-1}\gamma$)},
+\end{align*}
+and round $k$ contributes at most $16A_Mt_02^kF_M^{k-1}M^{2-\gamma}$ in the same way. Since $F_M\ge1$, the total is at most
+\[
+6k+2A_Mt_02^kF_M^{k-1}M^{2-\gamma}\Bigl(\sum_{\nu<k}\bigl(2(k-\nu+1)+249\bigr)+8\Bigr),
+\]
+and the bracket is $k^2+k-2+249(k-1)+8=k^2+250k-243$, which gives $K_k$. In the direct branch, $\Lambda\le t_02^kM^2+6k$, and $M^{3^{k-1}\gamma}<2k$ (\cref{lem:schedule}(5)) gives $M^\gamma<(2k)^{1/3^{k-1}}\le2k$, so $\Lambda<(2k)^{1/3^{k-1}}t_02^kM^{2-\gamma}+6k\le K_kA_Mt_02^kF_M^{k-1}M^{2-\gamma}+6k$, because $K_k-2k=2k^2+498k-486>0$.
+\end{proof}
+
+The next corollary collects what the rest of the paper uses: the public test, the structure of the forest, and the length.
+
+\begin{corollary}[Descents on the construction's schedule]\label{cor:descents}\leanref{cor:descents}
+Let $M$ be a power of two, use the schedule of \cref{def:schedule}, and fix as roots $t_02^k$ tuples of bit arrays in $\{0,1\}^{m\times M}$, $2^k$ for each of the $t_0$ templates, with that template's address maps. Whether the direct branch is taken depends only on $M$, $k$ and $\alpha$ (\cref{lem:direct-test}).
+\begin{enumerate}[label=(\alph*),nosep]
+\item \emph{Direct branch.} Storing every value of the roots against the constant $1$ writes all of them as bilinear forms in lists of total length $\Lambda\le t_02^kM^2+6k<(2k)^{1/3^{k-1}}t_02^kM^{2-\gamma}+6k$.
+\item \emph{Recursive branch.} For every choice of the weights, the construction's descent forest $\mathfrak T$ has the following properties.
+\begin{enumerate}[label=(\arabic*),nosep]
+\item Every node is a reduced bit state at a round $\nu\le k$ and a level $t\le\nu-1$, and every path has at most $k-1$ descents.
+\item At every node at a round $\nu<k$, \eqref{eq:bd-matching} holds over $\Z$, hence modulo every prime, and $0\le\Sigma_{R,b,\mathcal M}\le r_\nu\le M$.
+\item For each level $t$, let $\mathbf l_{1,t}$ and $\mathbf l_{2,t}$ list the first-side and the second-side entries (\cref{cor:layer-realise}) of the nodes at level $t$. Every value of a cell of a node at level $t$ is $\mathbf l_{1,t}^\top\mF\,\mathbf l_{2,t}$ for a public integer matrix $\mF$, in which the cross terms of \eqref{eq:bd-matching} enter with coefficient $-1$.
+\item Each invocation of \cref{lem:weighted-descent} at a node at round $\nu$ and level $t$ gives, for every grid $(R,b)$ and matching $\mathcal M\in\mathfrak M_\nu$,
+\[
+\varphi_{R,b}\,\psi_{\mathcal M}\,\Sigma_{R,b,\mathcal M}=\sum_{\tilde s_1,\tilde s_2=0}^{P_p-1}2^{\tilde s_1+\tilde s_2}\sum_{(x,y)\in\mathcal M}\mathbf l_{1,t+1}^\top\,\mF^{(\tilde s_1\tilde s_2)}_{x,y}\,\mathbf l_{2,t+1},
+\]
+where $\mF^{(\tilde s_1\tilde s_2)}_{x,y}$ is the matrix of \cref{cor:layer-realise} for the cell $(i_{R,x},(b,x,z),y'')$ of the child $\mathfrak S^{\tilde s_1\tilde s_2}$, with $z=\lceil y/B_{\nu+1}\rceil$ and $y''=y-(z-1)B_{\nu+1}$. This is an identity of integers below $2^{2P_p}r_\nu$, so it holds modulo the group order of level $t+1$.
+\item The shape of $\mathfrak T$, and every index set and coefficient in (3) and (4), depend only on $M$, $m$, $k$, $\alpha$, $t_0$, $\ell_1$, $\ell_2$, $P_p$, the group orders and the address maps of the roots, not on the arrays or the weights.
+\end{enumerate}
+\item In both branches, $\Lambda\le6k+K_kA_Mt_02^kF_M^{k-1}M^{2-\gamma}$ with $K_k=2k^2+500k-486$, and in the recursive branch the counts of \cref{lem:count,lem:history-rows,lem:node-costs} hold.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+Part (a) is the direct case of \cref{lem:list-length} (the first list $(1)$, padded, and the $t_02^kM^2$ values). In (b), item (1) is \cref{lem:descent-terminates}. Item (2) is \cref{lem:layer}(ii), with (A) from \cref{lem:schedule}(3). Item (3) is \cref{cor:layer-realise} for the family of nodes at level $t$ (\cref{lem:descent-terminates}), with the signs of \eqref{eq:bd-matching}. For item (4), $B_{\nu+1}$ divides $B_\nu$ (\cref{lem:schedule}(1)), so \cref{lem:weighted-descent} gives \eqref{eq:bd-weighted}; the children are nonempty nodes at level $t+1$, and \cref{cor:layer-realise} for the level-$(t+1)$ family, which contains them and their subtraction descendants, expands each of their values. Both sides are integers below $2^{P_p}\cdot2^{P_p}\cdot r_\nu$, since $\Sigma_{R,b,\mathcal M}\le r_\nu$. Item (5) is \cref{lem:descent-terminates} with \cref{lem:layer}(vi). Part (c) is \cref{lem:list-length,lem:count,lem:history-rows,lem:node-costs}.
+\end{proof}
+
+\begin{remark}[Degree-two attacks]\label{rem:degree-two-attacks}
+By~\cite[Lemma~4.4]{BBKK18}, the image of a normalised degree-two map $\bar p=(p_{i,j})_{i,j\in[M]}$ on $\{\pm1\}^{n_{\mathsf{var}}}$ can be refuted efficiently at uniform targets in $\{\pm1\}^{M^2}$ when $M^2>K\,s(\bar p)\,n_{\mathsf{var}}\log^2n_{\mathsf{var}}$, for an absolute constant $K$ and $s(\bar p)=M^{-2}\max_{\mathbf x}\sum_{i,j}p_{i,j}(\mathbf x)^2$ (at most the largest number of monomials of a $p_{i,j}$). The proof uses the normalisation (mean $0$ and mean square $1$ under uniform inputs) only through the mean, which removes the constant term of the objective before the integrality-gap bound~\cite[Thm.~A.3]{BBKK18}; for any degree-two map that term is $O(\sqrt{M^2s(\bar p)\log n_{\mathsf{var}}})$ with high probability, below the bound $O(\sqrt{n_{\mathsf{var}}M^2s(\bar p)})$ of~\cite[Lemma~4.6]{BBKK18}. So the same algorithm refutes the image of every degree-two map under a condition of the same form, with $\bar p$ and $s(\bar p)$ in the units of the targets; rescaling $\bar p$ would make the targets no longer values of the outputs.
+
+Identity~\eqref{eq:ov-output-matrix}, on the schedule of \cref{def:schedule} with $k=d$, writes $M^2$ outputs as degree-two forms in $O_d(M^{2-\gamma})$ private entries (the descent forest of \cref{def:descent-forest} with $W=0$; \cref{lem:schedule,lem:descent-terminates,lem:forest-count,lem:costs}). This does not contradict~\cite{BBKK18}. First, we assume nothing about the identity beyond the security of $G_I$, and a refutation of its image would distinguish $G_I$ on $M$ seeds from uniform. Second, the condition fails when the entries are encoded separately. Let the seeds range over all of $\{0,1\}^m$ (as for a local PRG, \cref{cor:local-prg}), let no output be constant (a constant output would distinguish $G_I$ from uniform), let $d\ge2$, and let every output read $d$ distinct seed bits (padding with distinct addresses arranges this). Then all but a fraction $o(1)$ of the outputs lie in a matching of round~$1$ of the full size $r_1=2^{\lfloor2\gamma\log M\rfloor}>M^{2\gamma}/2$ whose private sum takes every value in $\{0,\dots,r_1\}$. Write each entry of $\vz_1$ and $\vz_2$ as an affine function of its own $\pm1$ variables, $n_{\mathsf{var}}$ in all, taking every value the entry takes as the seeds vary, and let $p_{i,j}=2(\vz_1\otimes\vz_2)^\top\mathbf f_{i,j}-1$, so that $\bar p$ maps the encoding of any $M$ seeds to their outputs written as $\pm1$, like the targets. Then $s(\bar p)\cdot n_{\mathsf{var}}\ge(1-o(1))\,r_1M^2/2$, whereas the condition needs $s(\bar p)\cdot n_{\mathsf{var}}<M^2/(K\log^2n_{\mathsf{var}})$; so it fails for all large $M$, whatever $K$. The attacks on block-wise locality two~\cite[Thm.~1.3]{BBKK18},~\cite[Thm.~1.1]{LV17} do not apply either. They are stated for Boolean-valued generators (\cite[Thm.~1.1]{LV17} moreover with one predicate and uniform seeds), which $\bar p$ is not for large $M$, and the size of the blocks rules them out in any case: almost every output depends on at least $r_1$ nonconstant entries of $\vz_2$, so if every output lies inside two blocks of variables, some block has at least $r_1/2$ variables, and these attacks then need at least about $2^{r_1/2}$ outputs, far more than $M^2$ for large $M$. All of this holds on the schedule of the warm-up (\cref{cor:tile}), with the $\gamma$ of that schedule, and so for the structured-seed PRG of \cref{lem:warmup-sprg} read over the integers: when its field has prime order above $M$, as in \cref{sec:warmup}, its private seed holds these entries, and its forms over that field are these forms taken modulo that order.
+\end{remark}

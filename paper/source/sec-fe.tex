@@ -1,0 +1,195 @@
+\providecommand{\lamfe}{\tilde\lambda}%
+\providecommand{\sk}{\mathsf{sk}}
+\providecommand{\ct}{\mathsf{ct}}
+\providecommand{\Nfe}{\hat n}%
+\providecommand{\xext}{\hat{\vx}}%
+\providecommand{\ncol}{n^{\mathsf{col}}}
+\section{The single-key FE scheme}\label{sec:fe}
+
+In this section we build the single-key FE scheme of \cref{thm:fe-1key} and prove that it is correct and that its encryption is sublinear in the size of the functions; its security is proved in \cref{sec:fe-security}. The scheme puts together the pieces of the previous sections. The output matrix (\cref{def:output-matrix}) gives all the random bits of the encoded formulas, which compute the rows of a garbled circuit of the function with pads in the exponent (\cref{def:exp-garbling}). Every emitted bit is a public combination of products of seed bits, which the bilinear decomposition (\cref{cor:descents}) writes as bilinear forms in short lists, and the private sums on these lists are delegated level by level (\cref{sec:delegation}). \Cref{sec:fe-forms} turns the emitted bits into key columns of the quadratic scheme (\cref{lem:pattern-forms}), \cref{sec:fe-scheme} defines the scheme, \cref{sec:fe-correct} proves it correct, and \cref{sec:fe-work} bounds its lengths and the work of the encryptor, ending with \cref{thm:fe-sublinear,thm:fe-1key}.
+
+\paragraph{Setup.} Throughout this section and the next, the structured-seed local PRG (arity $d$, stretch $\tau$, sampler exponent $e_0$), the group generator and the construction constants $\bar c$ and $j_p$ are fixed, with the derived constants of \cref{def:params}, among them $k=6d$, $\alpha$, $\gamma$ and $\delta=\gamma/4$. An instance of the scheme has a security parameter $\lamfe$, a message length $\Nfe$ and a size cap $\tau_f\ge1$; \cref{def:params} gives its scale $Y$, the number $h_{\mathsf s}=h=Y^5$ of shares, the side $M$ of the array of cells and the seed length $n_G$ of the output matrix, and \cref{lem:group-params} gives one group of prime order $p_t$ at each level $t\in\{0,\dots,k-1\}$, with $4M<p_t<2^{P_p}$, and the group scale $W$; we write $p$ for the order of the group at hand. We use the garbled circuit with pads in the exponent, with its matrix $\mB$, the extended message $\xext=(\vx,\mathsf{raw}(\mB))$ of $\Nfe+N_B$ bits and the $A_m$ scalars of each cell (\cref{def:exp-garbling}); the scalars $\varrho$ of each cell and their masks, $\omega=\sum_{v\le h_{\mathsf s}}\omega_v$ and $y=\varrho+\omega$ (\cref{def:open-power}); the encoded formulas with their sharing over the $h_{\mathsf s}$ shares and the \emph{emitted bits} of their connector trees (\cref{lem:formula,lem:formula-encoding,def:sharing,def:connector-trees}); and the $t_0=t_e+t_\omega$ templates of each cell, $t_e$ of them for emitted bits and $t_\omega$ for single bits of the words $\omega_v$ (\cref{lem:template-counts}). We write $\xext^{\oplus}\in\{0,1\}^{h_{\mathsf s}(\Nfe+N_B)}$ for the concatenation of the $h_{\mathsf s}$ shares of $\xext$.
+
+\subsection{Pattern forms and key columns}\label{sec:fe-forms}
+
+A template reads a few bits of the output matrix, each an output of the PRG on one seed. Over the patterns of the seed bits these outputs read, the template's value is a sum of products of seed bits, of the kind that \cref{sec:bilinear} rewrites.
+
+\begin{lemma}[Pattern forms]\label{lem:pattern-forms}\leanref{lem:pattern-forms}
+For each of the $t_0$ templates of a cell and each pattern $\mathbf q\in\{0,1\}^k$, the indicator, over the cells $(i,j)\in[M]^2$, that the $k$ seed bits read by the template at $(i,j)$ follow $\mathbf q$ is a product
+\[
+X^1_{a_1(i),j}\,X^2_{a_2(i),j}\cdots X^k_{a_k(i),j}
+\]
+as in \eqref{eq:bd-products}, with arrays $\mathbf X^1,\dots,\mathbf X^k\in\{0,1\}^{n_G\times M}$ whose columns are seeds of the output matrix or their complements, and public addresses $a_1,\dots,a_k\colon[M]\to[n_G]$; the addresses depend only on the template, and these $t_02^k$ tuples, each with the addresses of its template, are the roots of \cref{cor:descents}, with $m=n_G=M^{1-\alpha}$ (\cref{lem:dims}). Let $\mathbf l_{1,0},\mathbf l_{2,0}$ be the lists of level $0$ of \cref{cor:descents}, each padded with zeros to length at least three, and put
+\[
+\vz_{1,0}:=(1\|\xext^{\oplus})\otimes\mathbf l_{1,0},\qquad \vz_{2,0}:=\mathbf l_{2,0}.
+\]
+Then:
+\begin{enumerate}[nosep,label=(\arabic*)]
+\item for every emitted bit $\chi$ there is a public integer column $\mathbf f$ with $\chi=(\vz_{1,0}\otimes\vz_{2,0})^\top\mathbf f$;
+\item for every scalar of every cell there is a public integer column $\mathbf f_\omega$, its \emph{aggregate column}, with $(\vz_{1,0}\otimes\vz_{2,0})^\top\mathbf f_\omega=\omega$ for its smudging word $\omega$.
+\end{enumerate}
+These $(t_e+A_m)M^2$ columns, the \emph{key columns of level~$0$}, depend only on the dimensions, the layout of the function, the compiled wirings of the output matrix, the addresses and the group orders; no column is given for a single pattern, for a single bit of a word $\omega_v$, or for $\mB$. The vector $\vz_{1,0}$ has length $(1+h_{\mathsf s}(\Nfe+N_B))|\mathbf l_{1,0}|$.
+\end{lemma}
+
+\begin{proof}
+\emph{Roots.} A template reads at most six bits of the output matrix: an emitted bit at most six (three factors and three edges, \cref{def:connector-trees}), and a bit of a word $\omega_v$ one. We pad its reads to exactly six with reads of the first type of share~$1$ at its own cell, which its value ignores. It also reads at most one bit of $\xext^{\oplus}$ (\cref{def:sharing}). By \cref{lem:local-randomness}, the bit that the $\tilde r$th read gives at the cell $(i,j)$ is output $\mathsf{row}_{\tilde r}(i)$ of the PRG, under the index of its share, on the column seed $\mathsf{perm}_{\tilde r}(j)$ of its type, for a public map $\mathsf{row}_{\tilde r}$ of the rows and a public permutation $\mathsf{perm}_{\tilde r}$ of the columns, both fixed by the read's offset; this output applies a truth table to the seed bits at the $d$ addresses of row $\mathsf{row}_{\tilde r}(i)$. List the $6d=k$ addresses of the six reads as $a_1(i),\dots,a_k(i)$, and let $\mathbf X^q$ be the array of the corresponding seeds with columns permuted by $\mathsf{perm}_{\tilde r}$, complemented where $\mathbf q$ has a $0$. Then the product of the statement is $1$ exactly when the addressed seed bits follow $\mathbf q$.
+
+\emph{(1).} An emitted bit is its initial bit, a product of three bits, one from a share of each of the three matrices of the encoding, XOR the bits on its incident edges (\cref{def:connector-trees}); it is a function of the six reads and, through the formal place $0$ of a middle entry (\cref{def:sharing}), at most one bit $x^\oplus$ of $\xext^{\oplus}$, in which $x^\oplus$ enters at most once. For a pattern $\mathbf q$ the six reads are fixed, so let $\chi_\beta(\mathbf q)\in\{0,1\}$ be the value of $\chi$ at $x^\oplus=\beta$. Exactly one pattern has indicator $1$, hence over the integers
+\[
+\chi=\sum_{\mathbf q}\chi_0(\mathbf q)\,\mathbf 1[\mathbf q]+x^\oplus\sum_{\mathbf q}\bigl(\chi_1(\mathbf q)-\chi_0(\mathbf q)\bigr)\mathbf 1[\mathbf q],
+\]
+with $\mathbf 1[\mathbf q]$ the indicator that the seed bits read at the cell follow $\mathbf q$. By \cref{cor:descents}(b)(3) (and (a) in the direct branch), every $\mathbf 1[\mathbf q]$ is $\mathbf l_{1,0}^\top\mF_{\mathbf q}\mathbf l_{2,0}=(\mathbf l_{1,0}\otimes\mathbf l_{2,0})^\top\mathbf f_{\mathbf q}$ for a public integer matrix $\mF_{\mathbf q}$ and its column $\mathbf f_{\mathbf q}$, which lists the entries of $\mF_{\mathbf q}$ row by row; padding by zeros does not change this. As $\vz_{1,0}\otimes\vz_{2,0}=(1\|\xext^\oplus)\otimes\mathbf l_{1,0}\otimes\mathbf l_{2,0}$, the column $\mathbf f$ has one block for each entry of $(1\|\xext^\oplus)$. Put $\sum_{\mathbf q}\chi_0(\mathbf q)\mathbf f_{\mathbf q}$ in the block of the entry $1$, and $\sum_{\mathbf q}(\chi_1(\mathbf q)-\chi_0(\mathbf q))\mathbf f_{\mathbf q}$ in the block of $x^\oplus$ (nothing there if there is no such bit). Then $(\vz_{1,0}\otimes\vz_{2,0})^\top\mathbf f=\chi$.
+
+\emph{(2).} A template for a bit of a word $\omega_v$ reads that one bit, so the same argument with no bit of $\xext^\oplus$ gives a column $\mathbf f_{v,j'}$ for bit $j'$ of $\omega_v$. Put $\mathbf f_\omega:=\sum_{v\le h_{\mathsf s}}\sum_{j'}2^{j'}\mathbf f_{v,j'}$; then $(\vz_{1,0}\otimes\vz_{2,0})^\top\mathbf f_\omega=\sum_v\omega_v=\omega$.
+
+There are $t_e$ emitted bits and $A_m$ scalars in each of the $M^2$ cells. The coefficients come from the truth tables of the templates, the layout and \cref{cor:descents}(b)(5).
+\end{proof}
+
+At the positive levels, $\vz_{1,t}:=\mathbf l_{1,t}\|\mathbf l'_{1,t}$ and $\vz_{2,t}:=\mathbf l_{2,t}\|\mathbf l'_{2,t}$, the lists of level $t$ (\cref{def:selector}; the primed parts are empty if no node at level $t-1$ has private sums), again padded with zeros to length at least three, and the key columns of level $t\ge1$ are those of keyed column selection for the nodes at level $t-1$ (\cref{lem:selector-realization}(d)), with zero coefficients at the padding coordinates. We pad to length at least three only to meet the hypothesis $n_1,n_2\ge3$ of \cref{def:quad-scheme,lem:quad-instance}, under which every width in \cref{lem:quad-instance} is at least the width three of \cref{asm:bilateral-2lin}. The scheme of~\cite[App.~A]{Wee20} has no lower bound on the lengths, and our proof needs none: \cref{lem:bilateral-width} covers every width $w\ge1$, and for $w\le2$ the two sides of its game differ only when the matrix has rank below $w$ (the assumption ``holds unconditionally'' there~\cite[Sec.~2.1]{Wee20}). The padding costs at most $6k$ list entries, the term $6k$ of \cref{lem:list-length}.
+
+\subsection{The scheme}\label{sec:fe-scheme}
+
+\begin{definition}[The single-key FE scheme]\label{def:fe-scheme}\leanref{def:fe-scheme}
+The scheme has security parameter $\lamfe$, message length $\Nfe$ and size cap $\tau_f$, with the dimensions of the setup paragraph. Every element of $\F_p$ that setup or encryption draws for the quadratic scheme of a level, the matrices of \cref{def:quad-scheme} and its row coins included, is a uniform $\ell_p$-bit integer reduced modulo $p$ (\cref{lem:modp-draw}). If $f$ has no outputs, use the normal form with no active inputs, both constants, no gates and one output reading the constant $0$. Its demand count is $3\le M^2$, so \cref{lem:routing}(B) lays it out with the original parameters even when $\tau_f=1$. Store the requested output arity with the layout. Decryption discards the dummy bit when that arity is zero. The routed function then has the same value on every pair of FE messages, as required by the selective game.
+
+\textbf{Setup.} On input $(1^{\lamfe},\Nfe,\tau_f)$ and a circuit $f$ of size at most $\tau_f$ on $\Nfe$ inputs:
+\begin{enumerate}[nosep]
+\item compute the dimensions; draw $h_{\mathsf s}$ independent indices $I_1,\dots,I_{h_{\mathsf s}}\leftarrow\IdSamp(1^{n_G})$ of the output matrix, one per share, and one group per level $t<k$ (\cref{lem:group-params});
+\item lay out $f$ on the routing network (\cref{lem:routing}); build its formulas, their encodings, the sharing and the connector trees, and the templates;
+\item build the descent forest of \cref{cor:descents} on the roots of \cref{lem:pattern-forms}, with the lists $\mathbf l_{1,t},\mathbf l_{2,t}$ of every level and the vectors $\vz_{1,t},\vz_{2,t}$ of \cref{sec:fe-forms}, and the key columns of every level (\cref{lem:pattern-forms,lem:selector-realization});
+\item at every level $t$, run the setup of the quadratic scheme (\cref{def:quad-scheme}) for vectors of lengths $|\vz_{1,t}|$ and $|\vz_{2,t}|$, and its key generation on every key column of level $t$.
+\end{enumerate}
+The \emph{public key} $\pk$ holds the dimensions, the compiled wirings $\mathsf{cw}_M(I_1),\dots,\mathsf{cw}_M(I_{h_{\mathsf s}})$ at the length of the output matrix (\cref{def:compiled-wiring}), the instructions (\cref{def:instruction-list}) and the $k$ public keys of the quadratic scheme. The \emph{functional key} $\sk_f$ holds $\pk$, the layout with its truth tables and requested output arity, and the keys of all key columns.
+
+\textbf{Encryption.} On input $\pk$ and $\vx\in\{0,1\}^{\Nfe}$:
+\begin{enumerate}[nosep]
+\item draw the $N_B$ bits of $\mB$ and send $\gp{\mB}{2}$ in the group of level $0$; draw $h_{\mathsf s}-1$ shares of $\xext$ uniformly, and the last share by XOR;
+\item draw a tape of $q(n_G)$ bits for every share, type and column of the output matrix, and compute the seeds with the seed sampler of \cref{def:sprg}, from the public strings in the compiled wirings;
+\item for $t=0,\dots,k-1$: draw the row coins of level $t$; compute the entries of $\vz_{1,t}$ and the entries of $\vz_{2,t}$ other than private sums (the \emph{easy entries}) by the instructions; form the ciphertext of level $t$ of \cref{def:quad-scheme}, with the fields of every private sum omitted (\cref{lem:missing-entries}); if $t<k-1$, draw the shifts, the weights and the masks of keyed column selection for the nodes at level $t$, and compute its shares from the masks and the row coins and public key of level $t$ (\cref{def:selector}); the lists of level $t+1$ use them.
+\end{enumerate}
+
+\textbf{Decryption.} On input $\sk_f$ and a ciphertext:
+\begin{enumerate}[nosep]
+\item for $t=k-1,\dots,1$: decrypt the key columns of level $t$ (\cref{lem:quad-correct}); for every private sum at level $t-1$, find the guess with a zero flag, read the two shares there and multiply them to obtain the omitted fields (\cref{lem:selector-correct}), and complete the ciphertext of level $t-1$;
+\item at level $0$: decrypt every key column; read every emitted bit by comparison with $\gp0T$ and $\gp1T$ (\cref{lem:root-decode}); XOR the emitted bits of every entry of every encoded matrix $\mathbf Z_0$ (\cref{lem:share-correct}), solve the triangular systems (\cref{lem:formula-encoding}) to obtain the bits of $y$ for every scalar, and put $\gp{\varrho}{T}:=\gp{y}{T}/\gp{\omega}{T}$, with $\gp{\omega}{T}$ from its column;
+\item evaluate the garbled circuit with pads in the exponent from the $\gp{\varrho}{T}$ and $\gp{\mB}{2}$ (\cref{lem:exp-garbling-correct}), and return its output list truncated to the requested arity.
+\end{enumerate}
+\end{definition}
+
+The encryptor computes the seeds, never the arrays of the output matrix, and never a private sum, a masked word $y$, a wire of the garbled circuit of $f$ or a whole cell: it reads the compiled wirings and runs only the seed sampler's circuit, of size at most $n_G(\log(n_G+2))^{e_0}$, at the length of the output matrix. The private sums are what keyed column selection delegates.
+
+\begin{definition}[Instructions]\label{def:instruction-list}\leanref{def:instruction-list}
+The \emph{instructions} in the public key list, for every level $t$: for every entry of $\vz_{1,t}$ and every easy entry of $\vz_{2,t}$ that keyed column selection does not place, the seed bits, complements and weight bits of keyed column selection whose product it is, as at most $4(k+1)^2$ bit pointers, constants and masks included, and for an entry of $\vz_{1,0}$ also a pointer to its bit of $\xext^\oplus$; for an entry that keyed column selection places, pointers to its draws and shifts, and for a payload bit also to the masks, the row coins and the entries of the public key from which its share is computed; for every omission, its coordinate in the ciphertext of level $t$, its shifts, its masks and its keyed column selection; and the ranges of all draws. The root lists are made for all templates and patterns, irrespective of the coefficients. Setup computes the instructions from the dimensions, the compiled wirings and the group orders (\cref{cor:descents}(b)(5)); no address is selected by a private bit, and the requests of the encryptor and their number depend only on the public key.
+\end{definition}
+
+The bound $4(k+1)^2$ holds because every entry of a list that keyed column selection does not place is a literal times at most $k$ weight bits, a multiplier is a product of at most $k$ such entries and weight bits, and a value stored directly is a multiplier times at most $k$ further entries (\cref{lem:cross-descent,lem:weighted-descent}); so an entry needs at most $(k+1)+2k(k+1)\le4(k+1)^2$ pointers.
+
+\subsection{Correctness}\label{sec:fe-correct}
+
+\begin{theorem}[Correctness]\label{thm:fe-correct}\leanref{thm:fe-correct}
+For every circuit $f$ of size at most $\tau_f$ on $\Nfe$ inputs, every $\vx\in\{0,1\}^{\Nfe}$ and all random tapes of setup and encryption, decryption outputs $f(\vx)$. No condition on the indices, the ranks of the matrices drawn or collisions of labels is needed.
+\end{theorem}
+
+\begin{proof}
+We claim that for $t=k-1,\dots,0$, when decryption reaches level $t$, it holds the complete ciphertext of level $t$. For $t=k-1$ the ciphertext has no omission, since every node at level $k-1$ is at round $k$ and has no private sum (\cref{cor:descents}(b)(1), \cref{lem:missing-entries}). Let $t\ge1$ and assume the claim at $t$. By \cref{lem:quad-correct}, decrypting a key column $\mathbf f$ of level $t$ gives $\gp{(\vz_{1,t}\otimes\vz_{2,t})^\top\mathbf f}{T}$, which by \cref{lem:selector-realization}(d) is the component of a selection output \eqref{eq:dl-selection} that the column encodes. By \cref{lem:selector-correct}, for every private sum of level $t-1$ exactly one guess has a zero flag, and the componentwise product of the two shares read there is the triple of omitted fields of the sum, on every tape; so the ciphertext of level $t-1$ is complete. This proves the claim.
+
+At level $0$, \cref{lem:quad-correct,lem:pattern-forms} give $\gp{\chi}{T}$ for every emitted bit $\chi$ and $\gp{\omega}{T}$ for every scalar, and \cref{lem:root-decode} gives every $\chi$. By \cref{lem:share-correct} the XOR of the emitted bits of an entry of an encoded matrix $\mathbf Z_0$ is that entry, and by \cref{lem:formula-encoding} the solution of each system gives one bit of $y$ (\cref{lem:formula}); so decryption obtains every $y=\varrho+\omega$ as an integer and $\gp{\varrho}{T}=\gp{y}{T}/\gp{\omega}{T}$. Finally \cref{lem:exp-garbling-correct} evaluates the garbled circuit of the layout on these powers (\cref{lem:routing}). Returning its outputs with the projection of \cref{def:fe-scheme} gives $f(\vx)$, including the empty string when $f$ has no outputs. Every step is an identity that holds on every tape.
+\end{proof}
+
+\subsection{Lengths and the work of the encryptor}\label{sec:fe-work}
+
+A private sum whose fields are omitted is an \emph{omission}; let $\mathcal W_t$ be the set of omissions at level $t$ and $\mathcal W=\bigcup_t\mathcal W_t$. Let $\mathcal B$ be the set of nodes $\mathfrak S$ with $Z_{\mathfrak S}>0$ private sums, with $e_{\mathfrak S}$, $D_{\mathfrak S}$, $L_{\mathfrak S}$, $\mathcal G$ and $\mathfrak M_\nu$ as in \cref{sec:bd-descents}. The number of key columns at level $t$ is $\ncol_0=(t_e+A_m)M^2$ and, for $t\ge1$, $\ncol_t=\sum2L_{\mathfrak S}Z_{\mathfrak S}D_{\mathfrak S}^2$ over the nodes at level $t-1$ (\cref{lem:selector-realization}). Group descriptions and elements of the two source groups have lengths $\ell_\Gamma$, $\ell_1$ and $\ell_2$ (\cref{def:pairing-group}).
+
+\begin{lemma}[Lengths]\label{lem:lengths}\leanref{lem:lengths}
+Written with fixed-width fields, and with $|\langle\lamfe,\Nfe,\tau_f\rangle|$, $|\mathsf{ins}|$ and $|\langle f\rangle|$ the lengths of the framed parameters, the instructions and the layout (including the requested output arity),
+\[
+\begin{aligned}
+|\pk|&\le|\langle\lamfe,\Nfe,\tau_f\rangle|+h_{\mathsf s}\Phi_t(n_G,M)+|\mathsf{ins}|\\
+&\qquad+\textstyle\sum_{t<k}\bigl(\ell_\Gamma+(6+6|\vz_{1,t}|+4|\vz_{2,t}|)\ell_1+(2|\vz_{1,t}|+2|\vz_{2,t}|)\ell_2\bigr),\\
+|\sk_f|&\le|\pk|+|\langle f\rangle|+3\ell_2\textstyle\sum_{t<k}\ncol_t,\\
+|\mathsf{ct}|&\le2w_B\ell_2+\textstyle\sum_{t<k}\bigl((3+3|\vz_{1,t}|+2|\vz_{2,t}|-2|\mathcal W_t|)\ell_1+(|\vz_{2,t}|-|\mathcal W_t|)\ell_2\bigr),
+\end{aligned}
+\]
+and the encryptor's tape has at most
+\[
+\begin{aligned}
+&N_B+(h_{\mathsf s}-1)(\Nfe+N_B)+h_{\mathsf s}P_0M\,q(n_G)+6k\ell_p\\
+&\qquad+3\ell_p|\mathcal W|+\textstyle\sum_{\mathfrak S\in\mathcal B}\bigl(2e_{\mathfrak S}Z_{\mathfrak S}+\ell_pL_{\mathfrak S}D_{\mathfrak S}(4|\mathcal G|+2|\mathfrak M_\nu|)\bigr)
+\end{aligned}
+\]
+bits, where $P_0$ is the number of types per share (\cref{lem:template-counts}).
+\end{lemma}
+
+\begin{proof}
+We go through \cref{def:fe-scheme}. The public key holds, besides the parameters and instructions, the $h_{\mathsf s}$ compiled wirings of $\Phi_t(n_G,M)$ bits each, and at every level the public key of \cref{def:quad-scheme}: the group, $\gp{\mathbf A_0}{1}$ (six entries), $\gp{\mathbf A_0\mathbf W_0}{1}$ ($4|\vz_{1,t}|+4|\vz_{2,t}|$ entries), $\gp{\mathbf A_1}{1}$ and $\gp{\mathbf A_1}{2}$ ($2|\vz_{1,t}|$ each) and $\gp{\mathbf A_2}{2}$ ($2|\vz_{2,t}|$). A key of the quadratic scheme has three elements of the second group per column. The ciphertext of level $t$ has $3+|\vz_{1,t}|+2(|\vz_{1,t}|+|\vz_{2,t}|)$ elements of the first group and $|\vz_{2,t}|$ of the second, and every omission removes two of the first and one of the second (\cref{lem:missing-entries}). The ciphertext also holds $\gp{\mB}{2}$, of $2w_B$ elements. The tape holds the bits of $\mB$, the $h_{\mathsf s}-1$ free shares of $\xext$, the $h_{\mathsf s}P_0M$ tapes of the output matrix, six row coins of $\ell_p$ bits per level, for every omission its three masks of $\ell_p$ bits (\cref{def:selector}), and for every node of $\mathcal B$ its $2Z_{\mathfrak S}$ shifts of $e_{\mathfrak S}$ bits and its $L_{\mathfrak S}D_{\mathfrak S}(4|\mathcal G|+2|\mathfrak M_\nu|)$ field elements of keyed column selection (\cref{lem:selector-realization}).
+\end{proof}
+
+The next lemma bounds the quantities that do not grow with $M$, as powers of $Y$. In $O_H(Y^E)$ the constant may depend on $H$ (and on the fixed data), but the exponent $E$ does not.
+
+\begin{lemma}[Short side]\label{lem:short-side}\leanref{lem:short-side}
+Put $E_l:=2^9j_p$. Then $W,n_{\mathsf{trk}}=O_H(Y)$; $\kappa$, $P_p$, $\ell_p$, $\ell_m$, $w_B$, the length of the smudging words, the length of $y$ and the auxiliary length $Z_{\mathsf{len}}$ of \cref{lem:formula} are $O_H(Y^{4j_p})$; $\Nfe+N_B=O_H(Y^{8j_p})$; $A_m=O_H(Y^{4j_p+1})$; the number $\nf$ of formulas per cell and the number $J_{\mathsf{loc}}$ of type-and-offset pairs of local variables are $O_H(Y^{8j_p+1})$; the order of the encodings satisfies $l\le2^{514}Z_{\mathsf{len}}^{128}=O_H(Y^{E_l})$; and $P_0$, $t_e$, $t_\omega$, $t_0=O_H(Y^{4E_l+16j_p+17})$. No exponent depends on the size or the depth of the seed sampler.
+\end{lemma}
+
+\begin{proof}
+We use $M\le Y^H$ (\cref{lem:dims}), so $\log M\le H\log Y$, and $h_{\mathsf s}=Y^5\le Y^{4j_p}$, since $j_p\ge6$. Then $W=Y+\lceil\log(2M+2)\rceil$ and $n_{\mathsf{trk}}=1+8\log M$ are $O_H(Y)$ (\cref{lem:group-params,def:params}). So $\kappa=\kappa_0W^{4j_p}$, $P_p$ and $\ell_p$ (which add $2W^4\le2W^{4j_p}$), $\ell_m=2\ell_p+1$, $w_B=192\ell_m$, the smudging length $2\ell_p+2W^4+8$, the length of $y$ (which adds $\lceil\log(h_{\mathsf s}+1)\rceil$) and $Z_{\mathsf{len}}=2^{16}(1+L_y+h_{\mathsf s}+\ell_p)$ are $O_H(Y^{4j_p})$ (\cref{def:exp-garbling,def:open-power,lem:formula}). Next, $\Nfe\le Y$ and $N_B=2w_B\ell_p$; $A_m=n_{\mathsf{trk}}(65\ell_m+1)$; $\nf$ is $A_m$ times the length of $y$, and $J_{\mathsf{loc}}=(1+2\log M)n_{\mathsf{trk}}(4\ell_p+1)+A_m(2\ell_p+2W^4+8)$ (\cref{def:local-variables}). For $l=2s_0=2^{D_*+2}$ with $D_*=384+128\lceil\log Z_{\mathsf{len}}\rceil\le512+128\log Z_{\mathsf{len}}$, we get $l\le4\cdot2^{512}Z_{\mathsf{len}}^{128}=2^{514}Z_{\mathsf{len}}^{128}$, and $Z_{\mathsf{len}}^{128}=O_H(Y^{2^9j_p})$. Finally, by \cref{lem:template-counts}, with $J_l=(l-1)l<l^2$, $J'=J_l(1+J_{\mathsf{loc}})$ and $d_h=h_{\mathsf s}^3-(h_{\mathsf s}-1)^3\le3h_{\mathsf s}^2$, the counts $P_0\le n_{\mathsf{trk}}(4\ell_p+1)+A_mL_\omega+\nf(l^2+2J_l^2(1+J_{\mathsf{loc}})d_h)$ and $t_e\le\nf J_l^2(1+J_{\mathsf{loc}})\cdot4h_{\mathsf s}^3$ are $O_H(Y^{(8j_p+1)+4E_l+(8j_p+1)+15})$, and $t_\omega=A_mL_\omega h_{\mathsf s}$ is smaller. No term involves the seed sampler, which enters no formula.
+\end{proof}
+
+\begin{lemma}[Public work]\label{lem:public-work}\leanref{lem:public-work}
+There are an integer $E_1$, independent of $H$, and a constant $C_H$ such that each of $|\pk|$, $|\mathsf{ct}|$, the length of the encryptor's tape and the size of the circuit $\Enc(\pk,\cdot)$ with $\pk$ wired in is at most $C_HY^{E_1}M^{2-\gamma}$, in both branches of \cref{cor:descents}. Encryption runs in time, and its circuit is printed in time, polynomial in $\lamfe+\Nfe+\tau_f$.
+\end{lemma}
+
+\begin{proof}
+All four quantities are sums of terms of three kinds, by \cref{lem:lengths} and \cref{def:fe-scheme}.
+
+\emph{The lists.} The total length of the lists of all levels, with the shift bits and the field elements of keyed column selection, is at most $\Lambda\le6k+K_kA_Mt_02^kF_M^{k-1}M^{2-\gamma}$ (\cref{lem:list-length}), where $A_M=L=1+2(\ell_2+2\ell_1+3)$ and $F_M=8+16A_MP_p^2$. Here $\ell_1$ and $\ell_2$ are fixed polynomials in $\kappa$ (\cref{def:pairing-group}), and $\kappa=O_H(Y^{4j_p})$ (\cref{lem:short-side}), so $A_M$ and $F_M$ are $O_H(Y^{E})$ for exponents $E$ independent of $H$, and so is $t_0$ (\cref{lem:short-side}). The vectors are the lists, the first one of level $0$ multiplied by $1+h_{\mathsf s}(\Nfe+N_B)$; every omission is a private sum, so $|\mathcal W|\le\Lambda$. Each entry of a vector costs at most $9\ell_1+3\ell_2$ bits of public key and ciphertext (\cref{lem:lengths}), $\ell_p$ bits of tape, and a circuit of size polynomial in $Y$, with degree independent of $H$, for its pointers, its product and its group exponentiations by $\ell_p$-bit scalars (\cref{def:instruction-list}); every omission at a node $\mathfrak S$ costs its three masks and the $6D_{\mathfrak S}+6\le9D_{\mathfrak S}$ exponentiations by $\ell_p$-bit scalars of its shares (\cref{def:selector}), each polynomial in $Y$ with degree independent of $H$, so the $Z_{\mathfrak S}$ omissions of $\mathfrak S$ cost at most a polynomial in $Y$ times the term $D_{\mathfrak S}Z_{\mathfrak S}$ of $\Lambda$ (\cref{sec:bd-descents}); and the instructions cost a factor polynomial in $k$ and in the widths of the pointers, which are $O(\log(M+P_0+t_0+\kappa))=O_H(Y)$.
+
+\emph{The output matrix.} The tapes take $h_{\mathsf s}P_0M\,q(n_G)$ bits and the seed sampler's circuits at most as many gates (\cref{def:sprg}); the compiled wirings take $h_{\mathsf s}\Phi_t(n_G,M)=h_{\mathsf s}\bigl(E_s(n_G)+M(d\lceil\log(n_G+1)\rceil+2^d)\bigr)$ bits. Since $Mn_G=M^{2-\alpha}\le M^{2-\gamma}$ (\cref{lem:dims}) and $\lceil\log(n_G+2)\rceil^{e_0}\le((3+H)Y)^{e_0}$, these are $O_H(Y^{E})M^{2-\gamma}$ with $E$ independent of $H$.
+
+\emph{The rest.} The parameters, the group descriptions, the six row coins per level, $\gp{\mB}{2}$ and the shares of $\xext$ are polynomial in $Y$ (\cref{lem:short-side}).
+
+Let $E_1$ be the largest exponent of $Y$ in these bounds, after $\log M\le H\log Y$ and $3+H\log Y\le(3+H)Y$ are substituted, and $C_H$ the sum of the coefficients; $H$ enters only the coefficients. In the direct branch $\Lambda$ obeys the same bound. For the time: $Y$ and $M$ are polynomial in $\lamfe+\Nfe+\tau_f$ (\cref{def:params,lem:dims}), the seed sampler runs and is printed in polynomial time (\cref{def:sprg}), and everything else above is computed in time polynomial in its size.
+\end{proof}
+
+The constants $E_1$ and $C_H$ are not computed; \cref{rem:galactic} gives a lower bound on $E_1$. The exponent $H$ is fixed after $E_1$, which does not depend on it.
+
+\begin{definition}[The exponent constants]\label{def:a-star}\leanref{def:a-star}
+Put $E_*:=2+E_1+8\bar j(b+1)$ and $H:=\max\{H_{\min},\lceil4E_*/\gamma\rceil\}$, with $H_{\min}$ of \cref{def:params}. With $H$ fixed, replace $C_H$ by the integer $2^{2b+6}\lceil C_H\rceil$, and put
+\[
+\bar Y_0:=2(Y_0+36+k+\bar j+b),\qquad A_*:=2+E_*+\bigl\lceil\log\bigl(2+C_H\bar Y_0^{\,E_*}\bigr)\bigr\rceil .
+\]
+\end{definition}
+
+\begin{theorem}[Sublinear encryption]\label{thm:fe-sublinear}\leanref{thm:fe-sublinear}
+For every $\lamfe$, $\Nfe$ and $\tau_f\ge1$, with $J_0=2/\gamma$,
+\[
+C_HY^{E_*}\tau_f^{1-1/J_0}\le(\lamfe+\Nfe+2)^{A_*}\,\tau_f^{1-\delta},
+\]
+and so every natural number at most $C^\circ_HY^{E_1}M^{2-\gamma}$, with $C^\circ_H$ the constant of \cref{lem:public-work} before \cref{def:a-star} replaces it, is at most $(\lamfe+\Nfe+2)^{A_*}\tau_f^{1-\delta}$, with $\delta=\gamma/4$.
+\end{theorem}
+
+By \cref{lem:public-work}, this bounds each of its four quantities, in both branches of \cref{cor:descents}.
+
+\begin{proof}
+First, let $C^\circ_H$ be the constant of \cref{lem:public-work}, before \cref{def:a-star} replaces it by $2^{2b+6}\lceil C_H\rceil$. Let $x\le C^\circ_HY^{E_1}M^{2-\gamma}$ (by \cref{lem:public-work}, each of the four quantities is such an $x$); then $M^{2-\gamma}\le2^{2b+6}Y^{8\bar j(b+1)}\tau_f^{1-1/J_0}$ (\cref{lem:dims}); as $2^{2b+6}C^\circ_H\le C_H$ and $E_1+8\bar j(b+1)<E_*$, $x\le C_HY^{E_*}\tau_f^{1-1/J_0}$. It remains to prove the displayed inequality. We claim that $Y\le\bar Y_0(\lamfe+\Nfe+2)\tau_f^{1/H}$. Indeed $Y$ is the least power of two at least $Y_0+\lamfe+\Nfe+32+k+\bar j+b+\lceil\tau_f^{1/H}\rceil$ (\cref{def:params}), so it is less than twice this sum. With $X:=(\lamfe+\Nfe+2)\tau_f^{1/H}\ge1$, we have $Y_0+33+k+\bar j+b\le(Y_0+33+k+\bar j+b)X$, $\lamfe+\Nfe\le X$ and $\tau_f^{1/H}\le X$, so the sum is at most $(Y_0+35+k+\bar j+b)X$ and $Y<\bar Y_0X$. By \cref{def:a-star}, $E_*/H\le\gamma/4$ and $C_H\bar Y_0^{\,E_*}\le2^{A_*-E_*-2}$. Then
+\begin{align*}
+C_HY^{E_*}\tau_f^{1-1/J_0}&\le C_H\bar Y_0^{\,E_*}(\lamfe+\Nfe+2)^{E_*}\,\tau_f^{E_*/H+1-\gamma/2}&&\text{(the claim; $1/J_0=\gamma/2$)}\\
+&\le2^{A_*-E_*-2}(\lamfe+\Nfe+2)^{E_*}\,\tau_f^{1-\gamma/4}&&\text{(\cref{def:a-star})}\\
+&\le(\lamfe+\Nfe+2)^{A_*}\,\tau_f^{1-\delta}&&\text{($\lamfe+\Nfe+2\ge2$).}
+\end{align*}
+\end{proof}
+
+\begin{theorem}[Single-key FE]\label{thm:fe-1key}\leanref{thm:fe-1key}
+For every $\lamfe$, $\Nfe$ and $\tau_f\ge1$, the scheme of \cref{def:fe-scheme}, with the paddings below, is a public-key single-key FE scheme for all circuits of size at most $\tau_f$ on $\Nfe$ inputs, with the following properties.
+\begin{enumerate}[nosep,label=(\roman*)]
+\item \emph{Correctness:} decryption outputs $f(\vx)$ on every random tape.
+\item \emph{Succinctness:} $|\pk|$, $|\mathsf{ct}|$ and the length of the encryptor's tape are each at most $(\lamfe+\Nfe+2)^{A_*}\tau_f^{1-\delta}$, and are padded to the integer part of this bound, so that they depend only on $(\lamfe,\Nfe,\tau_f)$; the circuit $\Enc(\pk,\cdot)$ with $\pk$ wired in, which reads the padded tape and outputs the padded ciphertext, has size at most $5(\lamfe+\Nfe+2)^{A_*}\tau_f^{1-\delta}$ and is padded with gates to the integer part of this bound, so that its size also depends only on $(\lamfe,\Nfe,\tau_f)$.
+\item[(ii$'$)] \emph{The functional key:} its unpadded length depends on the random wirings of the output matrix, but it has a polynomial majorant $p_{\mathsf{sk}}(\lamfe,\Nfe,\tau_f)$; setup outputs a field of $\lceil\log(p_{\mathsf{sk}}+1)\rceil$ bits holding $|\sk_f|$, then $\sk_f$, then zeros, to the total length $p_{\mathsf{sk}}+\lceil\log(p_{\mathsf{sk}}+1)\rceil$, and decryption reads the field and removes the padding. The functional key is not claimed short.
+\item[(iii)] \emph{Efficiency:} setup (which issues the one key), encryption and decryption run in time polynomial in $\lamfe+\Nfe+\tau_f$, and $\Enc(\pk,\cdot)$ is printed in polynomial time.
+\item[(iv)] \emph{Security:} the selective security of \cref{lem:fe-selective}.
+\end{enumerate}
+This is the premise of~\cite[Def.~2.1]{BV15} (\cref{def:fe-1key}) when the size cap $\tau_f$ is the size $s$ of $f$, as in \cref{def:main-obfuscator}, with the exponent $\delta$ of \cref{def:fe-1key} (the $\varepsilon$ of~\cite{BV15}) and $\Phi(\Nfe,\lamfe)=5(\lamfe+\Nfe+2)^{A_*}$.
+\end{theorem}
+
+\begin{proof}
+(i) is \cref{thm:fe-correct}, and the padding is undone by decryption. For (ii), \cref{thm:fe-sublinear} and the sentence after it bound the four quantities of \cref{lem:public-work}, unpadded, by $(\lamfe+\Nfe+2)^{A_*}\tau_f^{1-\delta}$, which is at least $4$, as $\lamfe,\Nfe\ge1$ (\cref{def:params}) and $\tau_f\ge1$; the padding of $\pk$ adds nothing to the circuit, as $\pk$ is wired in. Padding the tape and the ciphertext to the integer part of this bound adds to the circuit $\Enc(\pk,\cdot)$ at most that many input ports, that many output ports, one wire for each new output port and the constant $0$, so under \cref{conv:model} the circuit then has size at most $4(\lamfe+\Nfe+2)^{A_*}\tau_f^{1-\delta}+1$, which is less than the integer part of $5(\lamfe+\Nfe+2)^{A_*}\tau_f^{1-\delta}$ by more than $(\lamfe+\Nfe+2)^{A_*}\tau_f^{1-\delta}-2\ge2$. A gate of fan-in one that reads the constant $0$ adds $2$ to the size, and a gate of fan-in two that reads the constant $0$ and an input port adds $3$; as every integer at least $2$ is a sum of twos and threes, such gates pad the circuit to that integer part exactly. For (ii$'$), by \cref{lem:lengths} $|\sk_f|$ is at most $|\pk|$ plus the layout of $f$ plus $3\ell_2$ times the number of key columns; the number of key columns of positive levels depends on the nodes with private sums, which depend on the wirings drawn by setup, but each term is at most a polynomial in the dimensions by \cref{lem:count,lem:list-length} and \cref{lem:short-side}, so a polynomial $p_{\mathsf{sk}}$ exists. For (iii), setup and decryption expand every node of the descent forest, every formula and every key column, in time polynomial in $Y$ and $M$ by \cref{lem:count,lem:short-side} and \cref{cor:descents}(b)(5), and $Y,M$ are polynomial in $\lamfe+\Nfe+\tau_f$; encryption is \cref{lem:public-work}. Each padding is a deterministic public map applied to the output of the scheme, so correctness is unchanged and the selective security of \cref{lem:fe-selective} holds for the padded scheme, with its polynomial $q_{\mathsf{FE}}$ taken for the padded scheme (each reduction pads the view that it generates before the final test).
+\end{proof}

@@ -1,0 +1,1915 @@
+{
+ "paper": "Indistinguishability Obfuscation from Bilinear Maps and Local Pseudorandomness",
+ "built": "2026-12-20",
+ "pdf_sha256": "0067e0c5c450afea45979db4c5b821f11d27f3ab0a430267ca4e872a768b77d6",
+ "lean_commit": "6423b00a67cb21592829fea28e4c2d4d95909a5a",
+ "note": "Numbers and pages are those printed in the PDF with this SHA-256. 'lean' is the Lean name that a statement's badge shows; 'tag' is full, partial or def (prefixed 'variant' for a variant badge), or 'formal version' for an informal statement of the introduction whose formal versions are listed, when the PDF shows a badge, linking to lean_commit; null otherwise.",
+ "labels": {
+  "sec:intro": {
+   "number": "1",
+   "page": "1",
+   "title": "Introduction",
+   "kind": "Section",
+   "lean": null,
+   "tag": null
+  },
+  "sec:results": {
+   "number": "1.1",
+   "page": "1",
+   "title": "Our results",
+   "kind": "Subsection",
+   "lean": null,
+   "tag": null
+  },
+  "def:intro-sprg": {
+   "number": "1.1",
+   "page": "1",
+   "title": "Structured-seed local PRG, a variant of the notions of~\\cite {RVV24,ABCM25}; informal version of \\cref {def:sprg}",
+   "kind": "Definition",
+   "lean": [
+    "def_sprg"
+   ],
+   "tag": "formal version"
+  },
+  "thm:intro-main": {
+   "number": "1.2",
+   "page": "2",
+   "title": "Main theorem; \\cref {thm:main} with \\cref {cor:main-poly}",
+   "kind": "Theorem",
+   "lean": [
+    "thm_main",
+    "cor_main_poly"
+   ],
+   "tag": "formal version"
+  },
+  "cor:intro-lfn": {
+   "number": "1.3",
+   "page": "3",
+   "title": "\\iO {} from LFN; informal version of \\cref {cor:lfn}",
+   "kind": "Corollary",
+   "lean": [
+    "cor_lfn"
+   ],
+   "tag": "formal version"
+  },
+  "cor:intro-special": {
+   "number": "1.4",
+   "page": "3",
+   "title": "Special cases; \\cref {cor:local-prg,cor:decision-sparse-lpn}",
+   "kind": "Corollary",
+   "lean": [
+    "cor_local_prg",
+    "cor_decision_sparse_lpn"
+   ],
+   "tag": "formal version"
+  },
+  "sec:approach": {
+   "number": "1.2",
+   "page": "4",
+   "title": "Our approach",
+   "kind": "Subsection",
+   "lean": null,
+   "tag": null
+  },
+  "tab:comparison": {
+   "number": "1",
+   "page": "5",
+   "title": "Constructions of \\iO {} from bilinear maps (and, last, from multilinear maps), grouped by the kind of pseudorandomness assumed; every assumption is used at sub-exponential hardness. DLIN is on symmetric prime-order groups. ``SPRG'' is the structured-seed PRG of~\\cite {RVV24}; its sampler has sublinear size. For~\\cite {GJLS21} we cite Theorem~10.4 of the full version; its conference version assumes a different set. $^{*}$\\cite {JLS21} obtain an sPRG from LPN over $\\F _p$ and a PRG in $\\NCz $. $^{\\dagger }$The two-sided form of \\cref {asm:bilateral-2lin}; \\cref {rem:bilateral-vs-dlin} relates it to bilateral DLIN and to DLIN on symmetric groups. $^{\\ddagger }$The bilinear case was withdrawn by its authors~\\cite [Sec.~1]{LT17} after the attacks of~\\cite {LV17,BBKK18}; the sources we read disagree on whether its public-key branch needs LWE. $^{\\S }$Our LFN row uses a uniform sampler and evaluator (\\cref {asm:lfn} and the paragraph after it). Multilinear maps of degree at least three have no instantiation from established assumptions (see ``What is new'')",
+   "kind": "Table",
+   "lean": null,
+   "tag": null
+  },
+  "sec:related": {
+   "number": "1.3",
+   "page": "6",
+   "title": "Related work",
+   "kind": "Subsection",
+   "lean": null,
+   "tag": null
+  },
+  "sec:organization": {
+   "number": "1.4",
+   "page": "8",
+   "title": "Organization",
+   "kind": "Subsection",
+   "lean": null,
+   "tag": null
+  },
+  "sec:ack": {
+   "number": "1.5",
+   "page": "9",
+   "title": "Acknowledgements",
+   "kind": "Subsection",
+   "lean": null,
+   "tag": null
+  },
+  "sec:overview": {
+   "number": "2",
+   "page": "9",
+   "title": "Technical overview",
+   "kind": "Section",
+   "lean": null,
+   "tag": null
+  },
+  "sec:ov-setting": {
+   "number": "2.1",
+   "page": "9",
+   "title": "The goal: a PRG's outputs in degree two",
+   "kind": "Subsection",
+   "lean": null,
+   "tag": null
+  },
+  "eq:ov-bv15": {
+   "number": "1",
+   "page": "9",
+   "title": "From functional encryption to \\iO {}",
+   "kind": "Equation",
+   "lean": null,
+   "tag": null
+  },
+  "eq:ov-quadfe": {
+   "number": "2",
+   "page": "10",
+   "title": "What a pairing computes",
+   "kind": "Equation",
+   "lean": null,
+   "tag": null
+  },
+  "sec:ov-first": {
+   "number": "2.2",
+   "page": "10",
+   "title": "The direct encoding of one seed does not compress",
+   "kind": "Subsection",
+   "lean": null,
+   "tag": null
+  },
+  "eq:ov-first": {
+   "number": "3",
+   "page": "10",
+   "title": "The direct encoding of one seed does not compress",
+   "kind": "Equation",
+   "lean": null,
+   "tag": null
+  },
+  "sec:ov-crux": {
+   "number": "2.3",
+   "page": "11",
+   "title": "Many seeds under one public wiring",
+   "kind": "Subsection",
+   "lean": null,
+   "tag": null
+  },
+  "eq:ov-output-matrix": {
+   "number": "4",
+   "page": "11",
+   "title": "The target",
+   "kind": "Equation",
+   "lean": null,
+   "tag": null
+  },
+  "eq:ov-matching": {
+   "number": "5",
+   "page": "12",
+   "title": "One private sum for a matching",
+   "kind": "Equation",
+   "lean": null,
+   "tag": null
+  },
+  "fig:ov-matching": {
+   "number": "2",
+   "page": "14",
+   "title": "One matching $\\mathcal M$ (black) in a grid of $8$ rows of a row group and $8$ columns: its four cells lie in distinct rows and distinct columns. Its twelve cross pairs (gray) are the other cells where a row of $\\mathcal M$ meets a column of $\\mathcal M$; the cross term that a cell $(i,j)\\in \\mathcal M$ receives from another cell $(i',j')\\in \\mathcal M$ belongs to the cross pair $(i',j)$. The matching is induced when no cross pair lies in any matching; the cross pairs are then exceptional cells, whose values are stored directly. The picture is schematic; the construction's grids are far larger",
+   "kind": "Figure",
+   "lean": null,
+   "tag": null
+  },
+  "eq:ov-crux": {
+   "number": "6",
+   "page": "15",
+   "title": "The length",
+   "kind": "Equation",
+   "lean": null,
+   "tag": null
+  },
+  "thm:ov-warmup": {
+   "number": "2.1",
+   "page": "16",
+   "title": "Informal; see \\cref {thm:warmup} for a proof sketch",
+   "kind": "Theorem",
+   "lean": null,
+   "tag": null
+  },
+  "sec:ov-delegate": {
+   "number": "2.4",
+   "page": "16",
+   "title": "Removing LWE: delegating the private sums to the decryptor",
+   "kind": "Subsection",
+   "lean": null,
+   "tag": null
+  },
+  "eq:ov-selection": {
+   "number": "7",
+   "page": "16",
+   "title": "Levels",
+   "kind": "Equation",
+   "lean": null,
+   "tag": null
+  },
+  "eq:ov-encoded-bit": {
+   "number": "8",
+   "page": "17",
+   "title": "What level $0$ computes",
+   "kind": "Equation",
+   "lean": null,
+   "tag": null
+  },
+  "eq:ov-enc-cost": {
+   "number": "9",
+   "page": "17",
+   "title": "What this buys",
+   "kind": "Equation",
+   "lean": null,
+   "tag": null
+  },
+  "sec:ov-one-prg": {
+   "number": "2.5",
+   "page": "18",
+   "title": "Beyond local PRGs: structured seeds and partial security",
+   "kind": "Subsection",
+   "lean": null,
+   "tag": null
+  },
+  "eq:ov-tapes": {
+   "number": "10",
+   "page": "18",
+   "title": "Trees on uniform tapes",
+   "kind": "Equation",
+   "lean": null,
+   "tag": null
+  },
+  "eq:ov-first-good": {
+   "number": "11",
+   "page": "18",
+   "title": "XOR over independent indices",
+   "kind": "Equation",
+   "lean": null,
+   "tag": null
+  },
+  "sec:ov-depth": {
+   "number": "2.6",
+   "page": "19",
+   "title": "Step 2: coins without a depth condition",
+   "kind": "Subsection",
+   "lean": null,
+   "tag": null
+  },
+  "eq:ov-row": {
+   "number": "12",
+   "page": "19",
+   "title": "Step 2: coins without a depth condition",
+   "kind": "Equation",
+   "lean": null,
+   "tag": null
+  },
+  "sec:prelims": {
+   "number": "3",
+   "page": "19",
+   "title": "Preliminaries",
+   "kind": "Section",
+   "lean": null,
+   "tag": null
+  },
+  "sec:prelims-conv": {
+   "number": "3.1",
+   "page": "20",
+   "title": "Conventions",
+   "kind": "Subsection",
+   "lean": null,
+   "tag": null
+  },
+  "conv:model": {
+   "number": "3.1",
+   "page": "20",
+   "title": "Circuits and tests",
+   "kind": "Definition",
+   "lean": "circuitSize",
+   "tag": "def"
+  },
+  "conv:vectors": {
+   "number": "3.2",
+   "page": "20",
+   "title": "Vectors, matrices and indicators",
+   "kind": "Definition",
+   "lean": null,
+   "tag": null
+  },
+  "conv:concrete": {
+   "number": "3.3",
+   "page": "20",
+   "title": "Concrete security",
+   "kind": "Definition",
+   "lean": null,
+   "tag": null
+  },
+  "lem:post": {
+   "number": "3.4",
+   "page": "20",
+   "title": "Post-processing",
+   "kind": "Lemma",
+   "lean": "lem_post",
+   "tag": "full"
+  },
+  "lem:coinfix": {
+   "number": "3.5",
+   "page": "21",
+   "title": "Fixing coins",
+   "kind": "Lemma",
+   "lean": "lem_coinfix",
+   "tag": "full"
+  },
+  "lem:hybrid": {
+   "number": "3.6",
+   "page": "21",
+   "title": "Hybrids",
+   "kind": "Lemma",
+   "lean": "lem_hybrid",
+   "tag": "full"
+  },
+  "def:majorant-exp": {
+   "number": "3.7",
+   "page": "21",
+   "title": "Majorant exponent",
+   "kind": "Definition",
+   "lean": null,
+   "tag": null
+  },
+  "conv:ttc-normalize": {
+   "number": "3.8",
+   "page": "21",
+   "title": "Normal form of a circuit",
+   "kind": "Definition",
+   "lean": "conv_ttc_normalize",
+   "tag": "full"
+  },
+  "sec:prelims-io": {
+   "number": "3.2",
+   "page": "21",
+   "title": "Obfuscation and functional encryption",
+   "kind": "Subsection",
+   "lean": null,
+   "tag": null
+  },
+  "def:io": {
+   "number": "3.9",
+   "page": "21",
+   "title": "Indistinguishability obfuscation~\\cite {BGIRSVY01}; concrete form of~\\cite [Def.~2.2]{BV15}",
+   "kind": "Definition",
+   "lean": "def_io",
+   "tag": "def"
+  },
+  "def:fe-1key": {
+   "number": "3.10",
+   "page": "22",
+   "title": "Single-key FE with succinct encryption; concrete form of~\\cite [Def.~2.1]{BV15}",
+   "kind": "Definition",
+   "lean": "def_fe_1key",
+   "tag": "variant def"
+  },
+  "thm:bv15": {
+   "number": "3.11",
+   "page": "23",
+   "title": "Fixed-length version of~\\cite {BV15}, per test size",
+   "kind": "Theorem",
+   "lean": "thm_compiler",
+   "tag": "variant full"
+  },
+  "sec:prelims-groups": {
+   "number": "3.3",
+   "page": "24",
+   "title": "Bilinear groups and bilateral 2-Lin",
+   "kind": "Subsection",
+   "lean": null,
+   "tag": null
+  },
+  "def:pairing-group": {
+   "number": "3.12",
+   "page": "24",
+   "title": "Bilinear groups",
+   "kind": "Definition",
+   "lean": "def_pairing",
+   "tag": "def"
+  },
+  "asm:bilateral-2lin": {
+   "number": "3.13",
+   "page": "25",
+   "title": "Bilateral 2-Lin",
+   "kind": "Assumption",
+   "lean": "asm_bilateral_row",
+   "tag": "def"
+  },
+  "rem:target-bits": {
+   "number": "3.14",
+   "page": "25",
+   "title": "Hardness in target bits",
+   "kind": "Remark",
+   "lean": null,
+   "tag": null
+  },
+  "rem:bilateral-vs-dlin": {
+   "number": "3.15",
+   "page": "25",
+   "title": "Bilateral 2-Lin and DLIN",
+   "kind": "Remark",
+   "lean": null,
+   "tag": null
+  },
+  "lem:bilateral-width": {
+   "number": "3.16",
+   "page": "26",
+   "title": "Other widths and one source group",
+   "kind": "Lemma",
+   "lean": "lem_bilateral_width",
+   "tag": "full"
+  },
+  "sec:prelims-params": {
+   "number": "3.4",
+   "page": "27",
+   "title": "Parameters",
+   "kind": "Subsection",
+   "lean": null,
+   "tag": null
+  },
+  "def:params": {
+   "number": "3.17",
+   "page": "27",
+   "title": "Parameters",
+   "kind": "Definition",
+   "lean": "Instance",
+   "tag": "def"
+  },
+  "lem:group-params": {
+   "number": "3.18",
+   "page": "28",
+   "title": "Group parameters",
+   "kind": "Lemma",
+   "lean": "lem_group_params",
+   "tag": "full"
+  },
+  "lem:modp-draw": {
+   "number": "3.19",
+   "page": "28",
+   "title": "Drawing field elements",
+   "kind": "Lemma",
+   "lean": "lem_modp_draw",
+   "tag": "full"
+  },
+  "sec:prelims-quad": {
+   "number": "3.5",
+   "page": "28",
+   "title": "The quadratic scheme",
+   "kind": "Subsection",
+   "lean": null,
+   "tag": null
+  },
+  "def:quad-scheme": {
+   "number": "3.20",
+   "page": "28",
+   "title": "Quadratic FE; \\cite [App.~A]{Wee20} at rank~$2$",
+   "kind": "Definition",
+   "lean": "def_quad_scheme",
+   "tag": "def"
+  },
+  "lem:quad-correct": {
+   "number": "3.21",
+   "page": "29",
+   "title": "Correctness of the quadratic scheme",
+   "kind": "Lemma",
+   "lean": "lem_quad_correct",
+   "tag": "full"
+  },
+  "lem:root-decode": {
+   "number": "3.22",
+   "page": "29",
+   "title": "Decoding at level zero",
+   "kind": "Lemma",
+   "lean": "lem_root_decode",
+   "tag": "full"
+  },
+  "lem:quad-instance": {
+   "number": "3.23",
+   "page": "30",
+   "title": "Quadratic FE: one level; adapted from~\\cite [Sec.~3.3]{Wee20}",
+   "kind": "Lemma",
+   "lean": "lem_quad_instance",
+   "tag": "full"
+  },
+  "sec:sprg": {
+   "number": "4",
+   "page": "31",
+   "title": "Structured-seed local PRGs",
+   "kind": "Section",
+   "lean": null,
+   "tag": null
+  },
+  "def:sprg": {
+   "number": "4.1",
+   "page": "32",
+   "title": "Structured-seed local PRG with weighted security, a variant of the notions of~\\cite {RVV24,ABCM25}",
+   "kind": "Definition",
+   "lean": "def_sprg",
+   "tag": "variant def"
+  },
+  "eq:sprg-security": {
+   "number": "13",
+   "page": "32",
+   "title": "Structured-seed local PRG with weighted security, a variant of the notions of~\\cite {RVV24,ABCM25}",
+   "kind": "Equation",
+   "lean": null,
+   "tag": null
+  },
+  "rem:sprg-strength": {
+   "number": "4.2",
+   "page": "33",
+   "title": "Mixtures and weights",
+   "kind": "Remark",
+   "lean": "rem_sprg_strength",
+   "tag": "full"
+  },
+  "eq:projected-weight": {
+   "number": "14",
+   "page": "33",
+   "title": "Mixtures and weights",
+   "kind": "Equation",
+   "lean": null,
+   "tag": null
+  },
+  "rem:sprg-mixtures": {
+   "number": "4.3",
+   "page": "33",
+   "title": "Security of mixtures",
+   "kind": "Remark",
+   "lean": null,
+   "tag": null
+  },
+  "rem:sprg-comparison": {
+   "number": "4.4",
+   "page": "33",
+   "title": "Comparison with~\\cite {RVV24} and~\\cite {ABCM25}",
+   "kind": "Remark",
+   "lean": null,
+   "tag": null
+  },
+  "sec:sprg-tapes": {
+   "number": "4.1",
+   "page": "34",
+   "title": "Tapes and compiled wirings",
+   "kind": "Subsection",
+   "lean": null,
+   "tag": null
+  },
+  "def:tape-form": {
+   "number": "4.5",
+   "page": "34",
+   "title": "Tape form",
+   "kind": "Definition",
+   "lean": "AtLength.tapeEval",
+   "tag": "def"
+  },
+  "lem:capacity": {
+   "number": "4.6",
+   "page": "35",
+   "title": "Capacity",
+   "kind": "Lemma",
+   "lean": "lem_capacity",
+   "tag": "full"
+  },
+  "def:compiled-wiring": {
+   "number": "4.7",
+   "page": "35",
+   "title": "Compiled wiring",
+   "kind": "Definition",
+   "lean": "AtLength.tapeWiring",
+   "tag": "def"
+  },
+  "lem:tape-wiring": {
+   "number": "4.8",
+   "page": "35",
+   "title": "Evaluation from the compiled wiring",
+   "kind": "Lemma",
+   "lean": "lem_tape_wiring",
+   "tag": "full"
+  },
+  "sec:tools": {
+   "number": "5",
+   "page": "36",
+   "title": "Tools",
+   "kind": "Section",
+   "lean": null,
+   "tag": null
+  },
+  "sec:tools-xor": {
+   "number": "5.1",
+   "page": "36",
+   "title": "XOR over independent indices",
+   "kind": "Subsection",
+   "lean": null,
+   "tag": null
+  },
+  "lem:first-good": {
+   "number": "5.1",
+   "page": "36",
+   "title": "First good index",
+   "kind": "Lemma",
+   "lean": "lem_first_good",
+   "tag": "full"
+  },
+  "sec:tools-routing": {
+   "number": "5.2",
+   "page": "37",
+   "title": "The routing layout",
+   "kind": "Subsection",
+   "lean": null,
+   "tag": null
+  },
+  "def:routing-network": {
+   "number": "5.2",
+   "page": "37",
+   "title": "Routing network",
+   "kind": "Definition",
+   "lean": "def_routing_network",
+   "tag": "full"
+  },
+  "lem:routing": {
+   "number": "5.3",
+   "page": "38",
+   "title": "Routing layout",
+   "kind": "Theorem",
+   "lean": "lem_routing",
+   "tag": "full"
+  },
+  "lem:routing-shape": {
+   "number": "5.4",
+   "page": "39",
+   "title": "Shape of the network",
+   "kind": "Lemma",
+   "lean": null,
+   "tag": null
+  },
+  "lem:routing-requests": {
+   "number": "5.5",
+   "page": "40",
+   "title": "Fan-out two and forward requests",
+   "kind": "Lemma",
+   "lean": null,
+   "tag": null
+  },
+  "lem:routing-paths": {
+   "number": "5.6",
+   "page": "40",
+   "title": "Routing a forward matching",
+   "kind": "Lemma",
+   "lean": null,
+   "tag": null
+  },
+  "sec:tools-matrix": {
+   "number": "5.3",
+   "page": "41",
+   "title": "Dimensions and the output matrix",
+   "kind": "Subsection",
+   "lean": null,
+   "tag": null
+  },
+  "lem:dims": {
+   "number": "5.7",
+   "page": "42",
+   "title": "Dimensions",
+   "kind": "Lemma",
+   "lean": "lem_dims",
+   "tag": "full"
+  },
+  "def:output-matrix": {
+   "number": "5.8",
+   "page": "42",
+   "title": "Output matrix",
+   "kind": "Definition",
+   "lean": "def_output_matrix",
+   "tag": "def"
+  },
+  "lem:local-randomness": {
+   "number": "5.9",
+   "page": "42",
+   "title": "Local access",
+   "kind": "Lemma",
+   "lean": "lem_local_randomness",
+   "tag": "full"
+  },
+  "sec:tools-garbling": {
+   "number": "5.4",
+   "page": "43",
+   "title": "The garbled circuit with pads in the exponent",
+   "kind": "Subsection",
+   "lean": null,
+   "tag": null
+  },
+  "def:exp-garbling": {
+   "number": "5.10",
+   "page": "43",
+   "title": "Garbled circuit with pads in the exponent",
+   "kind": "Definition",
+   "lean": "def_exp_garbling",
+   "tag": "full"
+  },
+  "eq:exp-row": {
+   "number": "15",
+   "page": "43",
+   "title": "Garbled circuit with pads in the exponent",
+   "kind": "Equation",
+   "lean": null,
+   "tag": null
+  },
+  "lem:exp-garbling-correct": {
+   "number": "5.11",
+   "page": "44",
+   "title": "Evaluation in the exponent",
+   "kind": "Lemma",
+   "lean": "lem_exp_garbling_correct",
+   "tag": "partial"
+  },
+  "def:open-power": {
+   "number": "5.12",
+   "page": "44",
+   "title": "Masked rows",
+   "kind": "Definition",
+   "lean": "def_open_power",
+   "tag": "full"
+  },
+  "lem:open-power-range": {
+   "number": "5.13",
+   "page": "44",
+   "title": "Range of a row",
+   "kind": "Lemma",
+   "lean": "lem_open_power_range",
+   "tag": "full"
+  },
+  "sec:tools-formulas": {
+   "number": "5.5",
+   "page": "45",
+   "title": "Formulas and their encoding",
+   "kind": "Subsection",
+   "lean": null,
+   "tag": null
+  },
+  "def:local-variables": {
+   "number": "5.14",
+   "page": "45",
+   "title": "Variables of a cell",
+   "kind": "Definition",
+   "lean": "def_local_variables",
+   "tag": "full"
+  },
+  "lem:formula": {
+   "number": "5.15",
+   "page": "45",
+   "title": "Formulas",
+   "kind": "Lemma",
+   "lean": "lem_formula",
+   "tag": "full"
+  },
+  "lem:formula-encoding": {
+   "number": "5.16",
+   "page": "46",
+   "title": "Encoding of formulas",
+   "kind": "Lemma",
+   "lean": "lem_formula_encoding",
+   "tag": "full"
+  },
+  "lem:triangular-mask": {
+   "number": "5.17",
+   "page": "46",
+   "title": "Masking the system",
+   "kind": "Lemma",
+   "lean": "lem_triangular_mask",
+   "tag": "full"
+  },
+  "sec:tools-sharing": {
+   "number": "5.6",
+   "page": "47",
+   "title": "Sharing the encoding",
+   "kind": "Subsection",
+   "lean": null,
+   "tag": null
+  },
+  "def:sharing": {
+   "number": "5.18",
+   "page": "47",
+   "title": "Sharing",
+   "kind": "Definition",
+   "lean": "def_sharing",
+   "tag": "def"
+  },
+  "def:connector-trees": {
+   "number": "5.19",
+   "page": "47",
+   "title": "Connector trees",
+   "kind": "Definition",
+   "lean": "def_connector_trees",
+   "tag": "full"
+  },
+  "eq:emitted": {
+   "number": "16",
+   "page": "47",
+   "title": "Connector trees",
+   "kind": "Equation",
+   "lean": null,
+   "tag": null
+  },
+  "lem:share-correct": {
+   "number": "5.20",
+   "page": "47",
+   "title": "Recombination",
+   "kind": "Lemma",
+   "lean": "lem_share_correct",
+   "tag": "full"
+  },
+  "lem:template-counts": {
+   "number": "5.21",
+   "page": "48",
+   "title": "Counts",
+   "kind": "Lemma",
+   "lean": "lem_template_counts",
+   "tag": "full"
+  },
+  "rem:xor-cost": {
+   "number": "5.22",
+   "page": "48",
+   "title": "Why XOR over many indices costs no FE combiner",
+   "kind": "Remark",
+   "lean": null,
+   "tag": null
+  },
+  "sec:bilinear": {
+   "number": "6",
+   "page": "48",
+   "title": "The bilinear decomposition",
+   "kind": "Section",
+   "lean": null,
+   "tag": null
+  },
+  "eq:bd-products": {
+   "number": "17",
+   "page": "49",
+   "title": "Setup",
+   "kind": "Equation",
+   "lean": null,
+   "tag": null
+  },
+  "sec:bd-states": {
+   "number": "6.1",
+   "page": "49",
+   "title": "Schedules and states",
+   "kind": "Subsection",
+   "lean": null,
+   "tag": null
+  },
+  "def:schedule-general": {
+   "number": "6.1",
+   "page": "49",
+   "title": "Schedules",
+   "kind": "Definition",
+   "lean": "def_schedule_general",
+   "tag": "full"
+  },
+  "lem:bd-floors": {
+   "number": "6.2",
+   "page": "49",
+   "title": "Floors",
+   "kind": "Lemma",
+   "lean": "lem_bd_floors",
+   "tag": "full"
+  },
+  "def:arith-node": {
+   "number": "6.3",
+   "page": "50",
+   "title": "States",
+   "kind": "Definition",
+   "lean": "def_arith_node",
+   "tag": "full"
+  },
+  "eq:bd-value": {
+   "number": "18",
+   "page": "50",
+   "title": "States",
+   "kind": "Equation",
+   "lean": null,
+   "tag": null
+  },
+  "lem:rebucket": {
+   "number": "6.4",
+   "page": "50",
+   "title": "Rebucketing",
+   "kind": "Lemma",
+   "lean": "lem_rebucket",
+   "tag": "full"
+  },
+  "sec:bd-identity": {
+   "number": "6.2",
+   "page": "51",
+   "title": "One round: the matching identity",
+   "kind": "Subsection",
+   "lean": null,
+   "tag": null
+  },
+  "def:row-groups": {
+   "number": "6.5",
+   "page": "51",
+   "title": "Row groups and grids",
+   "kind": "Definition",
+   "lean": "def_row_groups",
+   "tag": "full"
+  },
+  "eq:bd-grid": {
+   "number": "19",
+   "page": "51",
+   "title": "One round: the matching identity",
+   "kind": "Equation",
+   "lean": null,
+   "tag": null
+  },
+  "lem:matching-identity": {
+   "number": "6.6",
+   "page": "51",
+   "title": "Matching identity; adapted from~\\cite [Sec.~2]{STD17}",
+   "kind": "Lemma",
+   "lean": "lem_matching_identity",
+   "tag": "full"
+  },
+  "eq:bd-matching": {
+   "number": "20",
+   "page": "51",
+   "title": "Matching identity; adapted from~\\cite [Sec.~2]{STD17}",
+   "kind": "Equation",
+   "lean": null,
+   "tag": null
+  },
+  "sec:bd-partition": {
+   "number": "6.3",
+   "page": "52",
+   "title": "Matchings whose cross pairs are exceptional",
+   "kind": "Subsection",
+   "lean": null,
+   "tag": null
+  },
+  "def:partition": {
+   "number": "6.7",
+   "page": "52",
+   "title": "The partition $\\mathcal P(B,r)$",
+   "kind": "Definition",
+   "lean": "def_partition",
+   "tag": "full"
+  },
+  "lem:matching-partition": {
+   "number": "6.8",
+   "page": "52",
+   "title": "Matchings; adapted from~\\cite [Sec.~2.2]{AMS12}",
+   "kind": "Lemma",
+   "lean": "lem_matching_partition",
+   "tag": "full"
+  },
+  "lem:cross-lists": {
+   "number": "6.9",
+   "page": "53",
+   "title": "Lists",
+   "kind": "Lemma",
+   "lean": "lem_cross_lists",
+   "tag": "full"
+  },
+  "sec:bd-children": {
+   "number": "6.4",
+   "page": "54",
+   "title": "The two children",
+   "kind": "Subsection",
+   "lean": null,
+   "tag": null
+  },
+  "lem:cross-descent": {
+   "number": "6.10",
+   "page": "54",
+   "title": "Subtraction child",
+   "kind": "Lemma",
+   "lean": "lem_cross_descent",
+   "tag": "full"
+  },
+  "eq:bd-cross": {
+   "number": "21",
+   "page": "54",
+   "title": "Subtraction child",
+   "kind": "Equation",
+   "lean": null,
+   "tag": null
+  },
+  "lem:weighted-descent": {
+   "number": "6.11",
+   "page": "55",
+   "title": "Weighted children",
+   "kind": "Lemma",
+   "lean": "lem_weighted_descent",
+   "tag": "full"
+  },
+  "eq:bd-weighted": {
+   "number": "22",
+   "page": "55",
+   "title": "Weighted children",
+   "kind": "Equation",
+   "lean": null,
+   "tag": null
+  },
+  "sec:bd-round": {
+   "number": "6.5",
+   "page": "56",
+   "title": "One round",
+   "kind": "Subsection",
+   "lean": null,
+   "tag": null
+  },
+  "lem:layer": {
+   "number": "6.12",
+   "page": "56",
+   "title": "Bilinear decomposition, one round; its matching identity adapted from~\\cite [Sec.~2]{STD17}",
+   "kind": "Theorem",
+   "lean": "lem_layer",
+   "tag": "full"
+  },
+  "rem:one-round": {
+   "number": "6.13",
+   "page": "57",
+   "title": "One round and prior work",
+   "kind": "Remark",
+   "lean": null,
+   "tag": null
+  },
+  "sec:bd-recursion": {
+   "number": "6.6",
+   "page": "57",
+   "title": "Iterating rounds",
+   "kind": "Subsection",
+   "lean": null,
+   "tag": null
+  },
+  "cor:layer-realise": {
+   "number": "6.14",
+   "page": "58",
+   "title": "Realisation",
+   "kind": "Corollary",
+   "lean": "cor_layer_realise",
+   "tag": "full"
+  },
+  "def:descent-forest": {
+   "number": "6.15",
+   "page": "58",
+   "title": "Descent forests",
+   "kind": "Definition",
+   "lean": "def_descent_forest",
+   "tag": "full"
+  },
+  "lem:descent-terminates": {
+   "number": "6.16",
+   "page": "58",
+   "title": "Structure of descent forests",
+   "kind": "Lemma",
+   "lean": "lem_descent_terminates",
+   "tag": "full"
+  },
+  "lem:forest-count": {
+   "number": "6.17",
+   "page": "59",
+   "title": "Growth of a descent forest",
+   "kind": "Lemma",
+   "lean": "lem_forest_count",
+   "tag": "full"
+  },
+  "lem:costs": {
+   "number": "6.18",
+   "page": "59",
+   "title": "Costs of a node",
+   "kind": "Lemma",
+   "lean": "lem_costs",
+   "tag": "full"
+  },
+  "sec:bd-tile": {
+   "number": "6.7",
+   "page": "60",
+   "title": "The schedule of the warm-up",
+   "kind": "Subsection",
+   "lean": null,
+   "tag": null
+  },
+  "lem:tile-schedule": {
+   "number": "6.19",
+   "page": "60",
+   "title": "The warm-up's schedule",
+   "kind": "Lemma",
+   "lean": "lem_tile_schedule",
+   "tag": "full"
+  },
+  "cor:tile": {
+   "number": "6.20",
+   "page": "60",
+   "title": "Decoding and length on the warm-up's schedule",
+   "kind": "Corollary",
+   "lean": "cor_tile",
+   "tag": "full"
+  },
+  "sec:bd-descents": {
+   "number": "6.8",
+   "page": "61",
+   "title": "The construction's schedule",
+   "kind": "Subsection",
+   "lean": null,
+   "tag": null
+  },
+  "def:schedule": {
+   "number": "6.21",
+   "page": "61",
+   "title": "The construction's schedule",
+   "kind": "Definition",
+   "lean": "def_schedule",
+   "tag": "full"
+  },
+  "lem:schedule": {
+   "number": "6.22",
+   "page": "61",
+   "title": "Properties of the construction's schedule",
+   "kind": "Lemma",
+   "lean": "lem_schedule",
+   "tag": "full"
+  },
+  "lem:direct-test": {
+   "number": "6.23",
+   "page": "62",
+   "title": "The direct-branch test",
+   "kind": "Lemma",
+   "lean": "lem_direct_test",
+   "tag": "full"
+  },
+  "lem:digit-facts": {
+   "number": "6.24",
+   "page": "63",
+   "title": "Digit parameters",
+   "kind": "Lemma",
+   "lean": "lem_digit_facts",
+   "tag": "full"
+  },
+  "lem:count": {
+   "number": "6.25",
+   "page": "63",
+   "title": "Cells of the construction's forest",
+   "kind": "Lemma",
+   "lean": "lem_count",
+   "tag": "full"
+  },
+  "eq:bd-count": {
+   "number": "23",
+   "page": "63",
+   "title": "Cells of the construction's forest",
+   "kind": "Equation",
+   "lean": null,
+   "tag": null
+  },
+  "lem:history-rows": {
+   "number": "6.26",
+   "page": "63",
+   "title": "History rows",
+   "kind": "Lemma",
+   "lean": "lem_history_rows",
+   "tag": "full"
+  },
+  "lem:node-costs": {
+   "number": "6.27",
+   "page": "64",
+   "title": "Costs at the construction's nodes",
+   "kind": "Lemma",
+   "lean": "lem_node_costs",
+   "tag": "full"
+  },
+  "lem:list-length": {
+   "number": "6.28",
+   "page": "64",
+   "title": "List total",
+   "kind": "Lemma",
+   "lean": "lem_list_length",
+   "tag": "full"
+  },
+  "eq:bd-list-length": {
+   "number": "24",
+   "page": "64",
+   "title": "List total",
+   "kind": "Equation",
+   "lean": null,
+   "tag": null
+  },
+  "cor:descents": {
+   "number": "6.29",
+   "page": "65",
+   "title": "Descents on the construction's schedule",
+   "kind": "Corollary",
+   "lean": "cor_descents",
+   "tag": "full"
+  },
+  "rem:degree-two-attacks": {
+   "number": "6.30",
+   "page": "66",
+   "title": "Degree-two attacks",
+   "kind": "Remark",
+   "lean": null,
+   "tag": null
+  },
+  "sec:warmup": {
+   "number": "7",
+   "page": "66",
+   "title": "Warm-up: \\iO {} from bilinear maps, a local PRG and LWE",
+   "kind": "Section",
+   "lean": null,
+   "tag": null
+  },
+  "lem:warmup-sprg": {
+   "number": "7.1",
+   "page": "67",
+   "title": "A structured-seed PRG without linear efficiency",
+   "kind": "Lemma",
+   "lean": null,
+   "tag": null
+  },
+  "thm:warmup": {
+   "number": "7.2",
+   "page": "68",
+   "title": "Warm-up",
+   "kind": "Theorem",
+   "lean": null,
+   "tag": null
+  },
+  "sec:delegation": {
+   "number": "8",
+   "page": "69",
+   "title": "Delegating the private sums",
+   "kind": "Section",
+   "lean": null,
+   "tag": null
+  },
+  "sec:dl-omitted": {
+   "number": "8.1",
+   "page": "69",
+   "title": "Digits and omitted entries",
+   "kind": "Subsection",
+   "lean": null,
+   "tag": null
+  },
+  "def:digits": {
+   "number": "8.1",
+   "page": "70",
+   "title": "Digits",
+   "kind": "Definition",
+   "lean": "def_digits",
+   "tag": "full"
+  },
+  "lem:missing-entries": {
+   "number": "8.2",
+   "page": "70",
+   "title": "The omitted entries",
+   "kind": "Lemma",
+   "lean": "lem_missing_entries",
+   "tag": "full"
+  },
+  "eq:dl-omitted": {
+   "number": "25",
+   "page": "70",
+   "title": "The omitted entries",
+   "kind": "Equation",
+   "lean": null,
+   "tag": null
+  },
+  "sec:dl-selection": {
+   "number": "8.2",
+   "page": "71",
+   "title": "Keyed column selection",
+   "kind": "Subsection",
+   "lean": null,
+   "tag": null
+  },
+  "def:selector": {
+   "number": "8.3",
+   "page": "71",
+   "title": "Keyed column selection",
+   "kind": "Definition",
+   "lean": "def_selector",
+   "tag": "full"
+  },
+  "eq:dl-selection": {
+   "number": "26",
+   "page": "72",
+   "title": "Keyed column selection",
+   "kind": "Equation",
+   "lean": null,
+   "tag": null
+  },
+  "lem:selector-realization": {
+   "number": "8.4",
+   "page": "72",
+   "title": "Realisation of keyed column selection",
+   "kind": "Lemma",
+   "lean": "lem_selector_realization",
+   "tag": "full"
+  },
+  "lem:selector-correct": {
+   "number": "8.5",
+   "page": "73",
+   "title": "Correctness of keyed column selection",
+   "kind": "Lemma",
+   "lean": "lem_selector_correct",
+   "tag": "full"
+  },
+  "lem:masked-shares": {
+   "number": "8.6",
+   "page": "74",
+   "title": "Masked shares",
+   "kind": "Lemma",
+   "lean": "lem_masked_shares",
+   "tag": "full"
+  },
+  "sec:fe": {
+   "number": "9",
+   "page": "75",
+   "title": "The single-key FE scheme",
+   "kind": "Section",
+   "lean": null,
+   "tag": null
+  },
+  "sec:fe-forms": {
+   "number": "9.1",
+   "page": "75",
+   "title": "Pattern forms and key columns",
+   "kind": "Subsection",
+   "lean": null,
+   "tag": null
+  },
+  "lem:pattern-forms": {
+   "number": "9.1",
+   "page": "75",
+   "title": "Pattern forms",
+   "kind": "Lemma",
+   "lean": "lem_pattern_forms",
+   "tag": "full"
+  },
+  "sec:fe-scheme": {
+   "number": "9.2",
+   "page": "77",
+   "title": "The scheme",
+   "kind": "Subsection",
+   "lean": null,
+   "tag": null
+  },
+  "def:fe-scheme": {
+   "number": "9.2",
+   "page": "77",
+   "title": "The single-key FE scheme",
+   "kind": "Definition",
+   "lean": "def_fe_scheme",
+   "tag": "full"
+  },
+  "def:instruction-list": {
+   "number": "9.3",
+   "page": "78",
+   "title": "Instructions",
+   "kind": "Definition",
+   "lean": "def_instruction_list",
+   "tag": "full"
+  },
+  "sec:fe-correct": {
+   "number": "9.3",
+   "page": "78",
+   "title": "Correctness",
+   "kind": "Subsection",
+   "lean": null,
+   "tag": null
+  },
+  "thm:fe-correct": {
+   "number": "9.4",
+   "page": "78",
+   "title": "Correctness",
+   "kind": "Theorem",
+   "lean": "thm_fe_correct",
+   "tag": "full"
+  },
+  "sec:fe-work": {
+   "number": "9.4",
+   "page": "79",
+   "title": "Lengths and the work of the encryptor",
+   "kind": "Subsection",
+   "lean": null,
+   "tag": null
+  },
+  "lem:lengths": {
+   "number": "9.5",
+   "page": "79",
+   "title": "Lengths",
+   "kind": "Lemma",
+   "lean": "lem_lengths",
+   "tag": "full"
+  },
+  "lem:short-side": {
+   "number": "9.6",
+   "page": "79",
+   "title": "Short side",
+   "kind": "Lemma",
+   "lean": "lem_short_side",
+   "tag": "full"
+  },
+  "lem:public-work": {
+   "number": "9.7",
+   "page": "80",
+   "title": "Public work",
+   "kind": "Lemma",
+   "lean": "lem_public_work",
+   "tag": "full"
+  },
+  "def:a-star": {
+   "number": "9.8",
+   "page": "80",
+   "title": "The exponent constants",
+   "kind": "Definition",
+   "lean": "feAbsorptionExponent",
+   "tag": "def"
+  },
+  "thm:fe-sublinear": {
+   "number": "9.9",
+   "page": "81",
+   "title": "Sublinear encryption",
+   "kind": "Theorem",
+   "lean": "thm_fe_sublinear",
+   "tag": "full"
+  },
+  "thm:fe-1key": {
+   "number": "9.10",
+   "page": "81",
+   "title": "Single-key FE",
+   "kind": "Theorem",
+   "lean": "thm_fe_1key",
+   "tag": "full"
+  },
+  "sec:fe-security": {
+   "number": "10",
+   "page": "82",
+   "title": "Security of the single-key scheme",
+   "kind": "Section",
+   "lean": null,
+   "tag": null
+  },
+  "def:selective-game": {
+   "number": "10.1",
+   "page": "83",
+   "title": "Selective game",
+   "kind": "Definition",
+   "lean": "FEView",
+   "tag": "def"
+  },
+  "sec:fs-levels": {
+   "number": "10.1",
+   "page": "83",
+   "title": "Down the levels",
+   "kind": "Subsection",
+   "lean": null,
+   "tag": null
+  },
+  "lem:selector": {
+   "number": "10.2",
+   "page": "83",
+   "title": "Keyed column selection",
+   "kind": "Lemma",
+   "lean": "lem_selector",
+   "tag": "full"
+  },
+  "lem:order": {
+   "number": "10.3",
+   "page": "84",
+   "title": "Order of the hybrids",
+   "kind": "Lemma",
+   "lean": "lem_order",
+   "tag": "full"
+  },
+  "sec:fs-matrix": {
+   "number": "10.2",
+   "page": "85",
+   "title": "The output matrix and the garbled circuit",
+   "kind": "Subsection",
+   "lean": null,
+   "tag": null
+  },
+  "lem:share-switch": {
+   "number": "10.4",
+   "page": "85",
+   "title": "Share switch",
+   "kind": "Lemma",
+   "lean": "lem_share_switch",
+   "tag": "full"
+  },
+  "lem:one-share-sim": {
+   "number": "10.5",
+   "page": "86",
+   "title": "Simulation from one uniform share",
+   "kind": "Lemma",
+   "lean": "lem_one_share_sim",
+   "tag": "full"
+  },
+  "lem:exp-garbling-hybrid": {
+   "number": "10.6",
+   "page": "86",
+   "title": "Hiding the inactive labels",
+   "kind": "Lemma",
+   "lean": "lem_exp_garbling_hybrid",
+   "tag": "full"
+  },
+  "sec:fs-count": {
+   "number": "10.3",
+   "page": "87",
+   "title": "The count and the concrete bound",
+   "kind": "Subsection",
+   "lean": null,
+   "tag": null
+  },
+  "lem:fe-selective": {
+   "number": "10.7",
+   "page": "87",
+   "title": "Selective security, concrete form",
+   "kind": "Lemma",
+   "lean": "lem_fe_selective",
+   "tag": "full"
+  },
+  "rem:fe-onsets": {
+   "number": "10.8",
+   "page": "89",
+   "title": "Asymptotic form",
+   "kind": "Remark",
+   "lean": null,
+   "tag": null
+  },
+  "sec:main-proof": {
+   "number": "11",
+   "page": "90",
+   "title": "From single-key FE to obfuscation",
+   "kind": "Section",
+   "lean": null,
+   "tag": null
+  },
+  "sec:mp-prims": {
+   "number": "11.1",
+   "page": "90",
+   "title": "A fully secure PRG, one-time encryption and a puncturable PRF",
+   "kind": "Subsection",
+   "lean": null,
+   "tag": null
+  },
+  "lem:xor-generator": {
+   "number": "11.1",
+   "page": "90",
+   "title": "XOR generator",
+   "kind": "Lemma",
+   "lean": "lem_xor_generator",
+   "tag": "full"
+  },
+  "rem:prg-from-hypothesis": {
+   "number": "11.2",
+   "page": "91",
+   "title": "A fully secure PRG from the hypothesis",
+   "kind": "Remark",
+   "lean": "rem_prg_from_hypothesis",
+   "tag": "partial"
+  },
+  "lem:sym-from-prg": {
+   "number": "11.3",
+   "page": "91",
+   "title": "One-time encryption from the hypothesis",
+   "kind": "Lemma",
+   "lean": "lem_sym_from_prg",
+   "tag": "full"
+  },
+  "lem:prf-from-prg": {
+   "number": "11.4",
+   "page": "92",
+   "title": "Puncturable PRF from the hypothesis",
+   "kind": "Lemma",
+   "lean": "lem_prf_from_prg",
+   "tag": "full"
+  },
+  "sec:mp-obf": {
+   "number": "11.2",
+   "page": "93",
+   "title": "The obfuscator",
+   "kind": "Subsection",
+   "lean": null,
+   "tag": null
+  },
+  "def:main-obfuscator": {
+   "number": "11.5",
+   "page": "93",
+   "title": "The obfuscator",
+   "kind": "Definition",
+   "lean": "MainConstruction.obfuscator",
+   "tag": "variant def"
+  },
+  "lem:bv15-syntax": {
+   "number": "11.6",
+   "page": "94",
+   "title": "Instantiating~\\cite {BV15}",
+   "kind": "Lemma",
+   "lean": null,
+   "tag": null
+  },
+  "lem:native-lengths": {
+   "number": "11.7",
+   "page": "96",
+   "title": "Native lengths",
+   "kind": "Lemma",
+   "lean": "lem_native_lengths",
+   "tag": "full"
+  },
+  "sec:mp-thm": {
+   "number": "11.3",
+   "page": "97",
+   "title": "The main theorem",
+   "kind": "Subsection",
+   "lean": null,
+   "tag": null
+  },
+  "thm:main": {
+   "number": "11.8",
+   "page": "97",
+   "title": "Main theorem, concrete form",
+   "kind": "Theorem",
+   "lean": "thm_main",
+   "tag": "full"
+  },
+  "lem:main-overheads": {
+   "number": "11.9",
+   "page": "98",
+   "title": "The overheads",
+   "kind": "Lemma",
+   "lean": null,
+   "tag": null
+  },
+  "sec:mp-regimes": {
+   "number": "11.4",
+   "page": "99",
+   "title": "The two regimes",
+   "kind": "Subsection",
+   "lean": null,
+   "tag": null
+  },
+  "cor:main-subexp": {
+   "number": "11.10",
+   "page": "99",
+   "title": "Sub-exponential security",
+   "kind": "Corollary",
+   "lean": "cor_main_subexp",
+   "tag": "full"
+  },
+  "cor:main-poly": {
+   "number": "11.11",
+   "page": "100",
+   "title": "Security against polynomial-size tests",
+   "kind": "Corollary",
+   "lean": "cor_main_poly",
+   "tag": "full"
+  },
+  "rem:galactic": {
+   "number": "11.12",
+   "page": "100",
+   "title": "Galactic constants",
+   "kind": "Remark",
+   "lean": null,
+   "tag": null
+  },
+  "sec:instances": {
+   "number": "12",
+   "page": "100",
+   "title": "Constructions of structured-seed local PRGs",
+   "kind": "Section",
+   "lean": null,
+   "tag": null
+  },
+  "sec:inst-lfn": {
+   "number": "12.1",
+   "page": "101",
+   "title": "Local functions with noise",
+   "kind": "Subsection",
+   "lean": null,
+   "tag": null
+  },
+  "asm:lfn": {
+   "number": "12.1",
+   "page": "101",
+   "title": "Local functions with noise, concrete form; adapted from~\\cite [Def.~8]{RVV24}",
+   "kind": "Assumption",
+   "lean": "asm_lfn",
+   "tag": "def"
+  },
+  "lem:canonical-description": {
+   "number": "12.2",
+   "page": "102",
+   "title": "Canonical description",
+   "kind": "Lemma",
+   "lean": "lem_canonical_description",
+   "tag": "full"
+  },
+  "lem:lfn-readings": {
+   "number": "12.3",
+   "page": "102",
+   "title": "LFN against polynomial-size tests",
+   "kind": "Lemma",
+   "lean": null,
+   "tag": null
+  },
+  "lem:lfn-dominate": {
+   "number": "12.4",
+   "page": "103",
+   "title": "Pointwise domination",
+   "kind": "Lemma",
+   "lean": "lem_lfn_dominate",
+   "tag": "full"
+  },
+  "asm:local-prg": {
+   "number": "12.5",
+   "page": "103",
+   "title": "Local PRG, concrete form; adapted from~\\cite [Def.~5]{RVV24}",
+   "kind": "Assumption",
+   "lean": "LocalPRGFamily.SourceAt",
+   "tag": "def"
+  },
+  "asm:decision-sparse-lpn": {
+   "number": "12.6",
+   "page": "103",
+   "title": "Decision sparse LPN over $\\F _2$, concrete form; adapted from~\\cite [Def.~7]{RVV24}",
+   "kind": "Assumption",
+   "lean": "SparseLPNFamily.SourceAt",
+   "tag": "def"
+  },
+  "rem:goldreich-noise": {
+   "number": "12.7",
+   "page": "104",
+   "title": "Goldreich's generator with noise",
+   "kind": "Remark",
+   "lean": null,
+   "tag": null
+  },
+  "sec:inst-gen": {
+   "number": "12.2",
+   "page": "104",
+   "title": "A structured-seed local PRG from LFN",
+   "kind": "Subsection",
+   "lean": null,
+   "tag": null
+  },
+  "lem:lfn-params": {
+   "number": "12.8",
+   "page": "105",
+   "title": "Parameters of the construction",
+   "kind": "Lemma",
+   "lean": null,
+   "tag": null
+  },
+  "lem:lfn-generator": {
+   "number": "12.9",
+   "page": "106",
+   "title": "The generator",
+   "kind": "Lemma",
+   "lean": null,
+   "tag": null
+  },
+  "eq:lfn-exact": {
+   "number": "27",
+   "page": "106",
+   "title": "The generator",
+   "kind": "Equation",
+   "lean": null,
+   "tag": null
+  },
+  "lem:poisson-walk": {
+   "number": "12.10",
+   "page": "107",
+   "title": "The Poisson walk",
+   "kind": "Lemma",
+   "lean": null,
+   "tag": null
+  },
+  "lem:bucket-kernel": {
+   "number": "12.11",
+   "page": "107",
+   "title": "A signed kernel for the noise",
+   "kind": "Lemma",
+   "lean": null,
+   "tag": null
+  },
+  "lem:lfn-to-sprg": {
+   "number": "12.12",
+   "page": "107",
+   "title": "A structured-seed local PRG from LFN",
+   "kind": "Lemma",
+   "lean": "lem_lfn_to_sprg",
+   "tag": "full"
+  },
+  "eq:lfn-projection": {
+   "number": "28",
+   "page": "108",
+   "title": "Construction",
+   "kind": "Equation",
+   "lean": null,
+   "tag": null
+  },
+  "sec:inst-cor": {
+   "number": "12.3",
+   "page": "108",
+   "title": "Corollaries",
+   "kind": "Subsection",
+   "lean": null,
+   "tag": null
+  },
+  "lem:lfn-regimes": {
+   "number": "12.13",
+   "page": "108",
+   "title": "Regimes for the generator from LFN",
+   "kind": "Lemma",
+   "lean": null,
+   "tag": null
+  },
+  "cor:lfn": {
+   "number": "12.14",
+   "page": "109",
+   "title": "\\iO {} from LFN",
+   "kind": "Corollary",
+   "lean": "cor_lfn",
+   "tag": "full"
+  },
+  "cor:local-prg": {
+   "number": "12.15",
+   "page": "110",
+   "title": "\\iO {} from a local PRG",
+   "kind": "Corollary",
+   "lean": "cor_local_prg",
+   "tag": "full"
+  },
+  "lem:dslpn-lfn": {
+   "number": "12.16",
+   "page": "111",
+   "title": "Decision sparse LPN as LFN",
+   "kind": "Lemma",
+   "lean": "lem_dslpn_lfn",
+   "tag": "full"
+  },
+  "cor:decision-sparse-lpn": {
+   "number": "12.17",
+   "page": "111",
+   "title": "\\iO {} from decision sparse LPN",
+   "kind": "Corollary",
+   "lean": "cor_decision_sparse_lpn",
+   "tag": "full"
+  },
+  "rem:local-prg-lfn": {
+   "number": "12.18",
+   "page": "112",
+   "title": "Local PRGs through LFN",
+   "kind": "Remark",
+   "lean": null,
+   "tag": null
+  },
+  "sec:inst-remarks": {
+   "number": "12.4",
+   "page": "113",
+   "title": "Further constructions and weaker generators",
+   "kind": "Subsection",
+   "lean": null,
+   "tag": null
+  },
+  "rem:further-instances": {
+   "number": "12.19",
+   "page": "113",
+   "title": "Further constructions",
+   "kind": "Remark",
+   "lean": null,
+   "tag": null
+  },
+  "rem:weak": {
+   "number": "12.20",
+   "page": "113",
+   "title": "Weakly pseudorandom generators",
+   "kind": "Remark",
+   "lean": null,
+   "tag": null
+  },
+  "sec:discussion": {
+   "number": "13",
+   "page": "113",
+   "title": "Discussion and open questions",
+   "kind": "Section",
+   "lean": null,
+   "tag": null
+  }
+ }
+}

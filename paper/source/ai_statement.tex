@@ -1,0 +1,19 @@
+\phantomsection
+\section*{Statement on AI Use}
+\addcontentsline{toc}{section}{Statement on AI Use}
+The results in this paper were found, proved and written up with extensive use of AI models, and most of the mathematics came from them. This statement describes how the work was done and how its claims were checked. The authors are responsible for the paper, including any errors.
+
+\paragraph{Digestion and exposition.}
+Over the next few months, the authors will check the paper in full, improve its exposition, and give talks explaining the paper.
+
+\paragraph{Research.}
+The research ran from 12 to 18 December 2026, as part of a project that sought cryptographic primitives from new sets of known assumptions. The authors chose the targets and the assumptions that could be used, and decided which results to pursue. Models acting as research managers wrote briefs for long autonomous runs of other models and had each delivery read by independent model instances. The construction came from three such runs, each building on the one before: the first gave \iO{} from bilateral 2-Lin and a local PRG, the second the same result from sparse LPN, and the third, briefed with a hypothesis covering both that the authors asked for, removed the condition on the depth of the seed sampler and gave \cref{thm:main}. The write-up began on 17 December 2026.
+
+\paragraph{Models.}
+The three runs used GPT-6.3 Astra. Claude Opus 5.5, Claude Fable 5.2 and Claude Fable 5.1 served as research managers. Claude Opus 5.5 coordinated and drafted the write-up, with writers and checkers that were fresh model instances. GPT-6.3 Astra and a Claude model searched the literature. GPT-6 Astra audited the paper, and GPT-6 Astra and Claude models audited the Lean statements. GPT-6.2 Sol formalised the paper in Lean, in runs coordinated by Claude Opus 5.5.
+
+\paragraph{Checking.}
+Every proof that the paper gives anew was checked by fresh model instances, and repairs were checked again. Clean-room audits by GPT-6 Astra from frozen copies of the paper, and delta audits after the repairs, checked the pairing assumption and its uses, the warm-up, and the introduction and overview against the body; the warm-up of \cref{sec:warmup}, which is not formalised, is given as a sketch. \Cref{thm:main} and everything it uses are formalised in Lean~4, in the repository \repourl: 74 of the paper's 93 labelled theorems, lemmas and corollaries, \cref{thm:main} and all its corollaries among them, are stated and proved there with only the standard axioms of Lean, every Lean statement was audited against the paper, and Lean's kernel checker replayed the whole library. The numbers in the paper were recomputed by script, and the scripts are at \repourl. The authors have not yet checked the proofs line by line.
+
+\paragraph{Writing.}
+This paper was drafted by Claude Opus 5.5 from the runs' files and the checked write-ups, under a writing workflow that the authors set up, and its citations were checked against the sources. The authors decided its scope, structure, notation and presentation, and every point raised in review. Access to the models was funded as described in the acknowledgements.

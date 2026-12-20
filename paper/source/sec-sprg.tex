@@ -1,0 +1,129 @@
+\section{Structured-seed local PRGs}\label{sec:sprg}
+
+In this section we define the hypothesis of \cref{thm:main} and fix the form in which the construction uses it. \Cref{def:sprg} is the definition. \Cref{rem:sprg-strength,rem:sprg-mixtures} relate its security clause to security on a good set of indices and to the mixtures of~\cite{RVV24}, and \cref{rem:sprg-comparison} compares it with the definitions of~\cite{RVV24,ABCM25}. \Cref{sec:sprg-tapes} then runs the generator on uniform tapes of quasi-linear length (\cref{def:tape-form}), shows that one output of the generator has room for the tapes of many children (\cref{lem:capacity}), and describes the public data from which the construction evaluates the generator (\cref{def:compiled-wiring,lem:tape-wiring}). Circuits, their sizes and tests are as in \cref{conv:model}.
+
+\begin{definition}[Structured-seed local PRG with weighted security, a variant of the notions of~\cite{RVV24,ABCM25}]\label{def:sprg}\leanvariant{def:sprg}\footnote{The Lean's definition relaxes some of these conditions: $\Wire$ and $\pi$ also read $1^m$, the conditions on them are required only on the indices that $\IdSamp$ outputs, and the stretch may be any positive real. So every family in this sense is one in the Lean's sense.}
+Let $d\ge1$ and $e_0\ge1$ be integers and $\tau>0$ a rational. A \emph{structured-seed local PRG} with arity $d$, stretch $\tau$ and sampler exponent $e_0$ consists of algorithms $\IdSamp$, $\Wire$, $\pi$ and $\SdSamp$ with the following properties, at every seed length $m\ge1$.
+\begin{itemize}
+\item \emph{Index and wiring.} $\IdSamp(1^m)$ is a probabilistic polynomial-time algorithm that outputs an \emph{index} $I$, a string of a length that depends only on $m$. For every index $I$ and every $i\le\lfloor m^{1+\tau}\rfloor$, the deterministic polynomial-time algorithm $\Wire(I,i)$ outputs $d$ \emph{addresses} $a_1(i),\dots,a_d(i)\in[m]$, not necessarily distinct, and a truth table $\mathsf{tab}_i\colon\{0,1\}^d\to\{0,1\}$. They define the generator $G_I\colon\{0,1\}^m\to\{0,1\}^{\lfloor m^{1+\tau}\rfloor}$ by
+\[
+G_I(\vsigma)_i:=\mathsf{tab}_i\bigl(\sigma(a_1(i)),\dots,\sigma(a_d(i))\bigr)\qquad\text{for every }\vsigma\in\{0,1\}^m,
+\]
+where $\sigma(a)$ is bit $a$ of $\vsigma$ (the addresses and the tables depend on $I$, which we leave implicit).
+\item \emph{Public string and seed sampler.} The deterministic polynomial-time algorithm $\pi$ maps every index $I$ to a \emph{public string} $\pi(I)$ of length at most $m(\log(m+2))^{e_0}$. The \emph{seed sampler} $\SdSamp(1^m,\pi(I))$ reads $1^m$, $\pi(I)$ and a uniform random tape $\vu$, and nothing else of $I$, and outputs a seed $\vsigma=\SdSamp(1^m,\pi(I);\vu)\in\{0,1\}^m$. Its tape has at most $m(\log(m+2))^{e_0}$ bits. At each length $m$ it is computed by a circuit of size at most $m(\log(m+2))^{e_0}$ whose inputs are the tape and the public string together with its length, padded to a fixed length that depends only on $m$; an algorithm prints this circuit from $1^m$ in polynomial time, and $\SdSamp$ runs in polynomial time.
+\end{itemize}
+Let $\theta\in(0,1]$, $t\ge0$ and $\varepsilon\in[0,1]$. The family is \emph{$(t,\varepsilon)$-secure with mass $\theta$} at length $m$ if there is a function $g$ from indices to $[0,1]$ with $\E g(I)\ge\theta$, the \emph{weight}, such that every test $F$ of size at most $t$ has
+\begin{equation}\label{eq:sprg-security}
+\Bigl|\E\bigl[g(I)\bigl(F(I,G_I(\vsigma))-F(I,U)\bigr)\bigr]\Bigr|\le\varepsilon,
+\end{equation}
+where $I\leftarrow\IdSamp(1^m)$, $\vsigma\leftarrow\SdSamp(1^m,\pi(I))$ on a tape independent of $I$, and $U$ is uniform on $\{0,1\}^{\lfloor m^{1+\tau}\rfloor}$ and independent of both.
+\end{definition}
+
+The weight may depend on $m$ and on $t$, but one weight serves every test of size at most $t$, and no algorithm of the construction or of a reduction evaluates it. The mass $\theta$ is a parameter of the security clause, not a constant of the family: no algorithm uses it, and \cref{thm:main} holds for every $\theta\in(0,1]$ at once. (The clause has content only for $\varepsilon<\theta$: if $\varepsilon\ge\theta$, the constant weight $\theta$ satisfies it.) Three features of the syntax are used throughout. The wiring depends on $I$ and $i$ alone, so that one public index serves many independent seeds (\cref{sec:bilinear}). The formula for $G_I$ holds for every string $\vsigma$, not only for the outputs of the seed sampler. And nothing bounds the depth or the formula size of the seed sampler: only its tape, its circuit and its public string are bounded by $m(\log(m+2))^{e_0}$, and its running time and the time to print its circuit only by a polynomial.
+
+\Cref{def:intro-sprg} is the qualitative form of \cref{def:sprg} that \cref{cor:main-poly} assumes: a family is sub-exponentially secure with mass $\theta$ in the sense of \cref{def:intro-sprg} if and only if there is a constant $c>0$ such that, for every polynomial $Q$, it is $(Q(m),2^{-m^{c}})$-secure with mass $\theta$ at every large enough $m$, the threshold depending on $Q$.
+
+\begin{remark}[Mixtures and weights]\label{rem:sprg-strength}\leanref{rem:sprg-strength}
+For a test $F$ and an index $I$ write $\mathsf{gap}_F(I):=\E_{\vsigma} F(I,G_I(\vsigma))-\E_U F(I,U)$ for the gap at the fixed index, so that the left side of \eqref{eq:sprg-security} is $|\E[g(I)\mathsf{gap}_F(I)]|$.
+
+\emph{Good sets.} Let $\bar I$ be a function of the index (a part of it, say, or $I$ itself), and let $\mathcal A$ be a set of its values with $\Pr[\bar I\in\mathcal A]\ge\theta$. For the tests of size at most $t$, each of the following implies the next:
+(i) $|\E[\mathsf{gap}_F(I)\mid\bar I=x]|\le\varepsilon$ for every $x\in\mathcal A$ with $\Pr[\bar I=x]>0$;
+(ii) $\sum_{x\in\mathcal A}\Pr[\bar I=x]\cdot|\E[\mathsf{gap}_F(I)\mid\bar I=x]|\le\varepsilon$;
+(iii) $|\E[\mathbf 1[\bar I\in\mathcal A]\,\mathsf{gap}_F(I)]|\le\varepsilon$, which is \eqref{eq:sprg-security} with the weight $\mathbf 1[\bar I\in\mathcal A]$, of mass at least $\theta$.
+Indeed (i) gives (ii) because the probabilities sum to at most $1$, and (ii) gives (iii) by the triangle inequality, as $\E[\mathbf 1[\bar I\in\mathcal A]\mathsf{gap}_F(I)]=\sum_{x\in\mathcal A}\Pr[\bar I=x]\,\E[\mathsf{gap}_F(I)\mid\bar I=x]$. With $\bar I=I$, (i) is security at every good index. A weight may also take values strictly between $0$ and $1$.
+
+\emph{Mixtures.} Suppose that the index law is a mixture $\mu\cdot\mathsf{Good}+(1-\mu)\cdot\mathsf{Bad}$ and that every test of size at most $t$ has gap at most $\varepsilon$ between $(I,G_I(\vsigma))$ and $(I,U)$ for $I\leftarrow\mathsf{Good}$, the form of security in~\cite[Defs.~5, 7, 8 and~11]{RVV24}. More generally, let the mixture be a law $P=\mu\cdot\mathsf{Good}+(1-\mu)\cdot\mathsf{Bad}$ of an object $X$ that determines the index as $I=I(X)$, the index being $I(X)$ for $X\leftarrow P$. Put
+\begin{equation}\label{eq:projected-weight}
+g(I):=\frac{\mu\cdot\mathsf{Good}(\{X:I(X)=I\})}{P(\{X:I(X)=I\})}\quad\text{if the denominator is positive},\qquad g(I):=0\quad\text{otherwise}.
+\end{equation}
+Since $\mu\cdot\mathsf{Good}\le P$ pointwise, $g$ takes values in $[0,1]$, and multiplying out the denominator gives $\E[g(I)\Phi(I)]=\mu\cdot\E_{X\leftarrow\mathsf{Good}}[\Phi(I(X))]$ for every function $\Phi$ of the index. With $\Phi\equiv1$ this is $\E g(I)=\mu$.
+\end{remark}
+
+\begin{remark}[Security of mixtures]\label{rem:sprg-mixtures}
+In the setting of the mixtures of \cref{rem:sprg-strength}, with $\Phi=\mathsf{gap}_F$ the identity $\E[g(I)\Phi(I)]=\mu\cdot\E_{X\leftarrow\mathsf{Good}}[\Phi(I(X))]$ shows that the family is $(t,\mu\varepsilon)$-secure with mass $\mu$, hence $(t,\varepsilon)$-secure with mass $\theta$ for every $\theta\le\mu$. So our clause is the unnormalised form of that of~\cite{RVV24}: at an indicator weight, its gap is the gap on the good part times the mass. Conversely, a weight $g$ with $\E g(I)=\theta'>0$ defines the mixture with $\mathsf{Good}(I):=g(I)\Pr[I]/\theta'$, on which every test of size at most $t$ has gap at most $\varepsilon/\theta'$; but this $\mathsf{Good}$ may depend on $t$, whereas in~\cite[Def.~11]{RVV24} one $\mathsf{Good}$ serves all polynomial-time adversaries. The bound in~\cite{RVV24} is asymptotic, against non-uniform polynomial-time adversaries; the argument of \cref{lem:lfn-readings} turns it into $(Q(m),\cdot)$-security for every polynomial $Q$, beyond a threshold that depends on $Q$, which is the form that \cref{cor:main-poly} assumes.
+
+\emph{Full mass.} With $\theta=1$, the conditions $\E g(I)\ge1$ and $g\le1$ force $g(I)=1$ with probability one, so $(t,\varepsilon)$-security with mass $1$ is the usual security of a PRG, on average over the index. A local PRG with a uniform seed is the case of the seed sampler that outputs its tape (\cref{cor:local-prg}).
+\end{remark}
+
+\begin{remark}[Comparison with~\cite{RVV24} and~\cite{ABCM25}]\label{rem:sprg-comparison}
+We compare \cref{def:sprg} with the structured-seed PRGs of~\cite[Defs.~9--13]{RVV24} and the structured-seed local PRGs of~\cite[Def.~4.7]{ABCM25}. Here $m$ is our seed length and $\lfloor m^{1+\tau}\rfloor$ our output length; the output length is written $m_{\mathsf{SPRG}}$ in~\cite{RVV24}, and $m$ in~\cite{ABCM25}, whose seed length is $n$. In all three definitions an index (the public parameters $\mathsf{pp}$ in~\cite{ABCM25}) is sampled first, by a polynomial-time algorithm, and is given to the distinguisher.
+\begin{itemize}
+\item \emph{Generator.} Each of our output bits is a truth table applied to $d$ seed bits, for a constant $d$. \cite{ABCM25} ask that the generator be computed by an efficiently generated $\NCz$ circuit, which comes to the same. In~\cite{RVV24} each output is a polynomial over~$\Z$ of constant degree that reads $O(m_{\mathsf{SPRG}}^{\tau_{\mathsf R}})$ seed entries, where their construction achieves any constant $\tau_{\mathsf R}>0$ (their $\tau$), and it need take values in $\{0,1\}$ only on the sampler's support.
+\item \emph{What the sampler reads.} Ours reads a string $\pi(I)$ computed from the index, of length at most $m(\log(m+2))^{e_0}$. The sampler of~\cite{RVV24} reads only $m_{\mathsf{SPRG}}$; that of~\cite{ABCM25} reads all of $\mathsf{pp}$.
+\item \emph{Sampler cost.} We bound the sampler's circuit and random tape by $m(\log(m+2))^{e_0}$ and allow any polynomial running time. \cite{RVV24} bound the circuit by $O(m_{\mathsf{SPRG}}^{1-\epsilon_{\mathsf R}})$ for a constant $\epsilon_{\mathsf R}>0$ (their $\epsilon$); with $m_{\mathsf{SPRG}}=\lfloor m^{1+\tau}\rfloor$ our bound gives theirs for every $\epsilon_{\mathsf R}<\tau/(1+\tau)$. \cite[Def.~4.7]{ABCM25} require of the sampler only polynomial time; its running time is bounded, by a power of the output length below one, only in their notion of strong polynomial stretch.
+\item \emph{Stretch.} Our output length is $\lfloor m^{1+\tau}\rfloor$; polynomial stretch in~\cite{ABCM25} is an output length $n^{1+\Omega(1)}$; in~\cite{RVV24} the seed length is bounded only through the sampler's size.
+\item \emph{Security.} Ours is concrete: at given $m$, $t$ and $\varepsilon$, one weight $g$ with $\E g(I)\ge\theta$ serves every test of size at most $t$, and $g$ may change with $t$. \cite[Def.~11]{RVV24} is asymptotic: the index law is a mixture $\mu\cdot\mathsf{Good}+(1-\mu)\cdot\mathsf{Bad}$ with $\mu=\Omega(1)$, and on $\mathsf{Good}$ the output is indistinguishable from uniform for every polynomial-time distinguisher; such a mixture gives mass $\theta=\mu$ (\cref{rem:sprg-strength,rem:sprg-mixtures}). \cite[Def.~4.7]{ABCM25} bound, for each distinguisher of a given size, the probability over $\mathsf{pp}$ that its advantage exceeds a given threshold, so the exceptional parameters may depend on the distinguisher.
+\end{itemize}
+The name is that of~\cite{ABCM25}; the names $\IdSamp$ and $\SdSamp$ are those of~\cite{RVV24}, after~\cite[Def.~6.1]{GJLS21}. The structured-seed PRGs of~\cite{JLS21,GJLS21}, whose seed has a public and a private part and whose sampler need not be fast~\cite[Sec.~4]{RVV24},~\cite[Def.~6.1 and Remark~6.3]{GJLS21}, are of a different kind; \cref{sec:warmup} uses the definition of~\cite[Defs.~6.1--6.3]{GJLS21}.
+\end{remark}
+
+\subsection{Tapes and compiled wirings}\label{sec:sprg-tapes}
+
+The construction never evaluates the seed sampler inside a formula. It runs the generator on uniform tapes, in polynomial-size circuits, and it publishes the wiring in a fixed format. We fix both here; the output matrix of \cref{sec:tools} and the XOR generator of \cref{sec:mp-prims} use them. Throughout, a structured-seed local PRG with arity $d$, stretch $\tau$ and sampler exponent $e_0$ is fixed.
+
+\begin{definition}[Tape form]\label{def:tape-form}\leanref{def:tape-form}
+Put
+\[
+q(m):=m\lceil\log(m+2)\rceil^{e_0}\qquad\text{and}\qquad E_s(m):=q(m)+\lceil\log(q(m)+1)\rceil .
+\]
+The \emph{tape generator} at length $m$ maps an index $I$ and a tape $\vu\in\{0,1\}^{q(m)}$ to
+\[
+T_I(\vu):=G_I\bigl(\SdSamp(1^m,\pi(I);\vu)\bigr)\in\{0,1\}^{\lfloor m^{1+\tau}\rfloor},
+\]
+where the seed sampler reads a prefix of $\vu$ and ignores the other bits. The \emph{framed public string} $\hat\pi(I)\in\{0,1\}^{E_s(m)}$ is the length of $\pi(I)$ written in binary on $\lceil\log(q(m)+1)\rceil$ bits, followed by $\pi(I)$ padded with zeros to $q(m)$ bits.
+\end{definition}
+
+Since $\lceil\log(m+2)\rceil\ge\log(m+2)$, the bound $q(m)$ covers the public string, the tape and the circuit of the seed sampler. So $T_I(\vu)$, for a uniform $\vu$, has the law of $G_I(\vsigma)$ with $\vsigma\leftarrow\SdSamp(1^m,\pi(I))$, and the security clause of \cref{def:sprg} reads $|\E[g(I)(F(I,T_I(\vu))-F(I,U))]|\le\varepsilon$ with $\vu$ uniform on $\{0,1\}^{q(m)}$. This is the only form in which the construction and its proof use the clause, and the test always receives the index.
+
+The XOR generator of \cref{sec:mp-prims} XORs prefixes of $h$ outputs of the tape generator and cuts the result into tapes of $q(m)$ bits, which, $h$ at a time, become the seeds of the children in a binary tree of its applications. The next lemma shows that at the lengths the construction uses, one output has room for many children. We use it at the exponent $A=4\bar jb$ of \cref{def:params}, which satisfies its hypothesis: $\bar j\ge2$ is an integer and $b=\lfloor1/\tau\rfloor+2>1/\tau$, so $A\tau=4\bar j\cdot b\tau>8$. From now on $Y_0$ denotes the threshold of the lemma at this $A$.
+
+\begin{lemma}[Capacity]\label{lem:capacity}\leanref{lem:capacity}
+Let $A$ be a positive integer with $A\tau>2$, and let $Y_0$ be the least power of two with $Y_0\ge32$, $\log Y_0\ge2+2e_0$ and $(A+3)^{e_0}(1+\log Y_0)^{e_0}\le Y_0$. Then for every integer $r\ge Y_0$ and $m=r^A$,
+\[
+\lceil\log(m+2)\rceil^{e_0}\le r\qquad\text{and}\qquad r\cdot q(m)\le\lfloor m^{1+\tau}\rfloor .
+\]
+So at length $r^A$ one output of the tape generator holds the tapes of $r$ children.
+\end{lemma}
+
+\begin{proof}
+A power of two $Y_0$ as in the statement exists, since $(A+3)^{e_0}(1+y)^{e_0}\le2^y$ for all large $y$.
+
+Let $r\ge Y_0$ and $m=r^A$. We claim that $\lceil\log(m+2)\rceil\le(A+3)(1+\log r)$. Indeed $m+2\le2r^A$, as $r\ge2$, so $\lceil\log(m+2)\rceil\le2+A\log r\le(A+3)(1+\log r)$. It therefore suffices to show that $\varphi(r):=(A+3)^{e_0}(1+\log r)^{e_0}/r$ is at most $1$. As a function of $x=\log r$, the logarithm of $\varphi$ is $e_0\ln(1+x)-x\ln2$ plus a constant, whose derivative $e_0/(1+x)-\ln2$ is negative for $1+x>e_0/\ln2$. This holds for every $x\ge\log Y_0$, since then $1+x\ge3+2e_0>1.45\,e_0>e_0/\ln2$. So $\varphi$ is nonincreasing on $[Y_0,\infty)$, and $\varphi(r)\le\varphi(Y_0)\le1$ by the choice of $Y_0$. This proves the first inequality.
+
+For the second,
+\begin{align*}
+r\cdot q(m)=r\cdot m\lceil\log(m+2)\rceil^{e_0}&\le m r^2=r^{A+2} &&\text{(the first inequality)}\\
+&\le r^{A(1+\tau)}=m^{1+\tau} &&\text{($A\tau>2$ and $r\ge1$),}
+\end{align*}
+and $r^{A+2}$ is an integer, so $r\cdot q(m)\le\lfloor m^{1+\tau}\rfloor$.
+\end{proof}
+
+The construction describes each index it samples by its public string and the first rows of its wiring, in a fixed format, and evaluates the tape generator from these data alone.
+
+\begin{definition}[Compiled wiring]\label{def:compiled-wiring}\leanref{def:compiled-wiring}
+For $m\ge1$ and $r'\le\lfloor m^{1+\tau}\rfloor$ put
+\[
+\Phi_s(m,r'):=r'\bigl(d\lceil\log(m+1)\rceil+2^d\bigr)\qquad\text{and}\qquad\Phi_t(m,r'):=E_s(m)+\Phi_s(m,r').
+\]
+The \emph{compiled wiring} $\mathsf{cw}_{r'}(I)\in\{0,1\}^{\Phi_t(m,r')}$ of an index $I$ is the framed public string $\hat\pi(I)$ followed by $\Wire(I,1),\dots,\Wire(I,r')$, each written as its $d$ addresses in binary, on $\lceil\log(m+1)\rceil$ bits each, and its truth table, on $2^d$ bits. We write $q_{\mathsf{Id}}(m)$ for a fixed polynomial bound on the number of random bits of $\IdSamp(1^m)$, and always run $\IdSamp(1^m)$ on a uniform tape of exactly $q_{\mathsf{Id}}(m)$ bits.
+\end{definition}
+
+A compiled wiring holds the public string and the truth tables with their addresses, and never a formula for the seed sampler.
+
+\begin{lemma}[Evaluation from the compiled wiring]\label{lem:tape-wiring}\leanref{lem:tape-wiring}
+There are deterministic algorithms, running in time polynomial in $m$ and $r'$, that compute
+\begin{enumerate}[nosep,label=(\roman*)]
+\item $\mathsf{cw}_{r'}(I)$ from $1^m$, $1^{r'}$ and an index $I$ in the support of $\IdSamp(1^m)$; and
+\item $T_I(\vu)_j$ from $1^m$, $1^{r'}$, $\mathsf{cw}_{r'}(I)$, a tape $\vu\in\{0,1\}^{q(m)}$ and $j\le r'$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (i), compute $\pi(I)$ and its length, which takes time polynomial in $m$ by \cref{def:sprg}, and frame it as in \cref{def:tape-form}; its length is at most $m(\log(m+2))^{e_0}\le q(m)$, so the frame fits. Then run $\Wire(I,i)$ for $i=1,\dots,r'$, each in time polynomial in $m$ (the index has polynomial length, since $\IdSamp$ runs in polynomial time), and write the addresses and tables in the fixed widths; every address lies in $[m]$, so $\lceil\log(m+1)\rceil$ bits suffice.
+
+For (ii), read the length of $\pi(I)$ from the first $\lceil\log(q(m)+1)\rceil$ bits of $\mathsf{cw}_{r'}(I)$ and $\pi(I)$ from the bits that follow. Print the circuit of the seed sampler at length $m$ and evaluate it on $\pi(I)$ and on the prefix of $\vu$ that it reads; both take time polynomial in $m$ (\cref{def:sprg}), and the result is $\vsigma=\SdSamp(1^m,\pi(I);\vu)$. Then read the addresses $a_1(j),\dots,a_d(j)$ and the table $\mathsf{tab}_j$ of row $j$, and output $\mathsf{tab}_j(\sigma(a_1(j)),\dots,\sigma(a_d(j)))=G_I(\vsigma)_j=T_I(\vu)_j$.
+\end{proof}
+
+By the standard simulation of a time-bounded algorithm by circuits of polynomially related size, with the inputs $1^m$ and $1^{r'}$ fixed, both maps are computed by circuits of size polynomial in $m$ and $r'$, and a test that receives $I$ can compute every compiled wiring of $I$.
+
+At the length of the output matrix the compiled wirings of the sampled indices are part of the public key, so the encryptor reads them, does not run the algorithm of (i), and runs only the seed sampler's circuit of size at most $m(\log(m+2))^{e_0}$ (\cref{sec:fe}).

@@ -1,0 +1,305 @@
+\providecommand{\lamfe}{\tilde\lambda}%
+\providecommand{\Nfe}{\hat n}%
+\providecommand{\mA}{\mathbf{A}}
+\providecommand{\mW}{\mathbf{W}}
+\providecommand{\mH}{\mathbf{H}}
+\providecommand{\mJ}{\mathbf{J}}
+\providecommand{\mP}{\mathbf{P}}
+\providecommand{\mR}{\mathbf{R}}
+\providecommand{\mN}{\mathbf{N}}
+\providecommand{\mL}{\mathbf{L}}
+\providecommand{\mI}{\mathbf{I}}
+\providecommand{\va}{\mathbf{a}}
+\providecommand{\vc}{\mathbf{c}}
+\providecommand{\vr}{\mathbf{r}}
+\providecommand{\vw}{\mathbf{w}}
+\providecommand{\aux}{\mathsf{aux}}
+\providecommand{\sk}{\mathsf{sk}}
+\providecommand{\ct}{\mathsf{ct}}
+\providecommand{\Setup}{\mathsf{Setup}}
+\providecommand{\KeyGen}{\mathsf{KeyGen}}
+\section{Preliminaries}\label{sec:prelims}
+
+In this section we fix conventions and recall the objects that the construction uses. \Cref{sec:prelims-conv} fixes the circuit model, the concrete form of security and the notation for vectors. \Cref{sec:prelims-io} recalls \iO{} and single-key functional encryption, and states the theorem of~\cite{BV15} that turns the second into the first in the per-size form that we use. \Cref{sec:prelims-groups} defines bilinear groups, states bilateral 2-Lin and relates it to DLIN, and extends it to other widths. \Cref{sec:prelims-params} fixes the constants and parameters of the construction, including those of the groups. \Cref{sec:prelims-quad} recalls the quadratic FE of~\cite[App.~A]{Wee20}, with its correctness and the security step that the proof of \cref{sec:fe-security} takes at each level.
+
+\subsection{Conventions}\label{sec:prelims-conv}
+
+\begin{definition}[Circuits and tests]\label{conv:model}\leanref{conv:model}
+A \emph{circuit} is a directed acyclic graph whose nodes are input ports, gates and output ports, over the De Morgan basis: a gate is a constant $0$ or $1$, with no input, a NOT gate, with one input, or an AND or OR gate, with two inputs, which may be the same node; each constant may occur any number of times. Fan-out is unbounded; an output port reads one node, and several output ports may read the same node. Every input and every output of a circuit is a port. A \emph{wire} is an edge of the graph. The \emph{size} $|C|$ of a circuit $C$ is the number of its ports, gates (constants included) and wires, where each wire is counted once, at its head. A \emph{test} is a circuit with one output; it accepts when the output is $1$. Tests are nonuniform: a test is a single circuit, with no bound on the time to find it.
+
+Logarithms are to base~$2$, and $\ln$ is the natural logarithm. Correctness statements and bounds on resources hold for every value of the parameters, with no threshold; in our results, thresholds beyond which a security bound holds appear only in \cref{sec:warmup}, \cref{rem:fe-onsets}, \cref{rem:prg-from-hypothesis}, the corollaries of \cref{sec:mp-regimes} and \cref{sec:instances}, and in the informal statements of \cref{sec:intro,sec:overview}.
+\end{definition}
+
+The count of wires at their heads matters for the small constants of the samplers in \cref{sec:instances}: for example, the circuit that copies $m$ input bits to $m$ outputs has size $3m$.
+
+\begin{definition}[Vectors, matrices and indicators]\label{conv:vectors}
+Every vector is a column and is set in bold lowercase, bit strings included ($\vsigma\in\{0,1\}^m$, $\vx\in\{0,1\}^n$, $\vz\in\F_p^{n}$); its entries are plain ($\sigma(a)$, $x_i$). A vector used as a row is written with a transpose, as in $\vv^\top\mB$. Matrices are bold capitals; $\mI_n$ is the $n\times n$ identity matrix, and $\binom{\mathbf X}{\mathbf Y}$ stacks $\mathbf X$ above $\mathbf Y$. For vectors $\va\in\F_p^{n_1}$ and $\mathbf b\in\F_p^{n_2}$, the Kronecker product $\va\otimes\mathbf b\in\F_p^{n_1n_2}$ has entry $a_ib_{i'}$ at coordinate $(i-1)n_2+i'$, and the same rule defines $\mathbf X\otimes\mathbf Y$ for matrices; we use the mixed-product rule $(\mathbf X\otimes\mathbf Y)(\mathbf X'\otimes\mathbf Y')=(\mathbf X\mathbf X')\otimes(\mathbf Y\mathbf Y')$ and $(\mathbf X\otimes\mathbf Y)^\top=\mathbf X^\top\otimes\mathbf Y^\top$. A $0/1$ indicator is written $\mathbf 1[\cdot]$.
+\end{definition}
+
+\begin{definition}[Concrete security]\label{conv:concrete}
+Let $X_0$ and $X_1$ be the outputs of two random experiments. The \emph{gap} of a test $F$ between them is $|\Pr[F(X_0)=1]-\Pr[F(X_1)=1]|$. For $t\ge0$ and $\varepsilon\in[0,1]$, a pair of experiments, or an assumption that compares them, is \emph{$(t,\varepsilon)$-secure} (for a group assumption, \emph{$(t,\varepsilon)$-hard}) if every test of size at most $t$ has gap at most $\varepsilon$. For the PRG of \cref{def:sprg} the gap is the weighted one of that definition, and for bilateral 2-Lin it is the one of \cref{asm:bilateral-2lin}, with the group drawn inside the average. Every hypothesis of \cref{thm:main} is stated in this form, for an arbitrary $t$; the sub-exponential and the polynomial regime are its corollaries (\cref{cor:main-subexp,cor:main-poly}).
+\end{definition}
+
+\paragraph{Randomized tests and reductions.} The reductions in our proofs are \emph{randomized tests}: tests that also read independent coins, which may include uniform elements of $\F_p$ for a group order $p$ given in their input. The gap of a randomized test is computed with its coins drawn inside the probabilities, and, for a game on a random group, with the group drawn inside the average as well. Two standard steps turn such a test into a test as in \cref{conv:model}. First, each uniform element of $\F_p$ is drawn as a number of fair bits reduced modulo $p$, which changes every acceptance probability by at most the distance of \cref{lem:modp-draw} for each element drawn. Second, the coins, which are independent of the group, are fixed (\cref{lem:coinfix}); the resulting test takes no advice that depends on the group. \Cref{lem:fe-selective} counts the draws that these steps add in the security proof of \cref{sec:fe-security}. We state the three standard facts that we use in the concrete form of \cref{conv:concrete}.
+
+\begin{lemma}[Post-processing]\label{lem:post}\leanref{lem:post}
+Let $X_0,X_1$ be random strings of one length, and let $C$ be a circuit of size at most $s_C$ that takes them as input. If every test of size at most $t+s_C$ has gap at most $\varepsilon$ between $X_0$ and $X_1$, then every test of size at most $t$ has gap at most $\varepsilon$ between $C(X_0)$ and $C(X_1)$.
+\end{lemma}
+
+\begin{lemma}[Fixing coins]\label{lem:coinfix}\leanref{lem:coinfix}
+Let $Z$ be a random variable and, for each value $z$ of $Z$, let $X^z_0,X^z_1$ be random strings of one length and $C_z$ a circuit of size at most $s_C$ that takes them as input, such that every test of size at most $t+s_C$ has gap at most $\varepsilon$ between $X^z_0$ and $X^z_1$. Draw $Z$, and then $X^Z_\beta$ given $Z$. Then every test of size at most $t$ has gap at most $\varepsilon$ between $C_Z(X^Z_0)$ and $C_Z(X^Z_1)$.
+\end{lemma}
+
+\begin{lemma}[Hybrids]\label{lem:hybrid}\leanref{lem:hybrid}
+Let $X_0,\dots,X_{n_{\mathsf{hyb}}}$ be random strings of one length. If, for each $i\in[n_{\mathsf{hyb}}]$, every test of size at most $t$ has gap at most $\varepsilon_i$ between $X_{i-1}$ and $X_i$, then every test of size at most $t$ has gap at most $\varepsilon_1+\dots+\varepsilon_{n_{\mathsf{hyb}}}$ between $X_0$ and $X_{n_{\mathsf{hyb}}}$.
+\end{lemma}
+
+\begin{proof}[Proof of \cref{lem:post,lem:coinfix,lem:hybrid}]
+Let $F$ be a test of size at most $t$. In the circuit $F\circ C$ the input ports of $F$ and the output ports of $C$ are removed, with the wires into those output ports, each wire out of an input port of $F$ leaves the node that the matching output port of $C$ reads, and the constant gates of both are kept; so $F\circ C$ has size at most $t+s_C$, and it accepts $X_\beta$ exactly when $F$ accepts $C(X_\beta)$. This gives \cref{lem:post}. In \cref{lem:coinfix} the gap of $F$ is the absolute value of the average over $z$ of the signed differences $\Pr[F(C_z(X^z_0))=1]-\Pr[F(C_z(X^z_1))=1]$, each at most $\varepsilon$ in absolute value by \cref{lem:post}. \Cref{lem:hybrid} is the triangle inequality.
+\end{proof}
+
+The following exponent bounds a polynomial by a power; it bounds key lengths in \cref{lem:bv15-syntax}(i) and the onsets in \cref{sec:main-proof}.
+
+\begin{definition}[Majorant exponent]\label{def:majorant-exp}
+For a polynomial $Q$ with nonnegative integer coefficients, put $e_*(Q):=\deg Q+\lceil\log(2+Q(1))\rceil$, with $\deg0:=0$. Then $Q(z)\le z^{e_*(Q)}$ for every real $z\ge2$, since $Q(z)\le Q(1)\,z^{\deg Q}$ and $Q(1)<2^{\log(2+Q(1))}\le z^{\lceil\log(2+Q(1))\rceil}$.
+\end{definition}
+
+The routing layout of \cref{lem:routing} takes circuits in the following form. Every circuit with at least one output can be brought into it. \Cref{def:fe-scheme} specifies the projection used for an empty output list.
+
+\begin{definition}[Normal form of a circuit]\label{conv:ttc-normalize}\leanref{conv:ttc-normalize}
+From here on, except where sizes are counted as in \cref{conv:model}, a \emph{wire} is a node that holds a value (an input, a constant or a gate), not an edge; \cref{def:exp-garbling} and \cref{lem:routing} use the word in this sense. A circuit $C$ with $n$ inputs is in \emph{normal form} if it consists of $\bar n$ input wires, which read distinct inputs and are each read by a gate or an output; the two constant wires $0$ and $1$; gates numbered $1,\dots,n_{\mathsf{gate}}$ in a topological order, each a truth table of arity one or two on earlier wires (an argument may repeat, as in $x\wedge x$); and an output list $(w_1,\dots,w_o)$ of wires, with $o\ge1$ and repetitions allowed. The \emph{demand} $\mathsf{dem}(w)$ of a wire $w$ is the number of gate arguments that read $w$ plus the number of coordinates $i$ with $w_i=w$, and the \emph{demand count} of $C$ is
+\[
+\mathsf{dem}(C):=\bar n+2+n_{\mathsf{gate}}+o+\sum_w\max(0,\mathsf{dem}(w)-2).
+\]
+\end{definition}
+
+\subsection{Obfuscation and functional encryption}\label{sec:prelims-io}
+
+\begin{definition}[{Indistinguishability obfuscation~\cite{BGIRSVY01}; concrete form of~\cite[Def.~2.2]{BV15}}]\label{def:io}\leanref{def:io}
+An \emph{obfuscator} is a uniform probabilistic algorithm $\Obf$ that maps $1^\lambda$ and a circuit $C$ to a circuit $\Obf(1^\lambda,C)$ in time polynomial in $\lambda+|C|$. The \emph{shape} of $(\lambda,C)$ is $(\lambda,n,s,o)$, where $n$, $s$ and $o$ are the number of inputs, the size and the number of outputs of $C$. Throughout, shapes have $\lambda\ge1$ and $o\ge1$: all circuits with $n$ inputs and no outputs compute the same, empty, function, so for them the circuit with $n$ input ports and nothing else is a perfectly secure obfuscation. Two circuits are \emph{equivalent} if they have the same shape and compute the same function.
+\begin{itemize}[nosep]
+\item \emph{Correctness.} For every $\lambda$, every circuit $C$ and every random tape, $\Obf(1^\lambda,C)$ has the inputs and outputs of $C$ and computes the same function.
+\item \emph{Security.} For $t\ge0$ and $\varepsilon\in[0,1]$, $\Obf$ is \emph{$(t,\varepsilon)$-secure} at a shape if, for every two equivalent circuits $C_0,C_1$ of that shape, every test of size at most $t$ has gap at most $\varepsilon$ between $\Obf(1^\lambda,C_0)$ and $\Obf(1^\lambda,C_1)$.
+\item \emph{Two stages.} The circuits may also be chosen by a first stage that outputs, with probability one, two equivalent circuits and a state, with coins independent of those of $\Obf$; the second stage receives the state, the shape (in unary) and $\Obf(1^\lambda,C_\beta)$ padded to a length fixed in advance, all counted in its size, and is a test of size at most $t$ for every state. Given the output of the first stage, the second stage is a fixed test of size at most $t$ on a fixed pair of equivalent circuits, as the coins of $\Obf$ are independent of that output; so, averaging the signed differences over the first stage, its gap is at most the supremum of the bounds of the fixed-pair form over the shapes that the first stage can output.
+\end{itemize}
+\end{definition}
+
+An indistinguishability obfuscator in the sense of~\cite[Def.~2.2]{BV15} is an obfuscator that, for every polynomial $Q$, is $(Q(\lambda),\nu(\lambda))$-secure at every shape with security parameter $\lambda$, for a negligible function $\nu$ that may depend on $Q$; \cref{cor:main-poly,cor:main-subexp} give bounds of this form, with $\nu(\lambda)=2^{-\lambda}$ for all large $\lambda$.
+
+Bitansky and Vaikuntanathan~\cite{BV15} obtain \iO{} from functional encryption~\cite{BSW11} with a single key, where the function is known at setup and the encryption circuit is sublinear in the size of the function.
+
+\begin{definition}[{Single-key FE with succinct encryption; concrete form of~\cite[Def.~2.1]{BV15}}]\label{def:fe-1key}\leanvariant{def:fe-1key}\footnote{The Lean formalisation uses a variant with one scheme for each cap on the security parameter, the input length, the function size and the number of outputs, and bounds the size of the encryptor at the cap.}
+A \emph{single-key public-key FE scheme for all circuits} consists of three probabilistic polynomial-time algorithms. $\Setup(1^{\lamfe},f)$, on a security parameter $\lamfe$ and a circuit $f$ with $\Nfe$ inputs, outputs a public key $\pk$ and a functional key $\sk_f$; $\Enc(\pk,\vx)$, for $\vx\in\{0,1\}^{\Nfe}$, outputs a ciphertext; and $\Dec(\sk_f,\ct)$ outputs a string. It has three properties.
+\begin{itemize}[nosep]
+\item \emph{Correctness.} $\Dec(\sk_f,\Enc(\pk,\vx))=f(\vx)$ with probability one.
+\item \emph{Selective security.} For $t\ge0$ and $\varepsilon\in[0,1]$, the scheme is \emph{$(t,\varepsilon)$-selectively secure} at $(\lamfe,\Nfe,\tau_f)$ if, for every circuit $f$ with $\Nfe$ inputs and size at most $\tau_f$ and every $\vx_0,\vx_1\in\{0,1\}^{\Nfe}$ with $f(\vx_0)=f(\vx_1)$, every test of size at most $t$ has gap at most $\varepsilon$ between $(\pk,\sk_f,\Enc(\pk,\vx_0))$ and $(\pk,\sk_f,\Enc(\pk,\vx_1))$, where $(\pk,\sk_f)\leftarrow\Setup(1^{\lamfe},f)$. The function and the two messages are fixed before setup.
+\item \emph{Succinct encryption.} There are a constant $0<\delta\le1$ and a polynomial $\Phi$ such that, for every circuit $f$ of size $s$ with $\Nfe$ inputs, the circuit $\Enc(\pk,\cdot)$ has size at most $s^{1-\delta}\,\Phi(\Nfe,\lamfe)$.
+\end{itemize}
+\end{definition}
+
+Bitansky and Vaikuntanathan state selective security asymptotically, against every polynomial-size adversary; \cref{def:fe-1key} is its concrete form (\cref{conv:concrete}). Our scheme is correct on every random tape and has succinct encryption with $\delta=\gamma/4$ (\cref{thm:fe-1key}). Their construction uses two more primitives, which \cref{sec:main-proof} obtains from our hypothesis. We use a \emph{fixed-length} version of the one-time symmetric encryption of~\cite[Def.~2.6]{BV15}. The deterministic algorithms $\mathsf{Sym}_{n'}.\Enc$ and $\mathsf{Sym}_{n'}.\Dec$ take a public integer $n'\ge1$ as input. Encryption of an $n'$-bit string under a uniform key gives an $n'$-bit ciphertext. For every key, index $1\le j\le n'$ and message, the bit decryptor recovers bit $j$ from the key, $j$ and ciphertext bit $j$. At length $n'$, $(t,\varepsilon)$-security bounds the gap of every size-$t$ test between the encryptions of any two $n'$-bit messages by $\varepsilon$. In the original definition the bit decryptor is not given the length. The proof below checks where the compiler can fix it. A \emph{puncturable PRF} $\mathsf{PRF}$~\cite[Def.~2.3]{BV15} is \emph{$(t,\varepsilon)$-secure at punctured points} if, for every point $\vx^*$, every test of size at most $t$ has gap at most $\varepsilon$ between $(\mathsf K\{\vx^*\},\mathsf{PRF}_{\mathsf K}(\vx^*))$ and $(\mathsf K\{\vx^*\},U)$, where $\mathsf K$ is a key from key generation, $\mathsf K\{\vx^*\}$ the key punctured at $\vx^*$, and $U$ a uniform string. Both are correct with probability one.
+
+\begin{theorem}[{Fixed-length version of~\cite{BV15}, per test size}]\label{thm:bv15}\leanvariant{thm:compiler}
+Fix a function $\lamfe(n,\lambda)\ge\lambda$, polynomial in $(n,\lambda)$, and consider the obfuscator of~\cite[Figs.~1--4]{BV15} built, at security parameter $\lamfe$, from a single-key FE scheme $\mathsf{FE}$ as in \cref{def:fe-1key}, fixed-length one-time encryption and a puncturable PRF. At tier $i$ all programs of the prescribed input arity, output arity and padded size have descriptions of one public length $L_i$. The encoder on such programs and the universal evaluator are deterministic uniform polynomial-time algorithms. From the public shape one can compute the lengths $L_i$, the evaluator topologies, and the tier and advice sizes below in time polynomial in $(s,n,\lamfe)$. The sizes themselves are polynomially bounded, and the PRF has equal-length keys and one evaluation circuit in both modes. \Cref{lem:bv15-syntax} verifies these requirements for our construction. There is a polynomial $q(s,n,\lamfe)$, which does not depend on $t$, with the following property. Let $t\ge0$ and $\varepsilon_{\mathsf{FE}},\varepsilon_{\mathsf{Sym}},\varepsilon_{\mathsf{PRF}}\in[0,1]$, and suppose that at every tier $\mathsf{FE}$ is $(t+q,\varepsilon_{\mathsf{FE}})$-selectively secure, $\mathsf{Sym}_{L_i}$ is $(t+q,\varepsilon_{\mathsf{Sym}})$-secure and $\mathsf{PRF}$ is $(t+q,\varepsilon_{\mathsf{PRF}})$-secure at punctured points, each at the function sizes and message lengths of that tier. Then for every two equivalent circuits of size $s$ with $n$ inputs, every test of size at most $t$ has gap at most $\mathsf{lev}(n)\cdot(\varepsilon_{\mathsf{FE}}+\varepsilon_{\mathsf{PRF}}+\varepsilon_{\mathsf{Sym}})$ between their obfuscations, where $\mathsf{lev}(0)=\mathsf{lev}(1)=0$ and
+\[
+\mathsf{lev}(n):=\sum_{j=1}^{n-1}2^{\,j(n+1)-j(j-1)/2}\ \le\ 2^{n^2},\qquad \mathsf{lev}(n)\le(n-1)\,2^{(n+1)(n+2)/2-3}\quad(n\ge1).
+\]
+There is no statistical term.\footnote{The Lean proves a uniform-cap variant of the compiler of~\cite{BV15}: one program length and one size cap serve the circuits of all tiers, where \cref{thm:bv15} has a public length $L_i$ per tier. Its end statement is the same in substance, in concrete form, for circuits with at least one output, with a loss of the same form, $2^{n^2}$ times a polynomial; one length-doubling generator gives both the puncturable PRF and the one-time pads, which \cref{thm:bv15} takes as separate primitives. \Cref{thm:main} and its corollaries are proved in Lean with this variant. For the corollaries and for \cref{lem:lfn-to-sprg}, the Lean states that a construction with the stated parameters exists, rather than naming the paper's.}
+\end{theorem}
+
+\begin{proof}
+In real setup at tier $i$, Figure~1 of~\cite{BV15} encrypts the description of $f$ twice under independent keys. Fake setup encrypts the descriptions of $f_0,f_1$ under those keys in random order. Both ciphertexts have length $L_i$. The function $F$ keyed by FE selects the ciphertext indicated by its input bit, decrypts its $L_i$ bits with the key given in its input and evaluates the resulting program on its input. Its circuit has $L_i$ built in. Correctness for each key at this length gives $f_b(\vx)$ when the selected ciphertext describes $f_b$.
+
+For key indistinguishability, condition on the active slot index. The other slot is the only one whose message changes between real and fake setup. Its key is independent of the active key and is absent from the encryption key given to the test. A reduction puts its one-time challenge in this slot, computes the active slot and generates the FE keys for the resulting $F$. Both challenge messages have length $L_i$. For indistinguishability at a puncture $\vx^*$, the two punctured encryption keys keep their symmetric keys and slots, and replace the common PRF key by its punctured version. On each side, switch the coins at $\vx^*$ to uniform by PRF security. With the two slots and keys fixed before FE setup, the two FE messages consisting of $\vx^*$ and the respective key and slot give the same value of $F$, since $f_0(\vx^*)=f_1(\vx^*)$. Selective FE security therefore compares their encryptions. Reversing the PRF switch on the other side costs a second PRF gap. All these tests use the same $F$ for the two messages of an FE challenge.
+
+For the recursive hybrids of~\cite[Prop.~3.1 and Claim~3.7]{BV15}, each circuit on an $(i-1)$-bit prefix outputs the two ciphertexts for its continuations. The plain circuit uses one encryption key. The threshold circuit uses one of two keys according to the continuation's position relative to $\vx^*$. Its punctured variants use the punctured keys away from $\vx^*$ and return a hardwired ciphertext at $\vx^*$. Off the puncture, encryption under a punctured key agrees on every tape with the original deterministic PFE encryption. At $\vx^*$, hardwiring the ciphertext from the corresponding side makes the two circuits in each recursive comparison compute the same function. Use the plain circuits themselves at the two endpoints where the threshold selects a single key. All variants have the same output arity and are padded to the same size before recursion (see \cref{lem:bv15-syntax}). Thus their encryptions as programs at the next tier use $L_{i-1}$; at $i-1=1$ the recursion simply returns both evaluations. No comparison uses a symmetric key at two lengths.
+
+The per-test accounting of~\cite[Remark~3.5 and Claims~3.6--3.7]{BV15} follows a single distinguisher through the tiers. In recursive comparisons the higher functional keys are fixed advice; a primitive comparison runs that distinguisher once with polynomial-size setup, encoding and at most one recursive obfuscation. The latter generates one smaller circuit per tier. With polynomially bounded public shapes, fixing the auxiliary coins by averaging gives overhead $q(s,n,\lamfe)$ independent of $t$. Let $\varepsilon_i$ be the largest gap at tier $i$, with $\varepsilon_1=0$. At tier $i$ the chain~\cite[p.~24]{BV15} has $2\cdot2^i$ hops that use $\varepsilon_{i-1}$, $2^i$ hops at punctured points and $2$ hops of key indistinguishability. A hop at punctured points costs at most $2(\varepsilon_{\mathsf{PRF}}+\varepsilon_{\mathsf{FE}})$, two PRF switches and at most two FE comparisons in the two-sided bound~\cite[proof of Thm.~3.2]{BV15}, and a hop of key indistinguishability at most $\varepsilon_{\mathsf{Sym}}$. Writing $\varepsilon_{\mathsf{PP}}:=2(\varepsilon_{\mathsf{PRF}}+\varepsilon_{\mathsf{FE}})$, we get $\varepsilon_i\le2^{i+1}\varepsilon_{i-1}+2^i\varepsilon_{\mathsf{PP}}+2\varepsilon_{\mathsf{Sym}}$, hence $\varepsilon_n\le A_n\varepsilon_{\mathsf{PP}}+B_n\varepsilon_{\mathsf{Sym}}$ with
+\[
+A_n=\sum_{i=2}^n2^i\prod_{l=i+1}^n2^{l+1},\qquad B_n=\sum_{i=2}^n2\prod_{l=i+1}^n2^{l+1}.
+\]
+Reindexing $j=n+1-i$ shows that $\mathsf{lev}(n)=\sum_{i=2}^n2^{i+1}\prod_{l=i+1}^n2^{l+1}$, the sum of~\cite[Claim~3.6]{BV15}. So $2A_n=\mathsf{lev}(n)$ and $B_n\le \mathsf{lev}(n)$, and $\varepsilon_n\le \mathsf{lev}(n)\cdot(\varepsilon_{\mathsf{PRF}}+\varepsilon_{\mathsf{FE}})+\mathsf{lev}(n)\varepsilon_{\mathsf{Sym}}$. Every correctness property used by~\cite{BV15} holds with probability one, so no statistical term arises. For the bound on $\mathsf{lev}(n)$, the exponent $j(n+1)-j(j-1)/2$ increases with $j\le n-1$, so $\mathsf{lev}(n)\le(n-1)2^{e_n}$ with $e_n=(n-1)(n+4)/2=(n+1)(n+2)/2-3$. For $n\ge2$, $\log(n-1)\le n-2\le n^2-e_n=(n^2-3n+4)/2$, the last step because $n^2-5n+8>0$. Hence $(n-1)2^{e_n}\le2^{n^2}$; for $n\le1$, $\mathsf{lev}(n)=0$.
+\end{proof}
+
+We quote the bound from the proof of~\cite[Thms.~3.2--3.3]{BV15} rather than from their statements, which are asymptotic: \cite[Thm.~3.2]{BV15} builds a puncturable FE scheme~\cite[Def.~3.1]{BV15}, as secure as $\mathsf{FE}$, $\mathsf{Sym}$ and $\mathsf{PRF}$ and as succinct as $\mathsf{FE}$, and \cite[Thm.~3.3]{BV15} turns it into \iO{} with a loss $2^{n^2}$, with negligible advantage under a growth condition on $\lamfe$~\cite[Cor.~3.4]{BV15} that the per-size form does not need. The sum $\mathsf{lev}(n)\cdot(\varepsilon_{\mathsf{FE}}+\varepsilon_{\mathsf{PRF}}+\varepsilon_{\mathsf{Sym}})$ is at most the bound $\mathsf{lev}(n)\cdot(2\varepsilon_{\mathsf{FE}}+2\varepsilon_{\mathsf{PRF}}+\varepsilon_{\mathsf{Sym}})$ that one gets by not separating the two kinds of hop.
+
+\subsection{Bilinear groups and bilateral 2-Lin}\label{sec:prelims-groups}
+
+\begin{definition}[Bilinear groups]\label{def:pairing-group}\leanref{def:pairing-group}\footnote{In the Lean, the bounds on running time, lengths and $\log p$ are a separate condition on the generator's implementation.}
+A \emph{group generator} $\mathcal P$ is a probabilistic algorithm that, on input $1^\kappa$, runs in time bounded by a fixed polynomial in $\kappa$ on every tape and outputs a description $\Gamma=(p,\G_1,\G_2,\G_T,e,\gp{1}{1},\gp{1}{2})$ with the following properties, on every tape. The number $p$ is prime; $\G_1$, $\G_2$ and $\G_T$ are cyclic groups of order $p$, written multiplicatively, generated by $\gp{1}{1}$, $\gp{1}{2}$ and $\gp{1}{T}:=e(\gp{1}{1},\gp{1}{2})$; and $e\colon\G_1\times\G_2\to\G_T$ is bilinear and nondegenerate. The groups may be asymmetric, or symmetric: $\G_1=\G_2$ with $\gp11=\gp12$. Every group element has a unique encoding; the group operations, equality tests and the pairing are computed in deterministic polynomial time from $\Gamma$; and the encodings of $\Gamma$ and of the elements of $\G_1$ and $\G_2$ have lengths at most $\ell_\Gamma(\kappa)$, $\ell_1(\kappa)$ and $\ell_2(\kappa)$ for fixed integer polynomial bounds. We use fixed-width fields for these three encodings. Starting with a unique raw code $\mathbf c$ of length at most $B$, encode it as $\mathbf c\,1\,0^{B-|\mathbf c|}$ in $B+1$ bits and decode by deleting the last $1$ and the zeros after it. Take $\ell_\Gamma,\ell_1,\ell_2$ to be the resulting field widths (or the original widths for codes already fixed in length). Group algorithms strip and restore this framing, and the decision game below uses the same representation. There are a rational $0<c_p\le1$ and integers $C_p\ge1$ and $\kappa_{\min}$ with $c_p\kappa\le\log p\le C_p\kappa$ for every $\kappa\ge\kappa_{\min}$.
+
+For $a\in\F_p$ and $s\in\{1,2,T\}$, $\gp{a}{s}:=\gp{1}{s}^a$ is the element of $\G_s$ with discrete logarithm $a$, and $\gp{\mathbf X}{s}$ is taken entrywise for a matrix $\mathbf X$. For matrices of matching dimensions, $e(\gp{\mathbf X}{1},\gp{\mathbf Y}{2}):=\gp{\mathbf X\mathbf Y}{T}$, computed by pairings and products.
+\end{definition}
+
+There is no hypothesis on the length of the encodings of $\G_T$ beyond the polynomial bound on running time (\cref{rem:target-bits}). Our group assumption is the following; in it, $\mB^\top$ is a uniform matrix, so it is a matrix Diffie--Hellman assumption~\cite{EHKRV13} given in both source groups.
+
+\begin{assumption}[Bilateral 2-Lin]\label{asm:bilateral-2lin}\leanref{asm:bilateral-2lin}
+Let $\mathcal P$ be a group generator. For a test $F$ and $\kappa\ge1$, let
+\[
+\mathsf{gap}(F):=\Bigl|\E_\Gamma\Bigl(\Pr\bigl[F(\Gamma,\gp{\mB}{1},\gp{\vv^\top\mB}{1},\gp{\mB}{2},\gp{\vv^\top\mB}{2})=1\bigr]-\Pr\bigl[F(\Gamma,\gp{\mB}{1},\gp{\vu^\top}{1},\gp{\mB}{2},\gp{\vu^\top}{2})=1\bigr]\Bigr)\Bigr|,
+\]
+where $\Gamma\leftarrow\mathcal P(1^\kappa)$ and, given $\Gamma$, the matrix $\mB\in\F_p^{2\times3}$ and the vectors $\vv\in\F_p^2$ and $\vu\in\F_p^3$ are uniform and independent. The expectation is over $\Gamma$, with the absolute value outside it, and the test receives all of $\Gamma$. Bilateral 2-Lin is \emph{$(t,\varepsilon)$-hard} at $\kappa$ if every test of size at most $t$ has $\mathsf{gap}(F)\le\varepsilon$.
+\end{assumption}
+
+The same $\mB$, and the same $\vv$ or $\vu$, appear in both source groups. The sub-exponential hardness of \cref{sec:results} is the following form: there is a constant $c_{\mathsf P}>0$ (the $c'$ of \cref{sec:results}) such that, for every polynomial $Q$, bilateral 2-Lin is $(Q(\kappa),2^{-\kappa^{c_{\mathsf P}}})$-hard for all large $\kappa$, where how large may depend on $Q$ (\cref{cor:main-poly}). Hardness against tests of sub-exponential size is $(2^{\kappa^{c_{\mathsf P}}},2^{-\kappa^{c_{\mathsf P}}})$-hardness at every $\kappa\ge\kappa_{\mathsf{on}}$, for constants $c_{\mathsf P}>0$ and $\kappa_{\mathsf{on}}$ (\cref{cor:main-subexp}). The corollaries use the assumption at the exponent $1/j_p$ of \cref{lem:group-params}, with $j_p\ge6$ and $1/j_p\le c_{\mathsf P}$.
+
+\begin{remark}[Hardness in target bits]\label{rem:target-bits}
+Let $N_T$ be the largest number of bits of an element of $\G_T$ in the encoding of the generator, before any padding. Since $\G_T$ has $p$ elements with distinct encodings, $p\le2^{N_T+1}-1$, so $N_T+1>\log p\ge c_p\kappa$ for $\kappa\ge\kappa_{\min}$. So the level $2^{-\kappa^{1/j_p}}$ at which the corollaries use \cref{asm:bilateral-2lin} satisfies $\kappa^{1/j_p}<((N_T+1)/c_p)^{1/j_p}$: measured in target bits, its exponent is at most $1/j_p\le1/6$, below the exponent $1/3$ of the (heuristic) sub-exponential algorithms for discrete logarithms in finite fields of medium and large characteristic~\cite{JLSV06}. As $N_T$ is at most a fixed polynomial in $\kappa$, $\kappa^{1/j_p}$ is also at least a positive power of $N_T$. No encoding is padded to set the hardness. This is why \cref{def:pairing-group} has no hypothesis on $N_T$.
+\end{remark}
+
+\begin{remark}[Bilateral 2-Lin and DLIN]\label{rem:bilateral-vs-dlin}
+\Cref{asm:bilateral-2lin} is the bilateral rank-2 assumption of~\cite[Sec.~1.2]{Wee20} at width~$3$, written in columns. Every fixed width of at least $3$ gives the same assumption: keeping three columns preserves the gap and adds only unused input ports, and the other direction costs an additive $2/(p_{\min}(\kappa)-1)$, with $p_{\min}(\kappa)$ the least group order output by $\mathcal P(1^\kappa)$, a polynomial overhead and the drawing of $3w$ field elements (\cref{lem:bilateral-width}). Its matrix is uniform: the challenge is an instance of the $\mathcal U_{3,2}$-MDDH assumption of~\cite{EHKRV13}, given in both source groups. \emph{Bilateral DLIN}~\cite[Def.~3]{Gay20},~\cite[Def.~3.3]{GJLS21} is the same two-sided game with $\mB^\top$ drawn from the DLIN distribution, whose rows are $(x,0)$, $(0,y)$ and $(1,1)$ for uniform $x,y\in\F_p$. On a symmetric group, DLIN~\cite{BBS04}, in the form used by~\cite[Sec.~1.1]{JLS21}, asserts that $(\gp x1,\gp y1,\gp{xr_1}1,\gp{yr_2}1,\gp{r_1+r_2}1)$ and $(\gp x1,\gp y1,\gp{xr_1}1,\gp{yr_2}1,\gp{\zeta}1)$ are indistinguishable for uniform $x,y,r_1,r_2,\zeta\in\F_p$; the original form, with three random bases, gives the same advantage bounds below.
+
+Both imply our assumption on the same group, at every concrete level. There is a fixed polynomial $q_{\mathsf{red}}$, the size of a circuit for $O(\kappa)$ group operations in each source group, such that for $\kappa\ge\kappa_{\min}$ a test of size $t$ and gap $\varepsilon$ against \cref{asm:bilateral-2lin} gives a test of size $t+q_{\mathsf{red}}(\kappa)$ with gap at least $\varepsilon-2^{1-c_p\kappa}$ against bilateral DLIN, and, on a symmetric group, at least $\varepsilon-2^{2-c_p\kappa}$ against DLIN. Here the gaps of both assumptions are measured as in \cref{asm:bilateral-2lin}, with the group drawn inside the average and the absolute value outside; for a fixed sequence of groups, as in~\cite{GJLS21}, this is automatic. From~\cite{BBS04,Gay20,GJLS21} we take only the challenge distributions, not their security notions (a fixed group, or negligible advantage against polynomial-time tests); the implications transfer bounds measured as above. The proof is a variant of the argument of~\cite[Lemma~5]{EHKRV13} that $\mathcal U_{3,2}$-MDDH is the weakest matrix Diffie--Hellman assumption of its size, applied in every source group present. Write the instance as $(\gp{\mathbf M}{s},\gp{\vz}{s})_s$ with $\mathbf M\in\F_p^{3\times2}$, and multiply on the left by a uniform $\mL\in\F_p^{3\times3}$, the same in both groups. On the real side $\vz=\mathbf M\vw$, and if $\mathbf M$ has rank two, then $\mL\mathbf M$ is uniform and independent of $\vw$. On the random side, if $(\mathbf M\mid\vz)$ is invertible, then $\mL(\mathbf M\mid\vz)$ is uniform. The exceptions have probability at most $1/p^2$ and $1/p+1/p^2$ for bilateral DLIN, and at most $1/p^2$ and $3/p$ for DLIN in the form of~\cite{JLS21}, where $\det(\mathbf M\mid\vz)=xy(\zeta-r_1-r_2)$ (with three random bases, $(3p-2)/p^3$ and $3/p$). The entries of $\mL$ are drawn as integers of $2\lceil C_p\kappa\rceil+10$ bits, reduced modulo $p$ and then fixed by averaging, which adds at most $1/(32p)$; so the losses are at most $2/p$ and $4/p$, and $p\ge2^{c_p\kappa}$.
+
+Our proof never uses $\G_1\ne\G_2$. Each use of the groups in it is an identity between exponents, a statistical step, or a reduction that computes the whole view from one instance of rank two, at one of the widths of \cref{lem:bilateral-width}, in one or both source groups. On a symmetric group a challenge element can serve in either source role, or in both, as the reduction requires. Hence \cref{thm:main} holds for symmetric groups. Bilateral 1-Lin is false~\cite[Sec.~1.2]{Wee20}, and the most efficient instance of~\cite[App.~A]{Wee20}, which uses SXDH, needs asymmetric groups; every instance in our proof has rank two. We know no implication in the converse directions, and none between an assumption on asymmetric groups and one on symmetric groups.
+\end{remark}
+
+The security proof uses bilateral 2-Lin at other widths and in one source group only. For an integer $w\ge1$ and a nonempty set $\mathcal J\subseteq\{1,2\}$, the \emph{width-$w$ game in $\mathcal J$} compares
+\[
+\bigl(\Gamma,(\gp{\mB}{s},\gp{\vv^\top\mB}{s})_{s\in \mathcal J}\bigr)\quad\text{and}\quad\bigl(\Gamma,(\gp{\mB}{s},\gp{\vu^\top}{s})_{s\in \mathcal J}\bigr),
+\]
+where $\Gamma\leftarrow\mathcal P(1^\kappa)$ and, given $\Gamma$, $\mB\in\F_p^{2\times w}$, $\vv\in\F_p^2$ and $\vu\in\F_p^w$ are uniform and independent; the gap $\mathsf{gap}_{w,\mathcal J}(F)$ of a test $F$ is defined as in \cref{asm:bilateral-2lin}. The game of \cref{asm:bilateral-2lin} is the width-$3$ game in $\{1,2\}$.
+
+\begin{lemma}[Other widths and one source group]\label{lem:bilateral-width}\leanref{lem:bilateral-width}
+Let $w\ge1$ and $\mathcal J\subseteq\{1,2\}$ nonempty, and let $F$ be a test of the width-$w$ game in $\mathcal J$. Let $F'$ be the randomized test of the game of \cref{asm:bilateral-2lin} that draws a uniform $\mR\in\F_p^{3\times w}$, maps its challenge $(\gp{\mB}{s},\gp{\vz^\top}{s})_{s\in\{1,2\}}$ to $(\gp{\mB\mR}{s},\gp{\vz^\top\mR}{s})_{s\in \mathcal J}$, and applies $F$. Then
+\[
+\mathsf{gap}_{w,\mathcal J}(F)\le\mathsf{gap}(F')+\frac{2}{p_{\min}(\kappa)-1},
+\]
+with $p_{\min}(\kappa)$ the least group order output by $\mathcal P(1^\kappa)$.
+\end{lemma}
+
+\begin{proof}
+Fix $\Gamma$. On the real side the map sends $(\mB,\vv^\top\mB)$ to $(\mB\mR,\vv^\top(\mB\mR))$. If $\mB$ has rank two, then $\mB\colon\F_p^3\to\F_p^2$ is onto, so the $w$ columns of $\mB\mR$, the images of the independent uniform columns of $\mR$, are independent and uniform; as $\vv$ is independent of $(\mB,\mR)$, the image has the law of the real side of the width-$w$ game. On the random side the map sends $\mN:=\binom{\mB}{\vu^\top}\in\F_p^{3\times3}$, a uniform matrix, to $\mN\mR$. If $\mN$ is invertible, $\mR\mapsto\mN\mR$ is a bijection, so $\mN\mR$ is uniform: this is the random side of the width-$w$ game. A uniform $2\times3$ matrix has rank below two with probability at most $p^{-3}+p^{-2}$ (the first row is zero, or the second is a multiple of it), and a uniform $3\times3$ matrix is singular with probability at most $p^{-3}+p^{-2}+p^{-1}$ (some row lies in the span of the rows before it); both are at most $1/(p-1)$. A law that equals another outside an event of probability $q$ is within statistical distance $q$ of it, and dropping the groups outside $\mathcal J$ does not change the acceptance probabilities. So, for each $\Gamma$, each acceptance probability of $F$ differs from that of $F'$ on the same side by at most $1/(p-1)\le1/(p_{\min}(\kappa)-1)$, and averaging over $\Gamma$ with the triangle inequality gives the bound. The test $F'$ uses $3w$ uniform elements of $\F_p$ and at most $9w|\mathcal J|$ exponentiations: each entry of $\mB\mR$ and of $\vz^\top\mR$ is a product of three powers.
+\end{proof}
+
+At each level, the proof of \cref{sec:fe-security} uses width $3$ in source group~$1$ and the lengths of the two private vectors of the quadratic scheme, in both groups and in group~$2$ (\cref{lem:quad-instance}); keyed column selection uses further widths (\cref{lem:selector}), and the pads in the exponent the width of their matrix (\cref{lem:exp-garbling-hybrid}), both in group~$2$ only.
+
+\subsection{Parameters}\label{sec:prelims-params}
+
+The constants of the construction depend only on the hypothesis and on one rational $\bar c$, and the dimensions of an FE instance depend in addition on its security parameter, its message length and its size cap.
+
+\begin{definition}[Parameters]\label{def:params}\leanref{def:params}
+Fix the arity $d\ge1$ and the rational stretch $\tau>0$ of the structured-seed local PRG (\cref{def:sprg}), with the constant $Y_0\ge32$ of \cref{lem:capacity} at the exponent $A$ below, and a rational $\bar c>0$ (the corollaries take $\bar c$ at most the security exponent of the PRG; nothing else uses it). The \emph{constants} of the construction are
+\begin{gather*}
+b:=\lfloor1/\tau\rfloor+2,\qquad \bar j:=\lfloor1/\bar c\rfloor+2,\qquad A:=4\bar jb,\qquad k:=6d,\qquad\alpha:=\frac1{b+1},\\
+J_0:=\frac2\gamma,\qquad\delta:=\frac\gamma4,\qquad H_{\min}:=16(1+\bar j)(1+b)(1+k),
+\end{gather*}
+where $\gamma=\alpha/u_{\le k}$ is the exponent of the construction's schedule, which \cref{def:schedule} defines from $k$ and $\alpha$ together with $u_1,\dots,u_k$ and $u_{\le k}$; and $H\ge H_{\min}$ is the constant of \cref{def:a-star}. So $\bar j\ge2$ and $b\ge2$ are integers and $b\tau>1$.
+
+An \emph{FE instance} has a security parameter $\lamfe\ge1$, a message length $\Nfe\ge1$ and a size cap, an integer $\tau_f\ge1$. Its \emph{dimensions} are
+\begin{align*}
+Y&:=\text{the least power of two with }Y\ge Y_0+\lamfe+\Nfe+32+k+\bar j+b+\lceil\tau_f^{1/H}\rceil,\\
+w_G&:=\text{the least power of two with }w_G\ge\max\{Y^{4\bar j},(16\tau_f)^{1/(2b+2)}\},\\
+n_G&:=w_G^b,\qquad M:=w_G^{b+1},\qquad b_M:=2\log M,\qquad n_{\mathsf{trk}}:=1+4b_M,\\
+h_{\mathsf s}&:=h:=Y^5 .
+\end{align*}
+\end{definition}
+
+In words: $Y$ is the scale of the instance; the output matrix has dimension $M$ and is computed from seeds of length $n_G=M^{1-\alpha}$, with $h_{\mathsf s}$ shares; $h$ is the number of indices combined by XOR; a position of the $M\times M$ output matrix is a $b_M$-bit number, and the routing layout has $n_{\mathsf{trk}}$ tracks (\cref{lem:routing}).
+
+\begin{lemma}[Group parameters]\label{lem:group-params}\leanref{lem:group-params}
+Fix a group generator with constants $c_p$, $C_p$ and $\kappa_{\min}$ (\cref{def:pairing-group}) and an integer $j_p\ge6$. For an FE instance with dimensions $Y$ and $M$ (\cref{def:params}) put
+\begin{gather*}
+W:=Y+\lceil\log(2M+2)\rceil,\qquad \kappa_0:=\max\bigl\{\kappa_{\min},\lceil(2/c_p)^{j_p/(j_p-1)}\rceil\bigr\},\qquad \kappa:=\kappa_0W^{4j_p},\\
+P_p:=C_p\kappa+1,\qquad \ell_p:=C_p\kappa+2W^4 .
+\end{gather*}
+The instance uses $k$ independent groups, one for each level $0,\dots,k-1$, each drawn by the generator on input $1^\kappa$. Then $W\ge32$, and every group order $p$ that the generator outputs on input $1^\kappa$ satisfies
+\[
+\log p\ge2W^{4j_p},\qquad \log p\ge2\kappa^{1/j_p},\qquad 4M<p<2^{P_p}.
+\]
+\end{lemma}
+
+\begin{proof}
+$W\ge Y\ge Y_0\ge32$. As $W\ge1$, $\kappa\ge\kappa_0\ge\kappa_{\min}$, so $c_p\kappa\le\log p\le C_p\kappa$. Since $2/c_p\ge2$ and $j_p/(j_p-1)>1$, $\kappa_0\ge(2/c_p)^{j_p/(j_p-1)}\ge2/c_p$, hence $\log p\ge c_p\kappa_0W^{4j_p}\ge2W^{4j_p}$. Next, $c_p\kappa\ge2\kappa^{1/j_p}$ if and only if $\kappa^{(j_p-1)/j_p}\ge2/c_p$, that is, $\kappa\ge(2/c_p)^{j_p/(j_p-1)}$, which holds as $\kappa\ge\kappa_0$. As $W\ge\lceil\log(2M+2)\rceil$, $p\ge2^{2W^{4j_p}}\ge2^{2W}\ge(2M+2)^2>4M$. Finally $\log p\le C_p\kappa<P_p$.
+\end{proof}
+
+\begin{lemma}[Drawing field elements]\label{lem:modp-draw}\leanref{lem:modp-draw}
+In the setting of \cref{lem:group-params}, a uniform integer of $\ell_p$ bits reduced modulo $p$ is within statistical distance $p/2^{\ell_p}\le2^{-2W^4}$ of uniform on $\F_p$.
+\end{lemma}
+
+\begin{proof}
+Write $2^{\ell_p}=ap+r$ with integers $a\ge0$ and $0\le r<p$. Each of the $r$ residues below $r$ has probability $(a+1)/2^{\ell_p}=1/p+(p-r)/(p2^{\ell_p})$, and each of the other $p-r$ residues has probability $1/p-r/(p2^{\ell_p})$. So the statistical distance is $r(p-r)/(p2^{\ell_p})\le p/2^{\ell_p}$. As $\log p\le C_p\kappa$, $p/2^{\ell_p}\le2^{C_p\kappa-C_p\kappa-2W^4}=2^{-2W^4}$.
+\end{proof}
+
+\subsection{The quadratic scheme}\label{sec:prelims-quad}
+
+The single-key scheme of \cref{sec:fe} computes its degree-two functions with the public-key FE scheme for quadratic functions of~\cite[App.~A]{Wee20}, with both of their rank parameters equal to~$2$. It runs $k$ independent instances, one for each level $0,\dots,k-1$, each in its own group (\cref{lem:group-params}). Rank~$2$, in place of the rank~$1$ (SXDH) that~\cite{Wee20} take for efficiency, keeps every step of the security proof at rank two, so that the scheme also runs on symmetric groups (\cref{rem:bilateral-vs-dlin}).
+
+\begin{definition}[{Quadratic FE; \cite[App.~A]{Wee20} at rank~$2$}]\label{def:quad-scheme}\leanref{def:quad-scheme}
+Let $\Gamma$ be a group as in \cref{def:pairing-group}, and let $n_1,n_2\ge3$ be the lengths of the two private vectors.
+\begin{itemize}[nosep]
+\item \textbf{Setup.} Draw uniform $\mA_0\in\F_p^{2\times3}$, $\mA_1\in\F_p^{2\times n_1}$, $\mA_2\in\F_p^{2\times n_2}$ and $\mW_0\in\F_p^{3\times(2n_2+2n_1)}$, put
+\[
+\mH:=\binom{\mA_1\otimes\mI_{n_2}}{\mI_{n_1}\otimes\mA_2}\in\F_p^{(2n_2+2n_1)\times n_1n_2},
+\]
+and output $\pk:=\bigl(\Gamma,\gp{\mA_0}{1},\gp{\mA_0\mW_0}{1},\gp{\mA_1}{1},\gp{\mA_1}{2},\gp{\mA_2}{2}\bigr)$.
+\item \textbf{Key generation.} For a matrix $\mF$ with $n_1n_2$ rows, $\sk_{\mF}:=\gp{\mW_0\mH\mF}{2}$: three elements of $\G_2$ for each column of $\mF$.
+\item \textbf{Encryption.} For $(\vz_1,\vz_2)\in\F_p^{n_1}\times\F_p^{n_2}$, draw uniform $\vr_0,\vr_1,\vr_2\in\F_p^2$ and put
+\begin{gather*}
+\vc_0^\top:=\vr_0^\top\mA_0,\qquad \vy_1^\top:=\vr_1^\top\mA_1+\vz_1^\top,\qquad \vy_2^\top:=\vr_2^\top\mA_2+\vz_2^\top,\\
+\vy_\times:=\binom{\vr_1\otimes\vz_2}{\vy_1\otimes\vr_2}\in\F_p^{2n_2+2n_1},\qquad \vy_0^\top:=\vc_0^\top\mW_0+\vy_\times^\top .
+\end{gather*}
+The ciphertext is $\ct:=\bigl(\gp{\vc_0^\top}{1},\gp{\vy_1^\top}{1},\gp{\vy_0^\top}{1},\gp{\vy_2^\top}{2}\bigr)$.
+\item \textbf{Decryption.} Compute $\gp{\mH\mF}{2}$ from $\gp{\mA_1}{2}$, $\gp{\mA_2}{2}$ and $\mF$ by group operations, and $\gp{(\vy_1\otimes\vy_2)^\top\mF}{T}$ from $e(\gp{y_{1,i}}{1},\gp{y_{2,i'}}{2})=\gp{y_{1,i}y_{2,i'}}{T}$ and $\mF$; output
+\[
+\gp{(\vy_1\otimes\vy_2)^\top\mF}{T}\cdot e\bigl(\gp{\vc_0^\top}{1},\sk_{\mF}\bigr)\cdot e\bigl(\gp{\vy_0^\top}{1},\gp{\mH\mF}{2}\bigr)^{-1}.
+\]
+\end{itemize}
+In \cref{sec:fe} the encryptor sends some fields of the ciphertext only in delegated form, and the decryptor restores them from the next level before it decrypts (\cref{sec:delegation}); we call the ciphertext above the \emph{complete} ciphertext.
+\end{definition}
+
+The ciphertext has $3n_1+3n_2+3$ group elements. Correctness is the identity~(2) of~\cite[Sec.~1.2]{Wee20}; we recall the computation.
+
+\begin{lemma}[Correctness of the quadratic scheme]\label{lem:quad-correct}\leanref{lem:quad-correct}
+For every group $\Gamma$, all $\vz_1$, $\vz_2$ and $\mF$, and all coins, decryption outputs $\gp{(\vz_1\otimes\vz_2)^\top\mF}{T}$.
+\end{lemma}
+
+\begin{proof}
+By the mixed-product rule, $(\vr_1\otimes\vz_2)^\top(\mA_1\otimes\mI_{n_2})=(\vr_1^\top\mA_1)\otimes\vz_2^\top=(\vy_1-\vz_1)^\top\otimes\vz_2^\top$ and $(\vy_1\otimes\vr_2)^\top(\mI_{n_1}\otimes\mA_2)=\vy_1^\top\otimes(\vr_2^\top\mA_2)=\vy_1^\top\otimes(\vy_2-\vz_2)^\top$. Their sum is $\vy_\times^\top\mH=(\vy_1\otimes\vy_2)^\top-(\vz_1\otimes\vz_2)^\top$. By bilinearity, the output of decryption is the image under $[\cdot]_T$ of the row
+\[
+(\vy_1\otimes\vy_2)^\top\mF+\vc_0^\top\mW_0\mH\mF-(\vc_0^\top\mW_0+\vy_\times^\top)\mH\mF=(\vy_1\otimes\vy_2)^\top\mF-\vy_\times^\top\mH\mF=(\vz_1\otimes\vz_2)^\top\mF.\qedhere
+\]
+\end{proof}
+
+At level $0$ the decrypted values are either bits or group elements that are used as they are.
+
+\begin{lemma}[Decoding at level zero]\label{lem:root-decode}\leanref{lem:root-decode}
+In the setting of \cref{lem:quad-correct}, let $\mF'$ consist of columns of $\mF$ such that every entry of $(\vz_1\otimes\vz_2)^\top\mF'$ is $0$ or $1$. Comparing each of the corresponding outputs of decryption with $\gp{0}{T}$ recovers $(\vz_1\otimes\vz_2)^\top\mF'$ exactly, on every tape. At level $0$ of the scheme of \cref{sec:fe}, the decryptor recovers in this way the emitted bits of \cref{def:connector-trees}, and it uses the outputs for the aggregate columns of \cref{lem:pattern-forms} as the elements $\gp{\omega}{T}$ of $\G_T$, without taking a discrete logarithm.
+\end{lemma}
+
+\begin{proof}
+By \cref{lem:quad-correct} each of these outputs is $\gp{0}{T}$ or $\gp{1}{T}$. These differ, since $\gp1T$ generates $\G_T$, of prime order $p\ge2$, and the comparison is exact, since encodings are unique (\cref{def:pairing-group}). The second sentence describes how \cref{sec:fe} uses the outputs.
+\end{proof}
+
+The security proof of \cref{sec:fe-security} goes from the deepest level to level $0$ (\cref{lem:order}). At each level it uses the following lemma, which simulates the quadratic scheme given the group, the matrix of key columns, the auxiliary data and the elements $\gp{(\vz_1\otimes\vz_2)^\top\mF}{2}$. It is the security argument of~\cite[Sec.~3.3]{Wee20}, written for the self-contained scheme of~\cite[App.~A]{Wee20} with its linear part made explicit, for one matrix of keys fixed in advance and with auxiliary data that may depend on the private vectors. Its three computational steps are the three games of~\cite[Sec.~3.3]{Wee20}, whose first game, the security of the underlying scheme, is $2$-Lin in $\G_1$ for the linear part of~\cite[App.~A]{Wee20}: $2$-Lin in $\G_1$ for $\vc_0$, bilateral $2$-Lin for $\vy_1$ and $2$-Lin in $\G_2$ for $\vy_2$.
+
+\begin{lemma}[{Quadratic FE: one level; adapted from~\cite[Sec.~3.3]{Wee20}}]\label{lem:quad-instance}\leanref{lem:quad-instance}
+Consider one instance of \cref{def:quad-scheme}, with group $\Gamma\leftarrow\mathcal P(1^\kappa)$ and lengths $n_1,n_2\ge3$. Let $(\vz_1,\vz_2,\mF,\aux)$, with $\vz_1\in\F_p^{n_1}$, $\vz_2\in\F_p^{n_2}$ and $\mF$ a matrix with $n_1n_2$ rows, be the output on input $\Gamma$ of an algorithm $\mathcal S$ whose coins, conditional on $\Gamma$, are independent of the instance's matrices $\mA_0,\mA_1,\mA_2,\mW_0$ and coins $\vr_0,\vr_1,\vr_2$. The \emph{real view} is $V:=(\pk,\sk_{\mF},\ct,\aux)$, with the complete ciphertext $\ct$ of $(\vz_1,\vz_2)$. The \emph{simulated view} $V^*$ is obtained as follows. Given $\Gamma$, the clear coefficient matrix $\mF$, $\aux$ and the row of group elements $\gp{(\vz_1\otimes\vz_2)^\top\mF}{2}$, the simulator uses fresh independent coins to draw uniform $\mA_0,\mA_1,\mA_2$, $\mP\in\F_p^{2\times(2n_2+2n_1)}$, $\vc_0\in\F_p^3$, $\vy_0\in\F_p^{2n_2+2n_1}$, $\vy_1\in\F_p^{n_1}$ and $\vy_2\in\F_p^{n_2}$; if $\mJ:=\binom{\mA_0}{\vc_0^\top}$ is singular, output a fixed value $\bot$; otherwise output $V^*:=(\pk^*,\sk^*,\ct^*,\aux)$ with
+\begin{gather*}
+\pk^*:=\bigl(\Gamma,\gp{\mA_0}{1},\gp{\mP}{1},\gp{\mA_1}{1},\gp{\mA_1}{2},\gp{\mA_2}{2}\bigr),\qquad \ct^*:=\bigl(\gp{\vc_0^\top}{1},\gp{\vy_1^\top}{1},\gp{\vy_0^\top}{1},\gp{\vy_2^\top}{2}\bigr),\\
+\sk^*:=\Bigl[\mJ^{-1}\binom{\mP\mH\mF}{\vy_0^\top\mH\mF-(\vy_1\otimes\vy_2)^\top\mF+(\vz_1\otimes\vz_2)^\top\mF}\Bigr]_2,
+\end{gather*}
+where $\mH$ is formed from $\mA_1,\mA_2$ as in \cref{def:quad-scheme}. Conditional on the sampler's output and $\Gamma$, the simulator's law depends only on these four inputs and the public dimensions: $n_1$, $n_2$, the number of columns of $\mF$, which is the same for every output of $\mathcal S$, and a bound on the number of bits of $\aux$ that holds for every output of $\mathcal S$. The view passed to the test has the same fields as $V$ (or is $\bot$), in one injective encoding of a length fixed by $\kappa$ and the public dimensions: a flag bit, equal to $1$ exactly for $\bot$, is followed by a fixed dummy string for $\bot$ and otherwise by the fields, with $\Gamma$ and the group elements in the fixed-width fields of \cref{def:pairing-group} and $\aux$ framed to its bound in the same way. Let $Q$ be the number of columns of $\mF$, let $q_{\mathsf{smp}}$ bound the size of a circuit that computes the output of $\mathcal S$ from $\Gamma$ for each fixing of its coins, and let $p_{\min}(\kappa)$ be the least group order output by $\mathcal P(1^\kappa)$. There are sizes $q_{\mathsf{quad}}(\kappa,n_1,n_2,Q)$ and $q_{\mathsf{wd}}(\kappa,w)$ (an overhead of \cref{lem:bilateral-width} at width $w$, with $\mR$ drawn as in the proof), polynomial in $n_1$, $n_2$, $Q$, $w$ and the lengths and circuit sizes of the group at $\kappa$, with the following property. Let $t\ge0$ and $t':=t+q_{\mathsf{smp}}+q_{\mathsf{quad}}(\kappa,n_1,n_2,Q)$. If every test of size at most $t'$ has gap at most $\varepsilon_1$ in the width-$3$ game in $\{1\}$, bilateral 2-Lin is $(t'+q_{\mathsf{wd}}(\kappa,n_1),\varepsilon_2)$-hard, and every test of size at most $t'+q_{\mathsf{wd}}(\kappa,n_2)$ has gap at most $\varepsilon_3$ in the width-$3$ game in $\{2\}$, all at $\kappa$, then every test $T$ of size at most $t$ has
+\[
+\bigl|\Pr[T(V)=1]-\Pr[T(V^*)=1]\bigr|\le\varepsilon_1+\varepsilon_2+\varepsilon_3+\frac{5}{p_{\min}(\kappa)-1}.
+\]
+\end{lemma}
+
+\begin{proof}
+We pass through views $V_0=V,V_1,\dots,V_5=V^*$, each drawn with the same $\Gamma$ and output of $\mathcal S$. Each test $\mathsf{Red}_l$ below receives $\Gamma$ and the challenge, runs $\mathcal S(\Gamma)$, draws uniform elements of $\F_p$, and computes a view with a number of group operations polynomial in $n_1$, $n_2$, $\log p$ and $Q$. Group operations are circuits of size polynomial in $\kappa$ (\cref{def:pairing-group}). The tests draw their elements of $\F_p$, and the matrix $\mR$ that \cref{lem:bilateral-width} uses in $V_4$ and $V_5$, exactly, from coins whose law does not depend on the group. Let $\ell:=\ell_1(\kappa)$; every group order $p$ satisfies $p\le2^\ell$, as the $p$ elements of $\G_1$ have distinct encodings in the field of $\ell$ bits of \cref{def:pairing-group}. Draw $U$ uniform in $[0,1)$, let $v$ be the largest fraction $i/p'$ with $0\le i<p'\le2^\ell$ and $v\le U$, and use the coin $k:=\lceil2^{2\ell}v\rceil<2^{2\ell}$ and the element $\lfloor kp/2^{2\ell}\rfloor$. Two distinct such fractions differ by at least $2^{-2\ell}$, so $\lfloor kp/2^{2\ell}\rfloor=\lfloor Up\rfloor$ for every order $p$, and this element is uniform on $\F_p$. So these coins and those of $\mathcal S$ can be fixed (\cref{lem:coinfix}) with no statistical change, and $T\circ\mathsf{Red}_l$ becomes a test of size at most $t'$ for a suitable size $q_{\mathsf{quad}}(\kappa,n_1,n_2,Q)$.
+
+\emph{$V_1$: $\vc_0$ uniform.} $V_1$ is $V_0$ with $\vc_0$ uniform in $\F_p^3$. The test $\mathsf{Red}_1$ receives $(\gp{\mB}{1},\gp{\va^\top}{1})$ of the width-$3$ game in $\{1\}$, puts $\mA_0:=\mB$ and $\vc_0:=\va$, and draws $\mA_1,\mA_2,\mW_0,\vr_1,\vr_2$ itself. It computes $\gp{\mA_0\mW_0}{1}$ from $\gp{\mA_0}{1}$ and $\mW_0$, the key and $\vy_1,\vy_2,\vy_\times$ in the clear, and $\gp{\vy_0^\top}{1}$ from $\gp{\vc_0^\top}{1}$, $\mW_0$ and $\vy_\times$. On the real side $\va^\top=\vv^\top\mB$, which gives $V_0$ with $\vr_0:=\vv$, and on the random side it gives $V_1$; by the first premise, the change is at most $\varepsilon_1$.
+
+\emph{$V_2$: abort.} $V_2$ is $V_1$, except that it outputs $\bot$ when $\mJ=\binom{\mA_0}{\vc_0^\top}$ is singular. As $\mJ$ is a uniform $3\times3$ matrix, this has probability at most $1/(p-1)\le1/(p_{\min}(\kappa)-1)$ (proof of \cref{lem:bilateral-width}), which bounds the change.
+
+\emph{$V_3$: no $\mW_0$.} Fix all variables except $\mW_0$, with $\mJ$ invertible. The map $\mW_0\mapsto\mJ\mW_0+\binom{\mathbf 0}{\vy_\times^\top}$ is a bijection of $\F_p^{3\times(2n_2+2n_1)}$, so $\mP:=\mA_0\mW_0$ and $\vy_0^\top=\vc_0^\top\mW_0+\vy_\times^\top$ are uniform and independent of the other variables, and $\mW_0=\mJ^{-1}\binom{\mP}{\vy_0^\top-\vy_\times^\top}$. By the proof of \cref{lem:quad-correct}, $\vy_\times^\top\mH\mF=(\vy_1\otimes\vy_2)^\top\mF-(\vz_1\otimes\vz_2)^\top\mF$, so the key is $\sk^*$ of the statement. Let $V_3$ draw $\mP$ and $\vy_0$ uniform and form the key by that formula; it has the law of $V_2$. In $V_3$, the coins $\vr_1$ and $\vr_2$ enter only through $\vy_1$ and $\vy_2$.
+
+\emph{$V_4$: $\vy_1$ uniform.} $V_4$ is $V_3$ with $\vy_1$ uniform. The test $\mathsf{Red}_2$ receives $(\gp{\mB}{s},\gp{\va^\top}{s})_{s\in\{1,2\}}$ of the width-$n_1$ game, puts $\mA_1:=\mB$ and $\vy_1:=\va+\vz_1$, so that $\gp{\vy_1^\top}{s}=\gp{\va^\top}{s}\cdot\gp{\vz_1^\top}{s}$, and draws $\mA_0,\vc_0,\mP,\vy_0,\mA_2,\vr_2$ itself. It computes the public key and the ciphertext from the challenge and these values, $\gp{\mH\mF}{2}$ from $\gp{\mA_1}{2}$, $\mA_2$ and $\mF$, and $\gp{(\vy_1\otimes\vy_2)^\top\mF}{2}$ from $\gp{\vy_1}{2}$, $\vy_2$ and $\mF$, both linear in the challenge; then it applies $\mJ^{-1}$ in the exponent, or outputs $\bot$ if $\mJ$ is singular. On the real side this is $V_3$ with $\vr_1:=\vv$; on the random side $\vy_1=\va+\vz_1$ is uniform and independent of the other variables, which is $V_4$. By \cref{lem:bilateral-width} at width $n_1$, the change is at most the gap of a test of \cref{asm:bilateral-2lin} of size at most $t'+q_{\mathsf{wd}}(\kappa,n_1)$ plus $2/(p_{\min}(\kappa)-1)$, so at most $\varepsilon_2+2/(p_{\min}(\kappa)-1)$ by the second premise.
+
+\emph{$V_5$: $\vy_2$ uniform.} In the same way, $\mathsf{Red}_3$ receives $(\gp{\mB}{2},\gp{\va^\top}{2})$ of the width-$n_2$ game, puts $\mA_2:=\mB$ and $\vy_2:=\va+\vz_2$, draws $\mA_0,\vc_0,\mP,\vy_0,\mA_1$ and a uniform $\vy_1$ itself, and computes $\gp{\mH\mF}{2}$ and $\gp{(\vy_1\otimes\vy_2)^\top\mF}{2}$, now linear in $\mA_2$ and $\vy_2$. Nothing in source group~$1$ depends on $\mA_2$ or $\vy_2$. By \cref{lem:bilateral-width} at width $n_2$ in group~$2$ only, whose test reads only the elements of group~$2$ and so is a test of size at most $t'+q_{\mathsf{wd}}(\kappa,n_2)$ in the width-$3$ game in $\{2\}$, the change is at most $\varepsilon_3+2/(p_{\min}(\kappa)-1)$ by the third premise.
+
+$V_5$ has the claimed conditional law. The simulator computes $\mP\mH\mF$ and $\vy_0^\top\mH\mF-(\vy_1\otimes\vy_2)^\top\mF$ in the clear. It encodes both in the second group, multiplies the last of the three rows, that of $\vy_0^\top\mH\mF-(\vy_1\otimes\vy_2)^\top\mF$, entrywise by the group elements it is given, and applies the known coefficients of $\mJ^{-1}$ by exponentiation and multiplication. It copies $\aux$ on success and returns $\bot$ on the singular branch. This computation permits arbitrary correlation between $\mF$, $\aux$ and the two vectors. Summing the four changes gives the bound.
+\end{proof}
+
+Both one-source width-$3$ games are bilateral 2-Lin with the elements of one group discarded, so bilateral 2-Lin alone, at size $t'$ plus $\max\{q_{\mathsf{wd}}(\kappa,n_1),q_{\mathsf{wd}}(\kappa,n_2)\}$ and the ports of a width-$3$ challenge, with gap $\varepsilon$, gives the bound $3\varepsilon+5/(p_{\min}(\kappa)-1)$. When \cref{sec:fe-security} runs the chain of this proof, it draws field elements as in \cref{sec:prelims-conv}; these draws, the fixing of their coins, the abort and the rank failures of \cref{lem:bilateral-width} are counted in \cref{lem:fe-selective}.

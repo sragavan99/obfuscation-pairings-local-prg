@@ -1,0 +1,267 @@
+\section{Technical overview}\label{sec:overview}
+
+The obstacle is degree: a pairing computes degree two, and a local PRG has higher degree. Earlier constructions bridge the gap with LPN over a large field. We write the PRG's outputs in degree two directly, by running it on many seeds under one public wiring, and we hand the work this leaves to the decryptor. With bilateral 2-Lin and a local PRG, the story has two parts and a generalisation:
+\[
+\begin{array}{r@{\quad}l@{\quad}l}
+\text{length, \cref{sec:ov-crux}:} & \text{many seeds, one public wiring} & \Longrightarrow\ \text{\iO{} with LWE (\cref{thm:ov-warmup})};\\
+\text{work, \cref{sec:ov-delegate}:} & \text{sums delegated to the decryptor} & \Longrightarrow\ \text{\iO{} without LWE};\\
+\text{generality, \cref{sec:ov-one-prg}:} & \text{structured seeds, partial security} & \Longrightarrow\ \text{\cref{thm:intro-main}}.
+\end{array}
+\]
+The two parts together are step~1 of \cref{fig:blocks}(b), the crux of the construction; step~2 (\cref{sec:ov-depth}), not drawn in the figure, is there only to remove the depth condition on the seed sampler, though the proof behind the second row uses it too: that step~1 alone suffices for a local PRG we do not formally prove (\cref{sec:ov-depth}). \Cref{sec:ov-setting} recalls what must be computed, and \cref{sec:ov-first} why one seed is not enough.
+
+\subsection{The goal: a PRG's outputs in degree two}\label{sec:ov-setting}
+
+\paragraph{From functional encryption to \iO{}.} A public-key FE scheme~\cite{BSW11} for circuits lets the holder of a key for $f$ learn $f(\vx)$ from an encryption of $\vx$, and nothing else. Bitansky and Vaikuntanathan~\cite{BV15} showed that \iO{} follows from a single-key, selectively secure FE scheme for all circuits whose \emph{encryption circuit} is sublinear in the size $s$ of the supported circuits: for some constant $\delta>0$,
+\begin{equation}\label{eq:ov-bv15}
+|\Enc(\pk,\cdot)|\le s^{1-\delta}\cdot\poly(\lambda,|\vx|).
+\end{equation}
+Their reduction loses a factor $2^{n^2}$ for $n$-bit inputs, which is why sub-exponential security is needed. Their proof~\cite[Thms.~3.2--3.3]{BV15} (Prop.~3.1, Claims~3.6--3.7; cf.\ their Remark~3.5) goes through for each adversary size, with a loss that does not depend on it, so we can cite it in concrete form (\cref{thm:bv15}). Our task is to build such an FE scheme.
+
+\paragraph{What a pairing computes.} From bilateral 2-Lin, Wee~\cite{Wee20} (building on~\cite{BCFG17,Gay20}) gives a public-key FE scheme for quadratic functions. A ciphertext encrypts two private vectors, and a key for a matrix $\mF$ reveals exactly
+\begin{equation}\label{eq:ov-quadfe}
+\mathsf{ct}=\Enc(\vz_1,\vz_2),\ \ \mathsf{sk}_{\mF}\ \ \longmapsto\ \ \gp{(\vz_1\otimes\vz_2)^\top\mF}{T},\qquad |\mathsf{ct}|=O(|\vz_1|+|\vz_2|)\text{ group elements}.
+\end{equation}
+So the decryptor can learn any list of public quadratic forms in two private vectors, in the exponent of the target group.
+
+\paragraph{What must be computed in degree two.} To obtain FE for all circuits one follows the template of~\cite{AJS15,Lin16,LV16}, as done inside pairing-based FE in~\cite{JLS22,RVV24}: the decryptor computes a garbled circuit~\cite{Yao86,BMR90} of $f$ on input $\vx$, and evaluates it.
+\begin{itemize}[nosep]
+\item With pads from a PRG in $\NCz$, a garbled circuit is a constant-degree function of $\vx$ and of its random coins, since each garbled gate reads a constant number of random strings~\cite{AIK06}.
+\item The coins are as long as the circuit, so a sublinear ciphertext cannot contain them: they must be the output $G(\vsigma)$ of a PRG on a short private seed $\vsigma$.
+\item So the decryptor must compute $\vsigma\mapsto G(\vsigma)$ in degree two. But a local PRG with polynomial stretch has locality at least five~\cite{MST03}, and in general its outputs have degree at least five in the seed; this is the gap that the constructions from multilinear maps faced~\cite{Lin17,LT17}.
+\end{itemize}
+
+\paragraph{How earlier constructions bridge the gap.} The constructions of~\cite{JLS21,GJLS21} use structured-seed PRGs: the seed has a public and a private part, together shorter than the output, and every output has degree $O(1)$ in the public part and degree two in the private part. Jain, Lin and Sahai~\cite{JLS21} built one from LPN over a large field $\F_p$ and a PRG in $\NCz$. With partially hiding FE on a pairing this gives short ciphertexts, but not sublinear encryption work, and~\cite{JLS21} use LWE to turn short ciphertexts into fast encryption.
+
+Jain, Lin and Sahai~\cite{JLS22} removed LWE: their preprocessed polynomial encoding (PPE), built from LPN over $\F_p$, turns the PRG's seed, in sublinear time, into a public and a private part such that any constant-degree polynomial of the seed becomes a computation of constant degree in the public part and degree two in the private part~\cite[Sec.~2.1]{RVV24}; the seed is hidden under a homomorphic-style encoding~\cite{JLS22}.
+
+Ragavan, Vafa and Vaikuntanathan~\cite{RVV24} observed that the framework of~\cite{JLS22} needs only two weaker objects in place of the PRG in $\NCz$, a structured-seed PRG (SPRG) of constant degree and a PRG in $\NCz$ of linear stretch, and obtained both from LFN; they keep the PPE from LPN over $\F_p$ (\cref{fig:blocks}(a)). So LPN over a large field is the core of every one of these constructions, and LWE an optional gadget on top. Our construction replaces that core: for a local PRG evaluated in batch, on many seeds under one public wiring, the outputs can be written in degree two with no assumption (\cref{sec:ov-crux}). This serves batch evaluation of one local function, not every polynomial of higher degree.
+
+\subsection{The direct encoding of one seed does not compress}\label{sec:ov-first}
+
+The direct approach, one seed and its outputs written as quadratic forms, gives no compression. Output $i$ of a $d$-local PRG applies a truth table to $d$ bits of the seed $\vsigma\in\{0,1\}^m$, so over the integers it is a multilinear polynomial of degree at most $d$ in $\vsigma$, that is, a linear combination of entries of $(1\|\vsigma)^{\otimes d}$. Take $d$ even (a $d$-local generator is also $(d+1)$-local) and split the tensor power into two halves:
+\begin{equation}\label{eq:ov-first}
+G_I(\vsigma)_i=\bigl((1\|\vsigma)^{\otimes d/2}\otimes(1\|\vsigma)^{\otimes d/2}\bigr)^\top\mathbf f_i ,
+\end{equation}
+where the public column $\mathbf f_i$ holds the integer coefficients of that polynomial. So every output is a public bilinear form in $\vz_1=\vz_2=(1\|\vsigma)^{\otimes d/2}$.
+
+The two vectors are long, while the stretch of a secure generator whose outputs have degree $d$ and few monomials is limited~\cite[Thm.~1.5]{BBKK18}:
+\[
+|\vz_1|+|\vz_2|=2(m+1)^{d/2},\qquad m^{1+\tau}\lesssim m^{d/2},
+\]
+where $\lesssim$ hides factors $2^{O(d)}$ and $\polylog(m)$. So for a single seed this encoding does not compress. This is a limit of the direct encoding: we do not claim that no short bilinear encoding of the outputs of one seed exists. Generators with a special ``block-wise'' structure of locality two would avoid the problem~\cite{LT17}, but they are broken at the stretch needed~\cite[Thm.~1.3]{BBKK18},~\cite[Thm.~1.1]{LV17}.
+
+\subsection{Many seeds under one public wiring}\label{sec:ov-crux}
+
+This subsection gives the length half of the main idea, and with it a first milestone, \iO{} with LWE. We run one local PRG, with one public index and hence one wiring, on $M$ independent seeds. The idea is to let one stored number serve many outputs. Outputs on different seeds that read a common address are recovered from one stored sum, up to terms left over, which form a smaller instance of the same problem with one address fewer; the next round treats them in the same way. Induced matchings make these terms fall into few, long lists, so that in the last round one stored number serves a whole list of seeds.
+
+\paragraph{The target.} Let $\vsigma_1,\dots,\vsigma_M\in\{0,1\}^m$ be the seeds, with $m=M^{1-\alpha}$ for a small constant $\alpha>0$ (so that $M\le m^{1+\tau}$), and write $\sigma_j(a)$ for bit $a$ of seed $j$. We arrange the first $M$ outputs on each seed as an $M\times M$ \emph{output matrix} $\mathbf S$, with a row for each output and a column for each seed, and we want every entry as a public bilinear form in two short private vectors:
+\begin{equation}\label{eq:ov-output-matrix}
+S(i,j)=G_I(\vsigma_j)_i=(\vz_1\otimes\vz_2)^\top\mathbf f_{i,j}\quad(i,j\in[M]),\qquad |\vz_1|+|\vz_2|\le\poly(Y)\cdot M^{2-\gamma},
+\end{equation}
+with public columns $\mathbf f_{i,j}$ and a constant $\gamma>0$. There is room for this, since the $M^2$ entries come from only $Mm=M^{2-\alpha}$ seed bits. The factor $\poly(Y)$ stands for lower-order factors, polynomial in a scale parameter $Y$ that \cref{sec:ov-delegate} bounds in terms of the function size, the security parameter and the input length.
+
+\paragraph{Two addresses are free; three are not.} If every output read only two bits of its seed, it would be a combination of $1$, the two bits and their product. Then $\vz_1=\vz_2=(1\|\vsigma_1\|\cdots\|\vsigma_M)$, all seeds side by side, would give \eqref{eq:ov-output-matrix} with length $2(Mm+1)\ll M^2$: this is \eqref{eq:ov-first} for $d=2$, written for all seeds at once. (A local PRG with polynomial stretch has locality at least five, \cref{sec:ov-setting}.) An output that reads three bits in general contains their product, and to split these three factors between an entry of $\vz_1$ and an entry of $\vz_2$, as nonempty disjoint subproducts, one of the two entries must be a product of two bits of one seed. There are about $Mm^2=M^{3-2\alpha}\ge M^2$ such products, so listing them saves nothing.
+
+\paragraph{One product per output.} By \cref{sec:ov-first}, an output is a combination of at most $2^d$ monomials in the $d$ bits it reads. To keep the description short, we treat each output as a single product of $k$ bits of its seed,
+\[
+S(i,j)=\sigma_j(a_1(i))\,\sigma_j(a_2(i))\cdots\sigma_j(a_k(i)),
+\]
+where $a_1(i),\dots,a_k(i)\in[m]$ are the \emph{addresses} that row $i$ reads; for the outputs themselves, $k=d$. The construction works instead with products of the $0/1$ indicators $\mathbf 1[\sigma_j(a)=0]$ and $\mathbf 1[\sigma_j(a)=1]$, one copy of the matrix for each pattern of $k$ bits, which changes only constants. The $k$ bits may also come from $k$ different seed arrays, one for each factor; nothing changes.
+
+\paragraph{The column factor.} A \emph{row group} is a set of rows that read the same first address. On a row group whose rows all read address $a$ first,
+\[
+S(i,j)=\sigma_j(a)\cdot P(i,j),\qquad P(i,j)=\sigma_j(a_2(i))\cdots\sigma_j(a_k(i)).
+\]
+The first factor, the \emph{column factor}, is the same bit of seed $j$ for every row of the row group, so it depends only on the column $j$. The \emph{remainder} $P(i,j)$ has one address fewer.
+
+\paragraph{One private sum for a matching.} A \emph{matching} is a set of cells in distinct rows and distinct columns. For the three cells $(1,1)$, $(2,2)$, $(3,3)$ of a row group, we store the single number $\Sigma=P(1,1)+P(2,2)+P(3,3)$. Then
+\[
+S(1,1)=\sigma_1(a)\,\Sigma-\sigma_1(a)\,P(2,2)-\sigma_1(a)\,P(3,3),
+\]
+and $S(2,2)$ and $S(3,3)$ follow in the same way from the same $\Sigma$ and their own column factors. In general, for a matching $\mathcal M$ inside a row group we store one \emph{private sum} $\Sigma_{\mathcal M}=\sum_{(i',j')\in \mathcal M}P(i',j')$, and for every cell $(i,j)\in \mathcal M$,
+\begin{equation}\label{eq:ov-matching}
+S(i,j)=\sigma_j(a)\,\Sigma_{\mathcal M}-\sum_{(i',j')\in \mathcal M,\ (i',j')\ne(i,j)}\sigma_j(a)\,P(i',j').
+\end{equation}
+The first term is a seed bit times a stored number, which is bilinear, and the one private sum serves all $|\mathcal M|$ cells of the matching. We call the other terms \emph{cross terms}. The cells must lie in distinct columns: for two cells $(i,j)$ and $(i',j)$ of one column, the cross term $\sigma_j(a)P(i',j)$ would be the output $S(i',j)$ itself. So a matching has at most one cell for each seed, and this is why many seeds are needed: with one seed, a matching is a single cell and saves nothing.
+
+\paragraph{Cross terms.} A cross term $\sigma_j(a)P(i',j')$ is a bit of seed $j$ times the other $k-1$ bits of seed $j'$ that row $i'$ reads: not an output, since it mixes two seeds, but shaped like one with one address fewer. Fix a row $i'$ and a column $j$ (the cross pair $(i',j)$, defined below). The cross terms with this row and this column, from all the matchings of the row group, share the multiplier $\sigma_j(a)$ and differ only in the seed $j'$, which runs over a \emph{list} $L(i',j)$ of seeds:
+\[
+\sigma_j(a)\cdot P(i',j'),\qquad j'\in L(i',j).
+\]
+So the cross terms form matrices of the same kind as $\mathbf S$, with one address fewer and a multiplier in front of each row (their rows come one from each row group, their columns from the lists; see below). The next round treats them as this round treats $\mathbf S$, and passes on its own cross terms, whose multipliers have one more bit. This is why rows are grouped by a shared address: the multiplier $\sigma_j(a)$ then depends only on the column $j$, so a whole list shares it.
+
+\paragraph{The last round.} After $k-1$ rounds, a cross term is a multiplier, a product of $k-1$ seed bits, times the single bit $\sigma_{j'}(a_k(i'))$, for the seeds $j'$ of a list. We store the multiplier once, and it serves the whole list. So every output becomes a signed sum of terms of three kinds: a seed bit times a private sum, a stored multiplier times a seed bit, and a value stored directly, for the cells that lie in no matching in some round (below). The vector $\vz_1$ holds $1$ and the seed bits; the vector $\vz_2$ holds the stored numbers: the private sums of every round, the final multipliers and the values stored directly. Which terms appear, and with which signs, depends only on the public wiring. This rewriting, one address per round, is the \emph{bilinear decomposition} (\cref{sec:bilinear}).
+
+\paragraph{A worked example.}
+Take $M=4$ seeds of $m=7$ bits and $k=3$, with rows that read the addresses
+\[
+\bigl(a_1(i),a_2(i),a_3(i)\bigr)=(1,2,4),\ (1,2,5),\ (1,3,6),\ (1,3,7)\qquad\text{for }i=1,2,3,4.
+\]
+All four rows read address $1$ first, so they form one row group, with column factor $\sigma_j(1)$. In round 1 we take the diagonal $\mathcal M=\{(1,1),(2,2),(3,3),(4,4)\}$ and store
+\[
+\Sigma_{\mathcal M}=\sigma_1(2)\sigma_1(4)+\sigma_2(2)\sigma_2(5)+\sigma_3(3)\sigma_3(6)+\sigma_4(3)\sigma_4(7),
+\]
+so that, by \eqref{eq:ov-matching},
+\[
+S(1,1)=\sigma_1(1)\Sigma_{\mathcal M}-\sigma_1(1)\sigma_2(2)\sigma_2(5)-\sigma_1(1)\sigma_3(3)\sigma_3(6)-\sigma_1(1)\sigma_4(3)\sigma_4(7).
+\]
+The three cross terms share the multiplier $\sigma_1(1)$. They are the cells $(2,2)$, $(3,3)$ and $(4,4)$ of the $4\times4$ matrix with entries $\sigma_1(1)\,\sigma_j(a_2(i))\,\sigma_j(a_3(i))$, which has one address fewer (with a single row group we keep its four rows together; the construction takes one row from each of many row groups). In round 2 we collect its rows by their second address, rows $1,2$ (address $2$) and rows $3,4$ (address $3$), take the matchings $\mathcal M'=\{(1,4),(2,2)\}$ and $\mathcal M''=\{(3,3),(4,4)\}$, and store
+\[
+\Sigma_{\mathcal M'}=\sigma_1(1)\sigma_4(4)+\sigma_1(1)\sigma_2(5),\qquad
+\Sigma_{\mathcal M''}=\sigma_1(1)\sigma_3(6)+\sigma_1(1)\sigma_4(7).
+\]
+(The cell $(1,4)$ is not needed, but a matching may use any cell.) Applying \eqref{eq:ov-matching} to the three cross terms leaves cross terms with a single seed bit, and
+\[
+S(1,1)=\sigma_1(1)\Sigma_{\mathcal M}-\sigma_2(2)\Sigma_{\mathcal M'}+\zeta_1\sigma_4(4)-\sigma_3(3)\Sigma_{\mathcal M''}+\zeta_2\sigma_4(7)-\sigma_4(3)\Sigma_{\mathcal M''}+\zeta_3\sigma_3(6),
+\]
+with the stored multipliers $\zeta_1=\sigma_1(1)\sigma_2(2)$, $\zeta_2=\sigma_1(1)\sigma_3(3)$ and $\zeta_3=\sigma_1(1)\sigma_4(3)$ (names used only in this example). Every term is a seed bit times one of the six stored numbers $\Sigma_{\mathcal M},\Sigma_{\mathcal M'},\Sigma_{\mathcal M''},\zeta_1,\zeta_2,\zeta_3$, and expanding them gives back $\sigma_1(1)\sigma_1(2)\sigma_1(4)$. At this size nothing is saved, and every list has a single seed; the example shows only the shape of the computation.
+
+\paragraph{The count, in rough terms.} Take $k=3$, matchings of size $r_1$ in round 1 and $r_2$ in round 2, and final lists of length $|L|$ (in this subsection, $r$ with or without a subscript is the size of a matching). Round 1 has $M^2$ cells and leaves $r_1-1$ cross terms for each, so round 2 has about $M^2r_1$ cells, and the last round about $M^2r_1r_2$. The entries of $\vz_1$ and $\vz_2$ number about
+\[
+\begin{array}{@{}l@{\qquad}l@{\qquad}l@{}}
+\text{entries} & \text{about} & \text{at most }M^{2-\gamma}\text{ if}\\[1pt]
+\hline
+\text{seed bits} & Mm=M^{2-\alpha} & \gamma<\alpha\\
+\text{private sums, round 1} & M^2/r_1 & r_1\ge M^{\gamma}\\
+\text{private sums, round 2} & M^2r_1/r_2 & r_2\ge M^{\gamma}r_1\\
+\text{final multipliers} & M^2r_1r_2/|L| & |L|\ge M^{\gamma}r_1r_2
+\end{array}
+\]
+So each matching must be larger than the product of the earlier ones by a factor $M^{\gamma}$, and the final lists longer still. The least admissible exponents thus double from one round to the next ($\gamma$, $2\gamma$, $4\gamma$, \dots), and with $k$ addresses the final lists need length at least $M^{2^{k-1}\gamma}$. Induced matchings give such long lists.
+
+\paragraph{Induced matchings, after Ruzsa--Szemer\'edi, Alon--Moitra--Sudakov and coded caching \cite{AMS12,STD17}.} A matching of a graph is \emph{induced} if no other edge of the graph joins two of its vertices, and a graph whose edges split into pairwise disjoint induced matchings, in the interesting cases large ones, is called a \emph{Ruzsa--Szemer\'edi graph}, after the construction of~\cite{RS78} (see~\cite[Sec.~1.1]{AMS12} and~\cite[Def.~2]{STD17}). For us the vertices are the rows and the columns, and the edges are the cells that lie in some matching. For two cells $(i,j)$ and $(i',j')$ of a matching, the cells $(i',j)$ and $(i,j')$ are \emph{cross pairs} of the matching. A cross term $\sigma_j(a)P(i',j')$ of \eqref{eq:ov-matching} belongs to the cross pair $(i',j)$, and its seed $j'$ is on the list $L(i',j)$. Our matchings are induced: no cross pair lies in any matching (\cref{fig:ov-matching}). The cells that lie in no matching are \emph{exceptional}, and we store their values directly.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.38]
+\foreach \r/\c in {1/4,1/5,1/7, 3/2,3/4,3/7, 6/2,6/4,6/5, 8/2,8/5,8/7}{\fill[gray!40] (\c-1,-\r) rectangle (\c,-\r+1);}
+\foreach \r/\c in {1/2,3/5,6/7,8/4}{\fill[black] (\c-1,-\r) rectangle (\c,-\r+1);}
+\draw[step=1,gray!60,very thin] (0,-8) grid (8,0);
+\draw (0,-8) rectangle (8,0);
+\foreach \i in {1,...,8}{\node[font=\scriptsize,anchor=east] at (-0.1,-\i+0.5) {$\i$}; \node[font=\scriptsize,anchor=south] at (\i-0.5,0.05) {$\i$};}
+\node[font=\small,anchor=south] at (4,0.75) {columns $j$ (seeds)};
+\node[font=\small,rotate=90,anchor=south] at (-0.9,-4) {rows $i$ (outputs)};
+\fill[black] (9.5,-3) rectangle (10.3,-2.2); \node[font=\small,anchor=west] at (10.5,-2.6) {cell of the matching $\mathcal M$};
+\fill[gray!40] (9.5,-4.6) rectangle (10.3,-3.8); \draw[gray!60,very thin] (9.5,-4.6) rectangle (10.3,-3.8); \node[font=\small,anchor=west] at (10.5,-4.2) {cross pair of $\mathcal M$};
+\end{tikzpicture}
+\caption{One matching $\mathcal M$ (black) in a grid of $8$ rows of a row group and $8$ columns: its four cells lie in distinct rows and distinct columns. Its twelve cross pairs (gray) are the other cells where a row of $\mathcal M$ meets a column of $\mathcal M$; the cross term that a cell $(i,j)\in \mathcal M$ receives from another cell $(i',j')\in \mathcal M$ belongs to the cross pair $(i',j)$. The matching is induced when no cross pair lies in any matching; the cross pairs are then exceptional cells, whose values are stored directly. The picture is schematic; the construction's grids are far larger.}
+\label{fig:ov-matching}
+\end{figure}
+
+In the construction, a row group has exactly $B$ rows (the few rows left over are stored directly), and the seeds are cut into buckets of $B$; a row group and a bucket form a $B\times B$ grid, and all grids are split alike. Name the rows and the columns by binary words. Cells whose two names are too close or too far apart are exceptional. The other cells are sorted into classes by the set of coordinates where the two names differ and by the bits they share; in a class the row name fixes the column name, so a class is a matching. Each class is then split into matchings whose row names are far apart. The two names of a cross pair are then too close, so the cross pair is exceptional, and the matchings are induced. Since close names are rare, cross pairs are few (\cref{lem:matching-partition} gives the distances and the counts).
+
+Few cross pairs mean long lists. A grid has fewer than $rB^2$ cross terms, for matchings of at most $r$ cells, but they belong to at most $B^{2-1/64}$ cross pairs. We cut each list into segments of one fixed length, wasting at most one partial segment per list; so the segments can be longer than the matchings by a factor $B^{1/64}$, at the cost of a constant factor in the number of cells. The segments are the buckets of the next round (rows at the same place in different row groups have the same lists, since all grids are split alike), and in the last round one stored multiplier serves a whole segment.
+
+One round of the decomposition adapts a known combination. The partition of a grid into matchings whose cross pairs are exceptional is a variant of the construction of Alon, Moitra and Sudakov~\cite[Sec.~2.2]{AMS12} of nearly complete graphs that are edge-disjoint unions of large induced matchings (Ruzsa--Szemer\'edi graphs), which groups pairs of words by the coordinates where they differ and their common values, and then by a binary code on the differing coordinates. The identity \eqref{eq:ov-matching}, which recovers one cell from the sum over its matching and cancels the other terms through the cross pairs, adapts, with a column factor, the delivery step of the coded caching scheme of Shanmugam, Tulino and Dimakis~\cite[Sec.~2]{STD17}, who already run it over the induced matchings of a Ruzsa--Szemer\'edi graph of~\cite{AMS12} (\cite[Sec.~2.1]{STD17}) and describe their scheme as inspired by placement delivery arrays; in that language, a partition of the same kind as ours, with this delivery step, is~\cite[Def.~1 and Construction~3]{WPC+26}. In~\cite{STD17} the terms to cancel are cached; here they are cross terms, which the next round rewrites, and the last round stores one multiplier per row and segment for the terms that reach it, which play the role of the cache.
+
+\paragraph{The length.} The precise count (\cref{cor:descents}) shows why $\gamma$ is tiny: each grid side is only about the $64$th root of the previous one (the $43$rd at the last step), while the matching exponents triple from one round to the next (not just double, because of the delegation in \cref{sec:ov-delegate}). This gives $\log_2(\alpha/\gamma)\approx7+7.585(k-2)$, about $219$ for $d=5$, since the construction's products have $k=6d=30$ addresses (\cref{sec:ov-delegate}); these are the construction's astronomical constants (\cref{rem:galactic}).
+
+After at most $k$ rounds, all products are public bilinear forms in two private vectors (\cref{cor:descents}):
+\begin{equation}\label{eq:ov-crux}
+\text{product}=(\vz_1\otimes\vz_2)^\top\mathbf f\quad\text{for a public column }\mathbf f,\qquad |\vz_1|+|\vz_2|\le\poly(Y)\cdot M^{2-\gamma},
+\end{equation}
+for a constant $\gamma>0$ that depends only on $k$ and $\tau$. For the outputs $S(i,j)$ themselves, $k=d$: the $M^2$ outputs are public bilinear forms in about $M^{2-\gamma}$ private entries, which is \eqref{eq:ov-output-matrix}. Degree-two maps with this much stretch can be refuted when their forms stay small at every input, for instance when they are normalised and each has few monomials~\cite[Lemma~4.4]{BBKK18}. Ours are not small in this sense: under the conditions of \cref{rem:degree-two-attacks}, the private sums range up to large integers (about $M^{2\gamma}$ already in the first round), and almost every form has many terms. Since the decomposition is an identity, an attack on it would be an attack on the PRG.
+
+The construction uses one index for many seeds, just as~\cite[Sec.~5.2]{RVV24} share the generators' indices across all chunks. Reusing one public wiring, or one pattern of monomials, for many seeds has precedents~\cite{Lin17,App13,JLS22}. The bilinear decomposition rewrites the outputs themselves rather than a sparse correction and uses no assumption. One round of it adapts the induced-matching delivery of Shanmugam, Tulino and Dimakis~\cite{STD17} to a partition in the style of Alon, Moitra and Sudakov~\cite{AMS12}. To our knowledge, the recursion that rewrites the cancelled terms one address per round under a common factor, and its use to write the outputs of a local PRG on many seeds as bilinear forms in two private vectors of length $O(M^{2-\gamma})$, are new.
+
+\paragraph{Comparison with the amortization of~\cite{JLS22}.} The amortized encodings of~\cite{JLS22} batch in the same direction: their randomized encoding garbles the circuit in chunks, each with its own seed expanded by one PRG in $\NCz$, so that all chunks share one pattern of monomials~\cite[Def.~5.4]{JLS22}, and their preprocessed polynomial encoding prepares such a batch in time sublinear in the number of monomials times the number of chunks, whereas for a single input the preprocessing seems to need time proportional to the circuit~\cite[Sec.~2.1 and Def.~4.6]{JLS22}. There the batch buys time, the inputs are hidden by LPN over $\F_p$, and what is compressed across the batch is only the sparse correction left by the LPN noise, as products of two short private matrices~\cite[Secs.~2.2 and~4.1]{JLS22}; here the batch buys length, no assumption is used, the dense outputs themselves are rewritten, and the work is delegated (\cref{sec:ov-delegate}).
+
+\paragraph{A first milestone: \iO{} with LWE.} The length half alone already gives \iO{}, with LWE.
+
+\begin{tcolorbox}[colback=blue!4,colframe=blue!50!black,boxrule=0.6pt,arc=1pt,left=4pt,right=4pt,top=2pt,bottom=2pt]
+\begin{theorem}[Informal; see \cref{thm:warmup} for a proof sketch]\label{thm:ov-warmup}
+Assume the sub-exponential hardness of bilateral 2-Lin and of LWE with a sub-exponential modulus-to-noise ratio and truncated discrete Gaussian noise, and a sub-exponentially secure local PRG with polynomial stretch. Then there is \iO{} for all polynomial-size circuits.
+\end{theorem}
+\end{tcolorbox}
+
+With $k=d$, on a schedule whose length bound is \eqref{eq:ov-crux} with a constant in place of $\poly(Y)$, the bilinear decomposition is an sPRG in the sense of~\cite[Defs.~6.1--6.3]{GJLS21}, with an empty public seed and degree two in the private seed, but without their linear efficiency~\cite[Remark~6.3]{GJLS21}: we bound the work of computing the private sums only by a polynomial in $M$, though in logarithmic depth (\cref{lem:warmup-sprg}). The chain of~\cite{GJLS21}, with the partially hiding FE of~\cite{Wee20} under bilateral 2-Lin alone and with LWE inside its FE and amplification, gives single-key FE with short ciphertexts and a shallow encryptor; LWE makes the encryptor fast by~\cite{GKPVZ13} with~\cite{BV15} (that the encryptor's depth is the obstacle here is observed in~\cite[App.~C]{BDGM22}), and~\cite{BV15} gives \iO{}. \Cref{sec:warmup} only sketches this proof: a complete one needs quantitative, sub-exponential versions of the cited LWE-based components at explicit parameters, which we do not write out.
+
+\subsection{Removing LWE: delegating the private sums to the decryptor}\label{sec:ov-delegate}
+
+In \cref{thm:ov-warmup}, LWE is used inside the chain of~\cite{GJLS21} and to make encryption fast. Here we make the encryptor's work sublinear with no LWE. The bilinear decomposition saves length, not work: the private sums $\Sigma_{\mathcal M}$ are long sums of products, and computing them is the encryptor's bottleneck. We let the decryptor restore the ciphertext entries that depend on them, without having to compute the sums as integers.
+
+\paragraph{Levels.} The scheme uses $k$ independent instances of quadratic FE, at levels $0,\dots,k-1$, each in its own pairing group. The ciphertext at level $0$ omits every entry that depends linearly on a private sum $\Sigma$. At level $1$ the decryptor obtains, as bilinear forms of the same kind with one address further along, the quantities that let it use $\Sigma$ without computing it as an integer: \emph{keyed column selection} (\cref{sec:delegation}). The sum $\Sigma$ is a small integer, at most the size of its matching, so it has two digits in a base $D=2^e$ of about the square root of the largest matching size:
+\[
+\Sigma=D\,\Sigma^{\mathsf{hi}}+\Sigma^{\mathsf{lo}},\qquad 0\le\Sigma^{\mathsf{hi}},\Sigma^{\mathsf{lo}}<D.
+\]
+
+For every guess $(\hat\imath,\hat\jmath)\in[0,D)^2$ of the two digits, and every bit $b$ of a payload for that guess, one pair of key columns computes in the exponent
+\begin{equation}\label{eq:ov-selection}
+\mathbf R_{\hat\imath}\,\mathbf q_{\hat\jmath}\,\bigl(\Sigma-D\,(\hat\imath\oplus\xi_1)-(\hat\jmath\oplus\xi_2)\bigr)+(b,0)^\top
+=\begin{cases}(b,0)^\top&\text{if }D\,(\hat\imath\oplus\xi_1)+(\hat\jmath\oplus\xi_2)=\Sigma,\\[3pt]
+\Delta\,\mathbf R_{\hat\imath}\,\mathbf q_{\hat\jmath}+(b,0)^\top&\text{otherwise}.\end{cases}
+\end{equation}
+Here $\hat\imath\oplus\xi_1$ and $\hat\jmath\oplus\xi_2$ are the guesses shifted by uniform $e$-bit integers $\xi_1,\xi_2$, which make the right guess uniform and independent of $\Sigma$; $\mathbf R_{\hat\imath}$ is a random invertible $2\times2$ matrix and $\mathbf q_{\hat\jmath}$ a random nonzero column, drawn afresh for each payload bit; and $\Delta=\Sigma-D(\hat\imath\oplus\xi_1)-(\hat\jmath\oplus\xi_2)$ is nonzero modulo the group order when it is nonzero, since it is small.
+
+The first payload bit is a zero flag, $b=0$, so exactly one guess gives the zero vector. At that guess the first coordinates give the rest of the payload: for the digits $(\hat\imath\oplus\xi_1,\hat\jmath\oplus\xi_2)=(\Sigma^{\mathsf{hi}},\Sigma^{\mathsf{lo}})$, two \emph{masked shares} of the omitted entries of level $0$. The exponent of an omitted entry is affine in $\Sigma=D\,\Sigma^{\mathsf{hi}}+\Sigma^{\mathsf{lo}}$, with known slopes and constant terms available in the exponent, so it splits into a part computed from the high digit and a part computed from the low digit; a fresh mask, statistically close to uniform (\cref{lem:modp-draw}), added to the first and subtracted from the second, hides each part. The encryptor computes both shares at every value of each digit, and the decryptor multiplies the two that it finds (\cref{def:selector,lem:selector-correct}). The sums that level $1$ needs are delegated to level $2$ in the same way, and so on. Since each step consumes an address, the recursion stops after at most $k$ levels.
+
+\paragraph{What level $0$ computes.} At level $0$ the decryptor needs the garbled circuit of $f$, in a masked form that small formulas compute from the input and from random bits. We encode each formula by a randomized encoding of degree three in the style of~\cite{IK00} (a path-sum graph, randomized by matrices on both sides). These random bits, like the masks of the encoding, are output-matrix bits; for the garbling's coins this is step~2 (\cref{sec:ov-depth}). So every \emph{emitted bit}, one of the masked pieces of an entry of the encoding that the decryptor reads at level~$0$ and XORs into that entry (\cref{def:connector-trees}), has the form
+\begin{equation}\label{eq:ov-encoded-bit}
+\chi=\phi_0(\varsigma_1,\dots,\varsigma_6)+x^{\oplus}\cdot\phi_1(\varsigma_1,\dots,\varsigma_6),
+\end{equation}
+where $\varsigma_1,\dots,\varsigma_6$ are output-matrix bits, $x^{\oplus}$ is a bit of a share of the input (or absent), and $\phi_0,\phi_1$ are public functions. Written over the patterns of the seed bits they read, these are sums of the products of \eqref{eq:ov-crux}, with $k=6d$ addresses (\cref{lem:formula-encoding,lem:pattern-forms}).
+
+\paragraph{Decryption.} The decryptor works from the deepest level down to level $0$, filling in the omitted entries of each level with the help of the next deeper level:
+\[
+\mathsf{ct}_{k-1}\longrightarrow\mathsf{ct}_{k-2}\longrightarrow\cdots\longrightarrow\mathsf{ct}_0\longrightarrow\text{the emitted bits \eqref{eq:ov-encoded-bit}}.
+\]
+The deepest ciphertext $\mathsf{ct}_{k-1}$ is complete. Each step $\mathsf{ct}_t\to\mathsf{ct}_{t-1}$ decrypts the columns \eqref{eq:ov-selection} at level $t$ and multiplies the shares it finds; the last step is the quadratic FE \eqref{eq:ov-quadfe} at level $0$.
+
+\paragraph{What this buys.} The encryptor never computes a private sum: besides its random draws, it computes the seeds, the ciphertext entries that do not depend on a private sum, the masked shares and the shifts. Since $Mm=M^{2-\alpha}$ and $\gamma<\alpha$, its work is
+\begin{equation}\label{eq:ov-enc-cost}
+\begin{aligned}
+\underbrace{\poly(Y)\cdot Mm}_{\text{seeds}}+\underbrace{\poly(Y)\cdot M^{2-\gamma}}_{\text{entries, shares, shifts}}
+&\le\poly(Y)\cdot M^{2-\gamma}\\
+&\le\poly(Y)\cdot s^{1-\gamma/2}\ \le\ \poly(\lambda,|\vx|)\cdot s^{1-\gamma/4}.
+\end{aligned}
+\end{equation}
+The second inequality uses $M\le\poly(Y)\sqrt{s}$ for functions of size $s$, and the third $Y\le\poly(\lambda,|\vx|)\,s^{1/H}$ with $H$ large, since the degree of $\poly(Y)$ does not depend on $H$ (\cref{thm:fe-sublinear}).
+
+This is \eqref{eq:ov-bv15} with $\delta=\gamma/4$: we obtain a single-key FE scheme with perfect correctness, selective security and sublinear encryption (\cref{thm:fe-1key}), and with~\cite{BV15}, \iO{} from bilateral 2-Lin and a local PRG, with no LWE (\cref{thm:main}, \cref{cor:intro-special}(a)). The bilinear decomposition does the length part and the delegation the work part of what the amortized, LPN-based preprocessing of~\cite{JLS22} did, so no slow-to-fast gadget is needed.
+
+The security proof goes level by level from the deepest down (\cref{lem:order}; \cref{lem:quad-instance,lem:selector,lem:masked-shares}) and then turns to the output matrix and the garbled circuit of $f$ (\cref{lem:share-switch,lem:one-share-sim,lem:exp-garbling-hybrid}); we do not sketch it here.
+
+To our knowledge, the level-by-level delegation is new. Earlier pairing-based constructions evaluate the local PRG under an LPN-based, homomorphic-style encoding and compute only its decryption in degree two~\cite{JLS22,RVV24}.
+
+\subsection{Beyond local PRGs: structured seeds and partial security}\label{sec:ov-one-prg}
+
+So far the PRG has had a uniform seed and been secure on average over its public index. \Cref{thm:intro-main} allows a structured seed, secure on a weighted fraction $\theta$ of the indices; two short additions handle this, and step~2 (\cref{sec:ov-depth}) removes the depth condition on the seed sampler.
+
+\paragraph{Trees on uniform tapes.} The compiler of~\cite{BV15} needs a one-time encryption scheme and a puncturable PRF~\cite{BW13,KPTZ13,BGI14}: trees of PRG applications~\cite{GGM86}, for which ``having a structured seed ruins this composability''~\cite[Sec.~2.1]{RVV24}. We run the trees on the seed sampler's \emph{uniform tapes}: a node's tape $\vu$ gives a seed, whose outputs hold the children's tapes,
+\begin{equation}\label{eq:ov-tapes}
+\vu\ \longmapsto\ \vsigma=\SdSamp(1^m,\pi(I);\vu)\ \longmapsto\ G_I(\vsigma)=(\vu_1,\dots,\vu_r,\dots),\qquad r\cdot|\vu|\le\lfloor m^{1+\tau}\rfloor,
+\end{equation}
+which fits because tapes have quasi-linear length (\cref{lem:capacity}). So one structured-seed PRG serves throughout, where~\cite{RVV24} need a second PRG with a uniform seed.
+
+\paragraph{XOR over independent indices.} We combine $h$ independent indices $I_1,\dots,I_h$, drawn afresh for each FE setup and reused within it. With the weight $g$ of \cref{def:intro-sprg}, the experiment splits according to the first good index, and one good index suffices (\cref{lem:first-good}):
+\begin{equation}\label{eq:ov-first-good}
+1=\sum_{v=1}^{h}\underbrace{g(I_v)\prod_{v'<v}\bigl(1-g(I_{v'})\bigr)}_{\text{index }v\text{ is the first good one}}+\underbrace{\prod_{v=1}^{h}\bigl(1-g(I_v)\bigr)}_{\text{expected mass at most }(1-\theta)^h}.
+\end{equation}
+For the primitives of~\cite{BV15}, $h$ copies of the PRG are XORed inside each step, which gives a fully secure PRG (\cref{rem:prg-from-hypothesis}).
+
+The formulas' randomness is split into $h$ \emph{shares}, one from the output matrix $\mathbf S^{(v)}$ of each index $I_v$, so that one independent uniform share makes the XOR coins uniform and gives a uniform summand in each smudging word:
+\[
+\text{coin bit}=\bigoplus_{v=1}^{h}S^{(v)}(\text{its position}),\qquad \text{smudging word }\omega=\sum_{v=1}^{h}\omega_v,\ \ \omega_v\text{ read from }\mathbf S^{(v)}.
+\]
+No gate computes the coin XOR: each coin is one variable of the formulas, its shares are placed in the encoding's linear XOR sharing and recombine when the decryptor XORs the emitted bits; and over the shares, the formulas sum only the $h$ smudging words (\cref{rem:xor-cost}).
+
+\cite[Sec.~2.3, Idea~1]{RVV24} consider this XOR and reject it for their construction: there it would be part of the structured-seed PRG's decompression, whose degree must stay constant, while $\lambda^{\Omega(1)}$ indices are needed for sub-exponential security; so they combine three indices and add an FE combiner~\cite{JMS20,ABJMS19}.
+
+Here no XOR enters the structured-seed PRG itself: locality is used only in the bilinear decomposition, which acts on output bits of single indices, at a cost exponential in $d$ and polynomial in $h$ (\cref{rem:xor-cost}). The overhead from these shares is polynomial in $Y$ with $h=Y^5$, of a degree that does not depend on $H$ (\cref{thm:fe-sublinear}), and no FE combiner or amplifier is needed.
+
+Combining fraction-secure generators by XOR inside FE is prior art~\cite[Sec.~2.3]{RVV24}, and so is running several FE instances, of which only some need be secure, and combining them, with an FE combiner~\cite[Remark~3.1]{JLS22} or by sharing the input among the instances~\cite[Sec.~8]{LM18}. XOR over independent instances, secure as soon as one instance is good, is therefore not new here; what the construction arranges is where it is placed: on the outputs of single steps of the PRG and over independent shares for the output matrix, so that it never enters the structured-seed PRG.
+
+\subsection{Step 2: coins without a depth condition}\label{sec:ov-depth} For a local PRG with a uniform seed, the garbled circuit of $f$ could take its coins from trees of PRG applications evaluated inside the encoded formulas, so that step~1 alone gives \iO{} from a local PRG and bilateral 2-Lin; we do not formally prove this, since \cref{cor:intro-special}(a) covers the case. With a structured seed, the formulas would then evaluate the seed sampler at every node, which we expect to work if each output bit of the seed sampler, with the public string fixed, is a formula of depth $o(\log m)$ in its tape; \cref{thm:intro-main} has no such condition. Step~2 removes it, and that is its only purpose: it takes every PRG evaluation out of the encoded formulas.
+
+Each coin bit is read from the output matrix at its wire's own position of the $M\times M$ array, and a fixed \emph{routing layout} (\cref{lem:routing}) puts every gate input within one bit of its gate's array position: $\mathsf{pos}(\text{input})\oplus\mathsf{pos}(\text{gate})$ has Hamming weight at most $1$, for array positions $\mathsf{pos}\in\{0,1\}^{2\log M}$. The garbled rows are padded linearly in the exponent: the encryptor picks a matrix $\mB$ with two rows, whose bits join the input, and sends $\gp{\mB}{2}$; with the label vectors $\vv_j$ of the gate's inputs and columns $\mathbf b_j$ of $\mB$ assigned to the row (\cref{def:exp-garbling}),
+\begin{equation}\label{eq:ov-row}
+\varrho=\varrho_0+\sum_j\vv_j^\top\mathbf b_j,\qquad y=\varrho+\omega,\qquad \gp{\varrho}{T}=\gp{y}{T}/\gp{\omega}{T}.
+\end{equation}
+The decryptor obtains $\gp{\varrho}{T}$ without recovering $\varrho$ as an integer: the formulas compute the bits of $y$, and one additional key component gives $\gp{\omega}{T}$. The evaluator divides out $\gp{\sum_j\vv_j^\top\mathbf b_j}{T}$, computed from $\gp{\mB}{2}$ and the active labels, and reads the label bit $\varrho_0$ by comparing with $\gp{0}{T}$ and $\gp{1}{T}$; no discrete logarithm is taken.
+
+What remains in the formulas is integer arithmetic of depth logarithmic in the word length (\cref{lem:formula}), with costs polynomial in $Y$ of a degree that depends neither on the seed sampler nor on $H$, so encryption stays sublinear for every seed sampler of quasi-linear size, whatever its depth. Our proofs use step~2 even for a uniform seed; we expect that it can then be dropped, but we do not prove this (\cref{sec:discussion}).
+
+The layout is in the spirit of Valiant's universal circuits~\cite{Val76} (see~\cite{KS16}) and the rearrangeable networks of Bene\v{s} and Waksman~\cite{Ben64,Wak68} (see~\cite[App.~A]{BCGT13}); such networks are used for their locality in~\cite{JMV15}, following~\cite{PS94,BCGT13}. Taking the garbling's coins directly from a structured-seed PRG inside FE decryption follows~\cite{JLS22,RVV24}; what changes is that each wire reads its coins at its own position.
+
+Label-linear pads in a group exponent are known for Yao's garbling outside FE~\cite{GHV10,HvdHJ25} (see also~\cite{BHHO08}, and~\cite{AIK11,IW14,LL20} for garbling evaluated in the exponent), and opening a clear value minus a key in $\G_T$ with smudging noise is as in~\cite[Sec.~2.1]{GJLS21}, which however extracts the small exponent. To our knowledge, this combination is new in a pairing-based FE construction of \iO{}.
