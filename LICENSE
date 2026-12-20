@@ -1,4 +1,4 @@
-MIT License (applies to the code in lean/, ci/ and .github/, except the parts of lean/Obfuscation/Defs/MDDH.lean adapted from TCSlib, which remain under the Apache License 2.0; see NOTICE)
+MIT License (applies to the code in lean/, scripts/, ci/ and .github/, except the parts of lean/Obfuscation/Defs/MDDH.lean adapted from TCSlib, which remain under the Apache License 2.0; see NOTICE)
 
 Copyright (c) 2026 Aparna Gupte, Seyoon Ragavan, Vinod Vaikuntanathan
 

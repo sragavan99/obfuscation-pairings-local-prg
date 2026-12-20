@@ -1,0 +1,19 @@
+PASS  Section 6.8, before Lemma 6.24: n_pay = l_2 + 2 l_1 + 3 bits for one G_2 element and two G_1 elements, each padded by one bit
+PASS  Lemma 6.24: D >= 2 and D^2 <= 4 r_nu  [computed: r = 1..20000 and r = 2^0..2^399]
+PASS  Section 2.4, 'Levels': a sum in [0, r] has two digits in base D = 2^e, with sqrt(r) < D <= 2 sqrt(r)  [computed: r + 1 <= D^2 <= 4r for the same r]
+PASS  Lemma 6.24, proof: e < 1 + (1/2) log(M+1) <= log(2M+2), so e <= ceil(log(2M+2)), for r_nu <= M  [computed: M = 2^0..2^299]
+PASS  Lemma 6.25: W(S) = 4 L D^2 <= 16 A_M r_nu (with D^2 <= 4 r_nu and L = A_M)
+PASS  Lemma 6.25, proof: 1 + 2^(1/64) < 8
+PASS  Lemma 6.25: n_nu^cell <= 2 t_0 2^k F_M^(nu-1) M^(2 + gamma(3^(nu-1) - 1)): the exponents of M add to gamma(3^(nu-1) - 1)
+PASS  Lemma 6.27, proof: 1 + 32 + 1/2 + 6 = 39.5
+PASS  Lemma 6.27, proof: 4|G| + 2|M_nu| <= 6 Z_S when |G|, |M_nu| >= 1 (Z_S = |G||M_nu|)  [computed: 6(1+a)(1+b) - 4(1+a) - 2(1+b) = 2a + 4b + 6ab]
+PASS  Lemma 6.27, proof: 2 e_S Z_S < L_S Z_S <= (1/2) L_S D_S Z_S, as 2e_S < L_S and D_S >= 2
+PASS  Lemma 6.28, proof: 2^(1/128) <= 1.0055  [computed: 1.0055^128 = 2.01793]
+PASS  Lemma 6.28, proof: 2^(7/128) <= 1.039  [computed: 1.039^128 = 133.903]
+PASS  Lemma 6.28, proof: 4 + 2 + 2^(1+1/128) + 39.5(2^(1+7/128) + 4) < 249  [computed: at most 248.0920]
+PASS  Lemma 6.28, proof: a node at round k costs at most 8 M^(-gamma_k)|S| (6 for constants and multipliers, 2 for tables)
+PASS  Lemma 6.28, proof: round nu < k contributes 2(2(k-nu+1) + 249) A_M t_0 2^k F_M^(nu-1) M^(2-gamma) and round k 16 A_M t_0 2^k F_M^(k-1) M^(2-gamma), from n_nu^cell <= 2 t_0 2^k F_M^(nu-1) M^(2+gamma(3^(nu-1)-1))  [computed: M-exponent: 2 - 3^(nu-1) gamma + gamma(3^(nu-1) - 1) = 2 - gamma]
+PASS  Lemma 6.28, proof: the bracket is k^2 + k - 2 + 249(k-1) + 8 = k^2 + 250k - 243, so K_k = 2k^2 + 500k - 486  [computed: k = 1..3000; both sides are polynomials of degree 2, equal at more than 3 points]
+PASS  Lemma 6.28: K_k <= 2k(k+250)  [computed: 2k(k+250) - K_k = 486]
+PASS  Lemma 6.28, proof: K_k - 2k = 2k^2 + 498k - 486 > 0 for k >= 1  [computed: K_1 - 2 = 14]
+18 checks, 0 failed

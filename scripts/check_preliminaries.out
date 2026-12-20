@@ -1,0 +1,42 @@
+PASS  Theorem 3.11: lev(0) = lev(1) = 0
+PASS  proof of Theorem 3.11: the recursion with eps_1 = 0 unrolls to the displayed A_n and B_n (n = 2..200, exact)
+PASS  proof of Theorem 3.11: reindexing j = n+1-i: lev(n) = sum_{i=2}^n 2^(i+1) prod_{l=i+1}^n 2^(l+1) (n = 1..200)
+PASS  proof of Theorem 3.11: 2 A_n = lev(n) and B_n <= lev(n) (n = 1..200)
+PASS  proof of Theorem 3.11: the exponent j(n+1) - j(j-1)/2 increases with j <= n-1: its step is n+1-j (identity)
+PASS  proof of Theorem 3.11: e_n = (n-1)(n+4)/2 = (n+1)(n+2)/2 - 3, and e_n is the exponent at j = n-1 (identities)
+PASS  proof of Theorem 3.11: n^2 - e_n = (n^2 - 3n + 4)/2 (identity)
+PASS  proof of Theorem 3.11: n - 2 <= (n^2 - 3n + 4)/2 is n^2 - 5n + 8 >= 0 (identity of the difference)
+PASS  proof of Theorem 3.11: n^2 - 5n + 8 > 0 for every real n (discriminant 25 - 32 < 0)  [computed: -7]
+PASS  proof of Theorem 3.11: log(n-1) <= n-2, i.e. n-1 <= 2^(n-2), for n = 2..5000 (and n <= 2(n-1) gives the step n -> n+1)
+PASS  Theorem 3.11: lev(n) <= (n-1) 2^((n+1)(n+2)/2-3) <= 2^(n^2) (n = 1..200, exact), and lev(0) = 0 <= 2^0  [computed: lev(2..5) = 8, 144, 4640, 297024]
+PASS  Remark 3.14: the bit strings of length at most N_T number 2^(N_T+1) - 1 (N_T = 0..40)
+PASS  Remark 3.14: j_p >= 6 gives 1/j_p <= 1/6 < 1/3
+PASS  Remark 3.15: bilateral DLIN: P[rank M < 2] = 1/p^2 (exhaustive, p = 2, 3, 5, 7)
+PASS  Remark 3.15: bilateral DLIN: P[(M|z) singular] = 1/p + 1/p^2 - 1/p^3 <= 1/p + 1/p^2 (exhaustive, p = 2..7)
+PASS  Remark 3.15: DLIN, form of the remark: det(M|z) = xy(zeta - r1 - r2) (all points, p = 2..7)
+PASS  Remark 3.15: DLIN, form of the remark: exceptions at most 1/p^2 and 3/p (exhaustive, p = 2..7)
+PASS  Remark 3.15: three random bases: P[rank M < 2] = (3p-2)/p^3 (exhaustive, p = 2..7)
+PASS  Remark 3.15: three random bases, last element uniform: P[(M|z) singular] <= 3/p (exhaustive, p = 2, 3, 5)
+PASS  Remark 3.15: 1 - (1 - 1/p)^3 <= 3/p for every prime p < 3000
+PASS  Remark 3.15: 9 entries on each side, each within 1/(1024p): 18/1024 <= 1/32
+PASS  Remark 3.15: one entry of 2c+10 bits mod p, p <= 2^c, is within 1/(1024p) of uniform (all p <= 2^c, c <= 11)
+PASS  Remark 3.15: losses at most 2/p (bilateral DLIN) and 4/p (DLIN, both forms) for primes 3 <= p < 5000 (at p = 2 the bounds are at least 1)
+PASS  Remark 3.15: the bilateral DLIN loss bound holds for every p >= 3: (1/p)(31/32 - 2/p) >= 0 iff p >= 64/31
+PASS  proof of Lemma 3.16: a uniform 2x3 matrix has rank < 2 with probability p^-3 + p^-2 - p^-5 <= p^-3 + p^-2 (exhaustive, p = 2, 3, 5)
+PASS  proof of Lemma 3.16: a uniform 3x3 matrix is singular with probability 1 - (1-1/p)(1-1/p^2)(1-1/p^3) <= p^-1 + p^-2 + p^-3 (exhaustive, p = 2, 3)
+PASS  proof of Lemma 3.16: both bounds are at most 1/(p-1) (the geometric series sum_{i>=1} p^-i = 1/(p-1)); primes p < 3000
+PASS  proof of Lemma 3.16: F' draws 3w field elements and uses 9w exponentiations per source group: (2+1) w entries, 3 powers each
+PASS  proof of Lemma 3.18: 2^(2W) >= (2M+2)^2 > 4M when W >= ceil(log(2M+2)) (M = 2^0..2^300)
+PASS  proof of Lemma 3.19: an l-bit uniform integer mod p is at distance r(p-r)/(p 2^l) <= p/2^l from uniform, r = 2^l mod p (primes p < 128, l = 1..13, exact)
+PASS  Section 3.5, after Definition 3.20: the ciphertext has 3n_1 + 3n_2 + 3 group elements: 3 + n_1 + (2n_2 + 2n_1) + n_2
+PASS  proof of Lemma 3.23: distinct fractions i/p' with 0 <= i < p' <= 2^l differ by at least 2^(-2l) (l = 1..5, exhaustive)
+PASS  proof of Lemma 3.23: k = ceil(2^(2l) v) < 2^(2l) and floor(k p / 2^(2l)) = floor(U p) for every prime p <= 2^l (l = 1..5, exhaustive)
+PASS  Lemma 3.23: statistical term 5/(p_min - 1): 1 (abort, V_2) + 2 (V_4) + 2 (V_5) = 5  [computed: 5]
+PASS  Section 4.1, before Lemma 4.6: b = floor(1/tau) + 2 > 1/tau, so A tau = 4 jbar b tau > 8 for jbar >= 2 (tau = num/den, num < 80, den < 40)
+PASS  proof of Lemma 4.6: m + 2 <= 2 r^A for r >= 2, A >= 1 (r = 2..200, A = 1..12)
+PASS  proof of Lemma 4.6: ceil(log(m+2)) <= 2 + A log r for m = r^A (r = 2..300, A = 1..12, exact)
+PASS  proof of Lemma 4.6: 2 + A x <= (A+3)(1+x) for A, x >= 0: the difference is A + 1 + 3x
+PASS  proof of Lemma 4.6: 3 + 2 e_0 > 1.45 e_0 for e_0 >= 1 (the difference minus 3 is 0.55 e_0 >= 0)
+PASS  proof of Lemma 4.6: 1.45 > 1/ln 2, so 1.45 e_0 > e_0/ln 2 for e_0 >= 1 (rational lower bound on ln 2 from its series)  [computed: 1/ln 2 < 1.442695]
+PASS  Lemma 4.6: with Y_0 as defined, ceil(log(m+2))^e_0 <= r and r q(m) <= floor(m^(1+tau)) at m = r^A (spot check: 5 settings of (A, e_0, tau), about 200 values of r each, exact)  [computed: A=5,e0=1: Y0=2^6; A=9,e0=2: Y0=2^16; A=3,e0=1: Y0=2^6; A=13,e0=3: Y0=2^27; A=7,e0=4: Y0=2^34]
+41 checks, 0 failed

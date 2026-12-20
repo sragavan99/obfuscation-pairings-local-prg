@@ -1,0 +1,26 @@
+PASS  Section 11.1, text before Lemma 11.3: the least tree has at most 2 ceil(n'/(h q(m))) - 1 internal nodes  [computed: n' < 3000, h q(m) < 60]
+PASS  Proof of Lemma 11.9: J_S and J_R are at most twice the lengths  [computed: same range]
+PASS  Definition 11.5: 9 s_i + 2 + 2i <= 16 s_i <= M_i^2  [computed: all 1 <= i <= s_i < 4000]
+PASS  Definition 11.5: 9 s + 2 + 2i <= 16 s for all s >= i >= 1 (s = i + t, t >= 0)
+PASS  Definition 11.5: M_i^2 < 64 s_i, so L_i = O(s_i log(s_i + 2))  [computed: s_i < 4000]
+PASS  Definition 11.5: L_i = 64 (1 + 4 b_M) M_i^2: 2^6 = 64 table entries for each of the n_trk M_i^2 wires
+PASS  Proof of Lemma 11.6(i): w >= lambda' = lambda + s + o
+PASS  Proof of Lemma 11.6(iii): lambda~ + (i + lambda~ + 1) + 2 = 2 lambda~ + i + 3
+PASS  Proof of Lemma 11.6(iii): (i + 2B + 1) q + 5B <= (i + 2 + 7(2 lambda~ + i + 3)^(A_*)) q tau_i^(1-delta)
+PASS  Proof of Lemma 11.6(iii): iterating s_(i-1) <= Phi s_i^(1-delta/2) gives s_i <= s Phi^(2/delta)  [computed: exact in logarithms, 200 tiers, four delta]
+PASS  Text after Lemma 11.6: 2w^5 >= Y_0, as w >= w_0 = 32 + Y_0
+PASS  Lemma 11.7(4): jbar cbar > 1, A cbar = 4 b jbar cbar > 8, so m^cbar >= w^(5 A cbar) >= w^40  [computed: cbar = p/q, p, q <= 30, four stretches]
+PASS  Proof of Lemma 11.7(2): m_oplus = (2w^5)^A >= w^(5A) (at A = 1, raising to the power A keeps it)
+PASS  Proof of Theorem 11.8(a): w <= lambda + 2s + w_0 when n + o <= s
+PASS  Text after Theorem 11.8: Kbar (eS+eP) + J h eS <= q_L (eS+eP) when q_L >= Kbar + J h
+PASS  Proof of Lemma 11.9: a + 32(1+K)(1+F) b + J a <= q_cnt (a + b) with q_cnt >= 1 + 32(1+K)(1+F) + J
+PASS  Proof of Lemma 11.9: W_i >= w^16 gives 2 W_i^4 >= 2 w^64 (W_i = w^16 + t)
+PASS  Proof of Corollary 11.10: 2^w + w^(K_1) <= 2^(w+1) <= 2^(w^40): w + 1 <= w^40 for w >= 2
+PASS  Proof of Corollary 11.10: (1-theta)^(w^5) <= e^(-theta w^5) <= 2^(-w^4) when w >= ceil(1/theta)  [computed: exact for theta = 1/q, q <= 5, q <= w <= 5; in general since e > 5/2]
+PASS  Proof of Corollary 11.10: 2^(-w^40) + 2^(-w^64) + 2^(-w^4) + 2^(-2w^64) <= 2^(2 - w^4): w^4 <= w^40 <= w^64 <= 2w^64
+PASS  Proof of Corollary 11.10: K_1 log w <= w log w <= w^2 when w >= K_1 (log w <= w)  [computed: w < 2^w for w = 1..4999]
+PASS  Proof of Corollary 11.10: 2w^2 + w + 2 <= w^4 for w >= 2
+PASS  Proof of Corollary 11.10: log(lambda + 1) <= 2 sqrt(lambda)  [computed: lambda = 0..199999 exactly; in general since e < 4]
+PASS  Corollary 11.10: K_2 (lambda+1)^(a') <= 2^lambda once lambda >= max{lambda_0, 16, 2 ceil(log K_2), 16 a'^2}  [computed: exact, seven K_2, a' = 1..5, 300 values of lambda above the threshold]
+PASS  Text after Corollary 11.11: r 2^(-w^40) <= 2^(-w^40/2) <= 2^(-w^4) when w^40 >= 2 log r: w^40/2 >= w^4 for w >= 2
+25 checks, 0 failed

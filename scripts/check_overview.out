@@ -1,0 +1,20 @@
+PASS  Section 2.3, 'A worked example': all four rows read address 1 first, so they form one row group
+PASS  Section 2.3, 'A worked example': the diagonal M = {(1,1),(2,2),(3,3),(4,4)} is a matching
+PASS  Section 2.3, 'A worked example': Sigma_M = s1(2)s1(4) + s2(2)s2(5) + s3(3)s3(6) + s4(3)s4(7)
+PASS  Section 2.3, 'A worked example': the first display for S(1,1) is equation (5) and equals S(1,1) = s1(1)s1(2)s1(4)
+PASS  Section 2.3, 'A worked example': the three cross terms are the cells (2,2), (3,3), (4,4) of the matrix s1(1) s_j(a2(i)) s_j(a3(i))
+PASS  Section 2.3, 'A worked example': round 2 groups rows 1,2 (address 2) and rows 3,4 (address 3)
+PASS  Section 2.3, 'A worked example': M' = {(1,4),(2,2)} and M'' = {(3,3),(4,4)} are matchings inside the two row groups
+PASS  Section 2.3, 'A worked example': Sigma_M' = s1(1)s4(4) + s1(1)s2(5)
+PASS  Section 2.3, 'A worked example': Sigma_M'' = s1(1)s3(6) + s1(1)s4(7)
+PASS  Section 2.3, 'A worked example': equation (5) at round 2 rewrites each of the three cross terms exactly
+PASS  Section 2.3, 'A worked example': the final display for S(1,1) equals s1(1)s1(2)s1(4) as a polynomial identity
+PASS  Section 2.3, 'A worked example': the final display equals S(1,1) on every 0/1 assignment of the seed bits it involves  [computed: 10 bits, 1024 assignments]
+PASS  Section 2.3, 'A worked example': every term is a seed bit times one of the six stored numbers
+PASS  Section 2.3, 'A worked example': the stored multipliers are zeta_1 = s1(1)s2(2), zeta_2 = s1(1)s3(3), zeta_3 = s1(1)s4(3), each on a list of a single seed
+PASS  Figure 2 caption: the four cells of M lie in distinct rows and distinct columns of the 8x8 grid
+PASS  Figure 2 caption: M has twelve cross pairs, and they are the gray cells  [computed: 12]
+PASS  Figure 2 caption: the cross pairs are the other cells where a row of M meets a column of M
+PASS  Section 2.3, 'The count, in rough terms': the least admissible exponents double (gamma, 2 gamma, 4 gamma, ...), and with k addresses the final lists need length M^(2^(k-1) gamma)  [computed: k = 1..40]
+PASS  Section 13, 'Concrete parameters': final lists of length at least M^(2^(k-1) gamma) and at most M give gamma <= 2^(1-k)  [computed: k = 1..40]
+19 checks, 0 failed

@@ -1,0 +1,75 @@
+PASS  proof of Lemma 12.2: sum_{v<=d'} C(N,v) <= (N+1)^d' (N = 1..80, d' = 1..10)
+PASS  Lemma 12.2: the algorithm recovers f and uses at most 2N(N+1)^d' + 2^d' evaluations (300 random d'-juntas, N <= 7, d' <= 3, every input)  [computed: largest ratio to the bound 0.991]
+PASS  proof of Lemma 12.3: exp(-x) <= 2^-x for x >= 0, as e > 2
+PASS  Remark 12.7: two of K hyperedges coincide with probability >= 1 - exp(-K(K-1)/(2N^d')) >= min(1/2, K(K-1)/(4N^d')) (N <= 10, d' <= 3, K <= 200; exact for the outer inequality)
+PASS  Remark 12.7: e^-1 < 1/2 (e > 2), used for x >= 1 in 1 - e^-x >= min(1/2, x/2)
+PASS  Remark 12.7: on the real side y_i + y_j = e_i + e_j is 0 with probability eta^2 + (1-eta)^2 = (1 + (1-2 eta)^2)/2, so the gap is (1-2 eta)^2/2 (identities)
+PASS  Remark 12.7: the bias Pr[P = 1] - 1/2 is a multiple of 2^-d', so 0 or at least 2^-d' (every predicate, d' <= 4)
+PASS  Remark 12.7: the expected shift per output: eta + p(1 - 2 eta) - 1/2 = (1 - 2 eta)(p - 1/2) (identity)
+PASS  Remark 12.7: an ordered pair of hyperedges intersects with probability 1 - C(N-d',d')/C(N,d') <= d'^2/N (N <= 150, d' <= 8)
+PASS  Remark 12.7: Chebyshev with variance at most (K + I)/4, E[I] <= K^2 d'^2/(mu_0 N), and threshold at half the shift K(1-2 eta)2^-d'/2 gives exactly (1/K + d'^2/(mu_0 N)) 2^(2d')/(1-2 eta)^2 (300 random rational points)
+PASS  Section 12.2, Construction: A_L >= max(ceil(13/beta), ceil(2/rho)) gives A_L beta >= 13, A_L rho >= 2 and, as beta < 1, A_L >= 14 (5000 random rational beta, rho; 13/beta > 13 forces ceil(13/beta) >= 14)
+PASS  Section 12.2, Construction: m is active (r >= 2A_L + 3) exactly when m >= 2^((2A_L+3)(A_L+1)) (A_L = 1..30, values around the threshold)
+PASS  Section 12.2, Construction: z^(A_L-2) bins of z^4 outputs cover the Z = z^(A_L+2) outputs (A_L = 2..60, z = 2^1..2^12)
+PASS  Section 12.2, Construction: multiplying the sums of Psi_j by A_L! z^(8 A_L) gives integers (A_L <= 30, z = 2, 4, 8)
+PASS  Section 12.2, Construction: a bin uses 4 A_L r bits for V_b (z^(4A_L) = 2^(4 A_L r)) and 4 A_L r bits for its A_L cells (2 coordinates of 2r bits)
+PASS  Lemma 12.8: (1) z^(A+1) <= m < (2z)^(A+1), N > m^(A/(A+1))/2^A and m < 2^(A+1) N^2 (A_L = 14, 15, 17, 20; 25 active m each, exact)
+PASS  Lemma 12.8: (2) floor(m^(1+tau)) <= Z (same values, exact)
+PASS  Lemma 12.8: (3) (1 + 2A_L)N < z^(A_L+1) <= m (same values)
+PASS  Lemma 12.8: (4) N + 8 A_L r z^(A_L-2) <= 2 z^(A_L) <= z^(A_L+1) <= m (same values)
+PASS  proof of Lemma 12.8: (A_L+1)(1+tau) = A_L + 3/2 for tau = 1/(2(A_L+1)) (A_L = 1..500, exact)
+PASS  proof of Lemma 12.8: (r+1)(A_L+3/2) <= r(A_L+2) exactly when r >= 2A_L + 3 (A_L = 1..300, r = 1..4A_L+10)
+PASS  proof of Lemma 12.8: Z = z^(A_L+2) <= z^(A_L(1+rho)) = N^(1+rho) when A_L rho >= 2 (exponents; 3000 random rational rho)
+PASS  proof of Lemma 12.8: (3) N + 2A_L z^(A_L-2) z^2 = (1 + 2A_L) N (identity in N = z^(A_L))
+PASS  proof of Lemma 12.8: (3) 1 + 2A_L < 2^(2A_L+3) (A_L = 0..2000)
+PASS  proof of Lemma 12.8: (4) A_L <= (r-3)/2 < r for r >= 2A_L + 3
+PASS  proof of Lemma 12.8: (4) 8r^2 <= 4^r for r = 4..3000, and ((r+1)/r)^2 <= 4 for r >= 1 gives the step r -> r+1
+PASS  proof of Lemma 12.8: (4) 8 A_L r z^(A_L-2) < z^(A_L) (A_L = 14..60, r = 2A_L+3..2A_L+42, exact)
+PASS  proof of Lemma 12.8: z^2 = 4^r >= 4^(2A_L+3) = 64 * 16^(A_L) (A_L = 0..500)
+PASS  proof of Lemma 12.8: 16^(A_L) >= 1 + 15A_L (Bernoulli; A_L = 0..2000)
+PASS  proof of Lemma 12.8: 64(1 + 15A_L) >= 48A_L + 12 for A_L >= 0 (difference 912A_L + 52)
+PASS  proof of Lemma 12.8: 13 A_L r <= 13 r(r-3)/2, from A_L <= (r-3)/2
+PASS  proof of Lemma 12.8: at r = 9 the bound 13 r(r-3)/2 <= 2^r reads 351 <= 512  [computed: 351 <= 512]
+PASS  proof of Lemma 12.8: the ratio step from r to r+1 holds when 2r(r-3) - (r+1)(r-2) = r^2 - 5r + 2 >= 0 (identity)
+PASS  proof of Lemma 12.8: r^2 - 5r + 2 >= 0 for r >= 5 (shifted coefficients)
+PASS  proof of Lemma 12.8: 13 r(r-3)/2 <= 2^r for r = 9..3000
+PASS  proof of Lemma 12.8: r >= 2A_L + 3 >= 31, as A_L >= 14  [computed: 31]
+PASS  proof of Lemma 12.9: gates per bin and hit: 4(4A_L r) + 2(2r) + 2 z^2 (2r-1) + 2z^2 = 16A_L r + 4r + 4r z^2 (identity)
+PASS  proof of Lemma 12.9: 3 n_gt = 12 A_L r z^(A_L) + A_L r(48A_L + 12) z^(A_L-2) (identity after dividing by z^(A_L-2))
+PASS  proof of Lemma 12.9: 3 n_gt <= 13 A_L r z^(A_L) <= z^(A_L+1) (A_L = 14..60, r = 2A_L+3..2A_L+42, exact)
+PASS  proof of Lemma 12.9: size at the heads: m + m + 2 + n_gt + (2 n_gt + m) = 3m + 2 + 3 n_gt, and (4m + 2) minus it is m - 3 n_gt >= 0
+PASS  proof of Lemma 12.9: counting both ends adds at most 2 n_gt + m: 4m + 2 + 5 n_gt <= (17/3) m + 2 when 3 n_gt <= m (4 + 5/3 = 17/3)
+PASS  proof of Lemma 12.9: (log 3)^4 > 6: log2 3 > 1.57 (2^157 < 3^100) and 1.57^4 > 6  [computed: 1.57^4 = 6.0757]
+PASS  proof of Lemma 12.9: (17/3) m + 2 <= 6m exactly when m >= 6, and 4m + 2 <= 6m for m >= 1
+PASS  proof of Lemma 12.9: active m >= 2^((2*14+3)(14+1)) >= 6
+PASS  proof of Lemma 12.10: the transform of Unit is 1 - 2|t|/n (n = 1..8, every t)
+PASS  proof of Lemma 12.10: the transform of Bern(p)^(x n) is (1 - 2p)^|t| (n = 1..5, three values of p, every t)
+PASS  proof of Lemma 12.10: -v + v(1 - 2|t|/n) = -2v|t|/n (exponent of the transform of Po_v; identity)
+PASS  Lemma 12.11: e^(1/2) < 2, i.e. e < 4 (rational upper bound on e)  [computed: e < 2.718281828459]
+PASS  proof of Lemma 12.11: floor(z^(4A_L) Psi_(A_L)) = z^(4A_L) (A_L = 1..6, z = 2, 4, 8)
+PASS  proof of Lemma 12.11: rounding errors phi_j lie in [0, z^(-4A_L)) and nu_j - psi_j/psi_<= = phi_(j-1) - phi_j (exact, same range)
+PASS  proof of Lemma 12.11: sum_j |nu_j - psi_j/psi_<=| <= 2 A_L z^(-4A_L) (exact, same range)
+PASS  proof of Lemma 12.11: 2 sum_(j>A_L) z^(-8j) = 2 z^(-8(A_L+1))/(1 - z^(-8)) <= 4 z^(-8(A_L+1)) for z >= 2 (1/(1 - 2^-8) <= 2)
+PASS  proof of Lemma 12.11: the second sum is 2(1 - psi_<=) <= 2 sum_(j>A_L) z^(-8j) (decimal, 80 digits, z = 2, A_L = 1..4)
+PASS  proof of Lemma 12.11: e^(2 z^-8) <= 2 for z >= 2: 2 z^-8 <= 1/128 < ln 2
+PASS  proof of Lemma 12.11: 2 z^(A_L-2) Delta = 8 z^(-7A_L-10) + 4 A_L z^(-3A_L-2) <= 2^-14 + A_L 2^(-3A_L) (A_L = 1..40, z = 2..9, exact)
+PASS  proof of Lemma 12.11: 2^-14 + A_L 2^(-3A_L) < 1/2 for A_L = 1..3000 (A_L 8^(-A_L) decreases)
+PASS  proof of Lemma 12.11: z^-13 <= z^-12/2 <= x - x^2 with x = z^-12, and x < 1/2 (exact, z = 2^r, r = 1..399, 1000, 3000)
+PASS  proof of Lemma 12.11: eta_1 = (1 - e^(-2 z^-12))/2 lies in [x - x^2, x] (decimal, 400 digits, z = 2^1..2^7)
+PASS  proof of Lemma 12.11: 1 - e^-y >= y - y^2/2 (decimal spot check, 400 values of y in [0, 10])
+PASS  proof of Lemma 12.11: XOR of independent bits of rates eta_0 and eta_2 has rate eta_0 + eta_2(1 - 2 eta_0) (identity)
+PASS  proof of Lemma 12.11: eta_2 = (eta_1 - eta_0)/(1 - 2 eta_0) lies in [0, 1/2) and gives rate eta_1 (2000 random rationals 0 <= eta_0 <= eta_1 < 1/2)
+PASS  Lemma 12.12: e^(1/2) mu eps <= 2 mu eps
+PASS  proof of Lemma 12.13: A/(A+1) - 1/2 = (A-1)/(2(A+1)) (identity after multiplying by 2(A+1))
+PASS  proof of Lemma 12.13: the onset log m >= 2(A+1)(A+1/c_L)/(A-1) is the stated equivalent form, and beyond it c_L log N >= 1 + c_S log m with c_S = c_L/2 (3000 random rationals, exact)
+PASS  proof of Corollary 12.14: w >= w_act = ceil(2^((2A_L+3)(A_L+1)/(5A))) gives w^(5A) >= 2^((2A_L+3)(A_L+1)) (A_L = 14, 15, 20, 30; A = 16, 24, 32, 48, 100; exact integer roots)  [computed: A_L=14, A=16: w_act=57]
+PASS  proof of Corollary 12.15: (log 3)^3 > 3: log2 3 > 3/2 (2^3 < 3^2) and (3/2)^3 > 3
+PASS  proof of Corollary 12.15: the copying circuit has m + m + m = 3m units at the heads and 4m counting both ends; (log 3)^4 > 6 >= 4
+PASS  proof of Lemma 12.16: the circuit of the proof outputs the support in increasing order, written as a - 1 (every row of weight d', N <= 8, d' <= 3)
+PASS  proof of Lemma 12.16: it has at most N(3d'+4) + N d' ceil(log N) gates (same rows)
+PASS  proof of Lemma 12.16: 3(N(3d'+4) + N d' L) + N + 2(d' L + 2^d') + 2 + 3 <= 24 N d'(L+1) + 2^(d'+1) + 9 for N, d' >= 1, L >= 0
+PASS  proof of Lemma 12.16: 24 N d'(L+1) + 2^(d'+1) + 9 <= 64(N d'(L+1) + 2^d'): with X = N d'(L+1) >= 1 and D = 2^d' >= 2, the difference is 40X + 62D - 9 >= 0
+PASS  proof of Corollary 12.17: C(N,d') <= 2^N and floor(2^(2N)/C) 2^(-2N) >= (1 - C 2^(-2N))/C >= (1 - 2^-N)/C (N = 1..70, every d', exact)
+PASS  proof of Corollary 12.17: (1 - 2^-N)^K >= 1 - K 2^-N (N = 1..12, K = 0..300, exact)
+PASS  Remark 12.18: with A_L >= 14: arity d + 2A_L >= d + 28 and stretch 1/(2(A_L+1)) <= 1/30 (A_L = 14..2000)
+74 checks, 0 failed

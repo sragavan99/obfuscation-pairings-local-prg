@@ -1,0 +1,24 @@
+PASS  Lemma 5.15, proof: a table on at most six inputs is a disjunction of at most 64 = 2^6 conjunctions of six literals
+PASS  Lemma 5.15, proof: the selections (literals, words, b_out, the label bit and colour, partial products, source labels) have AND/NOT depth below 256  [computed: circuits correct on all inputs; largest depth 18]
+PASS  Lemma 5.15, proof: replacing three words by their bitwise sum and their shifted majority keeps the sum, in AND/NOT depth at most 16  [computed: depths 8 and 5]
+PASS  Lemma 5.15, proof: a round on n'' >= 3 words leaves n'' - floor(n''/3) words, and n'' - floor(n''/3) - 2 <= (2/3)(n'' - 2)  [computed: n'' = 3..200000]
+PASS  Lemma 5.15, proof: 4(1 + ceil(log Z_len)) rounds take n_s <= Z_len words down to two  [computed: Z_len = 1..5000 and near powers of two up to 2^400; rounds used / allowed <= 0.426]
+PASS  Lemma 5.15, proof: 4(1 + ceil(log Z_len)) rounds of depth 16 have depth 64(1 + ceil(log Z_len))
+PASS  Lemma 5.15, proof: the last addition of two L_y-bit words, with balanced trees, has depth below 64(1 + ceil(log Z_len)) as L_y <= Z_len  [computed: adder correct (all inputs for L <= 6, random inputs for L = 7..24, 32, 48); depths L=1: 8, L=8: 16, L=24: 20, L=48: 22]
+PASS  Lemma 5.15, proof: 256 + 128(1 + ceil(log Z_len)) = D_* = 384 + 128 ceil(log Z_len)
+PASS  Lemma 5.15: unfolding a fan-in-two circuit of depth D_* gives a formula of size at most 2^(D_*+1) = s_0  [computed: a binary tree of depth D has 2^(D+1) - 1 nodes]
+PASS  Lemma 5.15, proof: y is a sum of at most n_s = 12 l_p + h + 1 words, and n_s <= Z_len = 2^16(1 + L_y + h + l_p)  [computed: 6 products of two 2-vectors = 12 scalar products]
+PASS  Lemma 9.6, proof: D_* = 384 + 128 ceil(log Z_len) <= 512 + 128 log Z_len, and l = 2^(D_*+2) <= 4 * 2^512 Z_len^128 = 2^514 Z_len^128  [computed: Z_len = 2^16..2^16+2999 and near powers of two up to 2^300]
+PASS  Lemma 9.6: Z_len = O_H(Y^(4 j_p)) gives Z_len^128 = O_H(Y^(2^9 j_p)), so E_l = 2^9 j_p
+PASS  Lemma 9.6: kappa, P_p, l_p, l_m, w_B, the smudging length, the length of y and Z_len are O_H(Y^(4 j_p)) (j_p >= 6)
+PASS  Lemma 9.6, proof: h_s = Y^5 <= Y^(4 j_p) since j_p >= 6
+PASS  Lemma 9.6: N_fe + N_B = O_H(Y^(8 j_p))
+PASS  Lemma 9.6: A_m = O_H(Y^(4 j_p + 1))
+PASS  Lemma 9.6: n_f and J_loc are O_H(Y^(8 j_p + 1))
+PASS  Lemma 9.6: t_0 = O_H(Y^(4E_l + 16 j_p + 17))  [computed: 4 E_l + 16 j_p + 17]
+PASS  Lemma 9.6, proof: the exponent of t_e is (8j_p + 1) + 4E_l + (8j_p + 1) + 15 = 4E_l + 16j_p + 17
+PASS  Lemma 9.6: P_0 and t_omega are within O_H(Y^(4E_l + 16 j_p + 17))  [computed: P_0: 4 E_l + 16 j_p + 12; t_omega: 8 j_p + 6]
+PASS  Lemma 9.6, proof: d_h = h^3 - (h-1)^3 <= 3h^2
+PASS  Lemma 9.6, proof: n_trk = 1 + 8 log M (Definition 3.17: n_trk = 1 + 4 b_M with b_M = 2 log M)
+PASS  Lemma 9.6, proof: w_B = 192 l_m (Definition 5.10: w_B = 6 * 32 * l_m)
+23 checks, 0 failed

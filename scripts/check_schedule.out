@@ -1,0 +1,29 @@
+PASS  Lemma 6.22 (1)-(4): u_{nu+1} >= 3^nu, u_nu >= 128*3^(nu-1), u_nu >= (64/3)u_{nu+1}, rho_nu <= beta_nu/64, sum beta = alpha, rho-bar = rho, gamma_nu = 3^(nu-1) gamma, (A) and (T); exact, k = 1..60, alpha in {1/2,1/3,1/4,1/5,1/9}
+PASS  Lemma 6.23: Direct <=> log M <= lambda_dir, by integer powering for k = 1..4, 1/alpha = 2..5, log M < 800  [computed: 12800 cases]
+PASS  Lemma 6.23, proof: u_{<=k} = 6 480 029 755 539 211 for k = 8  [computed: 6480029755539211]
+PASS  Lemma 6.23, proof: theta_dir = 12 u_{<=k} / 3^7 for k = 8, alpha = 1/3
+PASS  Lemma 6.23: lambda_dir = 35 555 718 823 260 for k = 8, alpha = 1/3  [computed: 35555718823260]
+PASS  Section 6.8, after Lemma 6.23: at k = 8 (with alpha = 1/3 as in Lemma 6.23) the recursive branch starts when log M exceeds about 3.6*10^13  [computed: 3.5556e+13]
+PASS  Section 6.8, after Definition 6.21: log(alpha/gamma) = log u_(<=k) is about 37.35 at k = 6  [computed: 37.354997]
+PASS  Section 6.8, after Definition 6.21: log(alpha/gamma) = log u_(<=k) is about 219.39 at k = 30  [computed: 219.394097]
+PASS  Remark 11.12: d = 5 gives k = 6d = 30; tau in (1/2, 1] gives b = floor(1/tau) + 2 = 3 and alpha = 1/(b+1) = 1/4  [computed: tau = 1, 1/2 + 10^-9 and 499 rationals between]
+PASS  Remark 11.12: log(alpha/gamma) ~ 219.39  [computed: 219.394097]
+PASS  Remark 11.12: gamma ~ 2^-221.39  [computed: 2^-221.394097]
+PASS  Remark 11.12: delta = gamma/4 < 2^-223  [computed: 2^-223.394097]
+PASS  Remark 11.12: delta = gamma/4 < 2^-223 (exact: 4/gamma = 16 u_(<=k) > 2^223)
+PASS  Section 1.1, 'Concrete costs': delta < 2^-223 for d = 5 and tau in (1/2, 1]
+PASS  Section 13, 'Concrete parameters': log(alpha/gamma) ~ 219.39 and delta = gamma/4 < 2^-223  [computed: 219.394097]
+PASS  Remark 11.12: lambda_dir has 178 bits (k = 30, alpha = 1/4)  [computed: lambda_dir = 381159337299983868235765667392710544221053966927369219]
+PASS  Section 1.1, 'Concrete costs': lambda_dir has 178 bits at the same parameters
+PASS  Lemma 6.23 at k = 30, alpha = 1/4: lambda_dir = floor(theta_dir), enclosure of log 60 separates theta_dir from the integers
+PASS  Remark 11.12 and Section 2.3: log(alpha/gamma) ~ 7 + 7.585(k-2): largest deviation for k = 2..100 is below 0.05  [computed: 0.0334]
+PASS  Section 13, 'Concrete parameters': each further address adds about 7.585 ~ log(64*3) bits  [computed: 7.58496]
+PASS  Section 13, 'Concrete parameters': log u_(<=k+1) - log u_(<=k) is about 7.585  [computed: 7.5850, 7.5850, 7.5850]
+PASS  Section 2.3, 'The length': log(alpha/gamma) is about 219 for d = 5 (k = 6d = 30)  [computed: 219.39]
+PASS  Section 2.3, 'The length', and Section 6.8 before Definition 6.21: each grid side is about the 64th root of the previous one (the 43rd at the last step), k = 6  [computed: u_nu/u_(nu+1) in [63.667, 64.000], last 42.667]
+PASS  Section 2.3, 'The length', and Section 6.8 before Definition 6.21: each grid side is about the 64th root of the previous one (the 43rd at the last step), k = 8  [computed: u_nu/u_(nu+1) in [63.667, 64.000], last 42.667]
+PASS  Section 2.3, 'The length', and Section 6.8 before Definition 6.21: each grid side is about the 64th root of the previous one (the 43rd at the last step), k = 30  [computed: u_nu/u_(nu+1) in [63.667, 64.000], last 42.667]
+PASS  Section 2.3, 'The length', and Section 13: the matching exponents triple from one round to the next
+PASS  Remark 11.12: 4E_l = 2^11 j_p (E_l = 2^9 j_p of Lemma 9.6)
+PASS  Remark 11.12: H >= 4E_*/gamma > 2^236 (with E_* > 2^11 j_p, j_p >= 6)  [computed: log(4 * 2^11 * 6 / gamma) = 236.979]
+28 checks, 0 failed

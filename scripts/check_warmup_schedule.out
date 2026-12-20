@@ -1,0 +1,20 @@
+PASS  Lemma 6.19 (1): sum_{nu<=k} beta_nu < (alpha/16)(512/511) < alpha/4, and alpha - beta_{<k} > 3 alpha/4  [computed: k = 1..60, alpha in {1/2, 1/3, 1/4, 1/7, 3/5}]
+PASS  Lemma 6.19 (2): beta decreases, beta_1 = alpha/16 < 1 and rho_nu <= beta_k/1024 < 1, so (A) holds  [computed: k = 1..60, alpha in {1/2, 1/3, 1/4, 1/7, 3/5}]
+PASS  Lemma 6.19 (3): rho_nu = rho_1 4^(nu-1) and rho_{<nu} = (rho_nu - rho_1)/3  [computed: k = 1..60, alpha in {1/2, 1/3, 1/4, 1/7, 3/5}]
+PASS  Lemma 6.19 (4): rho_nu <= beta_k/1024 <= beta_nu/1024  [computed: k = 1..60, alpha in {1/2, 1/3, 1/4, 1/7, 3/5}]
+PASS  Lemma 6.19 (5), proof: rho_1 = (alpha/16) 512^(1-k) 4^(1-k)/1024 = alpha 2^(-11k-3)  [computed: k = 1..60, alpha in {1/2, 1/3, 1/4, 1/7, 3/5}]
+PASS  Lemma 6.19 (5): gamma = alpha 2^(-11k-4)  [computed: k = 1..60, alpha in {1/2, 1/3, 1/4, 1/7, 3/5}]
+PASS  Lemma 6.19 (2) and (4), proofs: B_{nu+1} divides B_nu, B_{nu+1} <= (2B_nu)^(1/512) <= 2 B_nu^(1/128), and B_nu >= r_nu^1024  [computed: 36000 random values of log M]
+PASS  Lemma 6.19 (4): B_nu^(-1/128) <= 1/r_nu and B_nu^(-7/128) <= 1/r_nu follow from B_nu >= r_nu^1024
+PASS  Corollary 6.20, proof: (B_{nu+1} - 1)|E+_nu| < 2B^(1/128) * 2B^(2-1/128) = 4B^2, and r_nu - 1 + 4 <= 4 r_nu for r_nu >= 1
+PASS  Corollary 6.20, proof: |S_nu| <= 2 * 4^(nu-1) M^(2 + rho_{<nu})
+PASS  Corollary 6.20, proof: rho_nu <= 3alpha/4; rho_{<nu} - rho_nu = -(2rho_nu + rho_1)/3 <= -2gamma; rho_{<k} <= rho_k/3 = beta_k/3072; gamma <= rho_k/2 and 2 + rho_{<k} - beta_k <= 2 - gamma  [computed: k = 1..60, alpha in {1/2, 1/3, 1/4, 1/7, 3/5}]
+PASS  Corollary 6.20, proof: 2/B^(1/128) + 1/B^(7/128) + 1/r <= 4/r, and 2M^(-3alpha/4) + 4/r_nu < 10 M^(-rho_nu)
+PASS  Corollary 6.20, proof: round nu contributes at most 20 * 4^(nu-1) M^(2-gamma)
+PASS  Corollary 6.20, proof: round k contributes |S_k|/B_k < 2M^(-beta_k)|S_k| <= 4^k M^(2 + rho_{<k} - beta_k)
+PASS  Corollary 6.20, proof: 1 + k + (20/3)(4^(k-1) - 1) + 4^k = (8*4^k + 3k - 17)/3 <= k + 3*4^k  [computed: k = 1..300]
+PASS  Corollary 6.20, proof: k = 1: |l_1| + |l_2| = 1 + mM + M <= 3M^(2-gamma), within (k + 3*4^k) M^(2-gamma)
+PASS  Corollary 6.20, proof: direct case: 1 + k M^(2-alpha) + 2k M^(2-gamma) <= (1 + 3k) M^(2-gamma) and 1 + 3k <= k + 3*4^k  [computed: k = 1..300]
+PASS  Corollary 6.20 (3): k + 3*4^k <= A_{k,alpha} = 4k + 24*10^k  [computed: k = 1..300; for larger k, 3*4^k <= 24*10^k termwise]
+PASS  Corollary 6.20, proof: every S_nu has at most 2 * 4^k M^3 cells (|S_nu| <= 2*4^(nu-1) M^(2+rho_{<nu}) and rho_{<nu} <= 1)
+19 checks, 0 failed

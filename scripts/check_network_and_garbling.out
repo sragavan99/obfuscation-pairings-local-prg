@@ -1,0 +1,86 @@
+PASS  Section 5.1, text after Lemma 5.1: sum_{v<=h} (1-theta)^(v-1) = (1-(1-theta)^h)/theta  [computed: exact, all theta = p/q with 1 <= p <= q <= 24, 1 <= h <= 40]
+PASS  Section 5.1, text after Lemma 5.1: (1-(1-theta)^h)/theta <= min{h, 1/theta}  [computed: same range]
+PASS  Definition 5.2: track numbers 0, 1+4beta+b, 3+4beta+b are the 9 = 1+4b_M numbers 0..n_trk-1 (M = 2)  [computed: 9]
+PASS  Theorem 5.3(A5): n_trk M^2 wires (M = 2)  [computed: 36]
+PASS  Theorem 5.3(A5): (18 b_M - 12) M^2 candidate edges, all distinct (M = 2)  [computed: 96]
+PASS  Lemma 5.4, proof of (A5): (R0) gives 4M^2, the turns 2 b_M M^2, ascents and descents 16(b_M-1)M^2 (M = 2)  [computed: {'R0': 16, 'R1': 16, 'R2': 32, 'R3': 32}]
+PASS  Lemma 5.4, proof of (A2): exact in- and out-degree of every wire as listed (M = 2)
+PASS  Theorem 5.3(A2): at most 6 candidate predecessors and 6 successors (M = 2)  [computed: max in 6, max out 6]
+PASS  Theorem 5.3(A3): use indices in {0,...,5}, injective on the out-edges of every wire (M = 2)
+PASS  Theorem 5.3(A4): key increases strictly along every candidate edge (M = 2)
+PASS  Theorem 5.3(A4): the network is acyclic (M = 2)
+PASS  Theorem 5.3(A1): every edge keeps the position or flips the one bit named in (A1) (M = 2)
+PASS  Theorem 5.3(D): the offsets are {0, 2^0, ..., 2^(b_M-1)}, 1 + b_M of them (M = 2)  [computed: 3]
+PASS  Definition 5.2: track numbers 0, 1+4beta+b, 3+4beta+b are the 17 = 1+4b_M numbers 0..n_trk-1 (M = 4)  [computed: 17]
+PASS  Theorem 5.3(A5): n_trk M^2 wires (M = 4)  [computed: 272]
+PASS  Theorem 5.3(A5): (18 b_M - 12) M^2 candidate edges, all distinct (M = 4)  [computed: 960]
+PASS  Lemma 5.4, proof of (A5): (R0) gives 4M^2, the turns 2 b_M M^2, ascents and descents 16(b_M-1)M^2 (M = 4)  [computed: {'R0': 64, 'R1': 128, 'R2': 384, 'R3': 384}]
+PASS  Lemma 5.4, proof of (A2): exact in- and out-degree of every wire as listed (M = 4)
+PASS  Theorem 5.3(A2): at most 6 candidate predecessors and 6 successors (M = 4)  [computed: max in 6, max out 6]
+PASS  Theorem 5.3(A3): use indices in {0,...,5}, injective on the out-edges of every wire (M = 4)
+PASS  Theorem 5.3(A4): key increases strictly along every candidate edge (M = 4)
+PASS  Theorem 5.3(A4): the network is acyclic (M = 4)
+PASS  Theorem 5.3(A1): every edge keeps the position or flips the one bit named in (A1) (M = 4)
+PASS  Theorem 5.3(D): the offsets are {0, 2^0, ..., 2^(b_M-1)}, 1 + b_M of them (M = 4)  [computed: 5]
+PASS  Definition 5.2: track numbers 0, 1+4beta+b, 3+4beta+b are the 25 = 1+4b_M numbers 0..n_trk-1 (M = 8)  [computed: 25]
+PASS  Theorem 5.3(A5): n_trk M^2 wires (M = 8)  [computed: 1600]
+PASS  Theorem 5.3(A5): (18 b_M - 12) M^2 candidate edges, all distinct (M = 8)  [computed: 6144]
+PASS  Lemma 5.4, proof of (A5): (R0) gives 4M^2, the turns 2 b_M M^2, ascents and descents 16(b_M-1)M^2 (M = 8)  [computed: {'R0': 256, 'R1': 768, 'R2': 2560, 'R3': 2560}]
+PASS  Lemma 5.4, proof of (A2): exact in- and out-degree of every wire as listed (M = 8)
+PASS  Theorem 5.3(A2): at most 6 candidate predecessors and 6 successors (M = 8)  [computed: max in 6, max out 6]
+PASS  Theorem 5.3(A3): use indices in {0,...,5}, injective on the out-edges of every wire (M = 8)
+PASS  Theorem 5.3(A4): key increases strictly along every candidate edge (M = 8)
+PASS  Theorem 5.3(A4): the network is acyclic (M = 8)
+PASS  Theorem 5.3(A1): every edge keeps the position or flips the one bit named in (A1) (M = 8)
+PASS  Theorem 5.3(D): the offsets are {0, 2^0, ..., 2^(b_M-1)}, 1 + b_M of them (M = 8)  [computed: 7]
+PASS  Definition 5.2: track numbers 0, 1+4beta+b, 3+4beta+b are the 33 = 1+4b_M numbers 0..n_trk-1 (M = 16)  [computed: 33]
+PASS  Theorem 5.3(A5): n_trk M^2 wires (M = 16)  [computed: 8448]
+PASS  Theorem 5.3(A5): (18 b_M - 12) M^2 candidate edges, all distinct (M = 16)  [computed: 33792]
+PASS  Lemma 5.4, proof of (A5): (R0) gives 4M^2, the turns 2 b_M M^2, ascents and descents 16(b_M-1)M^2 (M = 16)  [computed: {'R0': 1024, 'R1': 4096, 'R2': 14336, 'R3': 14336}]
+PASS  Lemma 5.4, proof of (A2): exact in- and out-degree of every wire as listed (M = 16)
+PASS  Theorem 5.3(A2): at most 6 candidate predecessors and 6 successors (M = 16)  [computed: max in 6, max out 6]
+PASS  Theorem 5.3(A3): use indices in {0,...,5}, injective on the out-edges of every wire (M = 16)
+PASS  Theorem 5.3(A4): key increases strictly along every candidate edge (M = 16)
+PASS  Theorem 5.3(A4): the network is acyclic (M = 16)
+PASS  Theorem 5.3(A1): every edge keeps the position or flips the one bit named in (A1) (M = 16)
+PASS  Theorem 5.3(D): the offsets are {0, 2^0, ..., 2^(b_M-1)}, 1 + b_M of them (M = 16)  [computed: 9]
+PASS  Definition 5.2: track numbers 0, 1+4beta+b, 3+4beta+b are the 41 = 1+4b_M numbers 0..n_trk-1 (M = 32)  [computed: 41]
+PASS  Theorem 5.3(A5): n_trk M^2 wires (M = 32)  [computed: 41984]
+PASS  Theorem 5.3(A5): (18 b_M - 12) M^2 candidate edges, all distinct (M = 32)  [computed: 172032]
+PASS  Lemma 5.4, proof of (A5): (R0) gives 4M^2, the turns 2 b_M M^2, ascents and descents 16(b_M-1)M^2 (M = 32)  [computed: {'R0': 4096, 'R1': 20480, 'R2': 73728, 'R3': 73728}]
+PASS  Lemma 5.4, proof of (A2): exact in- and out-degree of every wire as listed (M = 32)
+PASS  Theorem 5.3(A2): at most 6 candidate predecessors and 6 successors (M = 32)  [computed: max in 6, max out 6]
+PASS  Theorem 5.3(A3): use indices in {0,...,5}, injective on the out-edges of every wire (M = 32)
+PASS  Theorem 5.3(A4): key increases strictly along every candidate edge (M = 32)
+PASS  Theorem 5.3(A4): the network is acyclic (M = 32)
+PASS  Theorem 5.3(A1): every edge keeps the position or flips the one bit named in (A1) (M = 32)
+PASS  Theorem 5.3(D): the offsets are {0, 2^0, ..., 2^(b_M-1)}, 1 + b_M of them (M = 32)  [computed: 11]
+PASS  Proof of Theorem 5.3, (C): nbar + 2 + n_gate + o + (2 n_gate + o) <= 6 tau + 2 when nbar + n_gate + o <= tau
+PASS  Proof of Theorem 5.3, (C): 6 tau + 2 <= 9 tau + 2 <= 16 tau for tau >= 1
+PASS  Lemma 5.5: C' has exactly dem(C) nodes  [computed: 2000 random demand profiles]
+PASS  Proof of Lemma 5.5: after dem(w) - 2 copies a wire has exactly dem(w) free out-ports
+PASS  Lemma 5.7: both cases of the proof occur among the instances  [computed: 576 exact instances, both cases of the proof]
+PASS  Lemma 5.7: 4 sqrt(tau_f) <= M  [computed: 576 exact instances, both cases of the proof]
+PASS  Lemma 5.7: M <= 2^(b+3) Y^(4 jbar (b+1)) sqrt(tau_f)  [computed: 576 exact instances, both cases of the proof]
+PASS  Lemma 5.7: M <= Y^H  [computed: 576 exact instances, both cases of the proof]
+PASS  Lemma 5.7: n_G = M^(1-alpha) and M <= floor(n_G^(1+tau))  [computed: 576 exact instances, both cases of the proof]
+PASS  Lemma 5.7: M n_G <= M^(2-gamma)  [computed: 576 exact instances, both cases of the proof]
+PASS  Lemma 5.7: M^(2-gamma) <= 2^(2b+6) Y^(8 jbar (b+1)) tau_f^(1-1/J_0)  [computed: 576 exact instances, both cases of the proof]
+PASS  Proof of Lemma 5.7: 2^(b+1) (16 tau)^(1/2) = 2^(b+3) sqrt(tau) and (2^(b+3))^2 = 2^(2b+6)
+PASS  Proof of Lemma 5.9: (iM + j) xor Delta = (i xor Delta_r) M + (j xor Delta_c) for the 1 + b_M offsets  [computed: all i, j < M, M = 2..32]
+PASS  Definition 5.10: w_B = 6*32*l_m = 192 l_m, and col maps (use, num, l') one-to-one onto the w_B columns  [computed: l_m = 1..39, use in 0..5, num in 0..31]
+PASS  Definition 5.10: num < 32 and at most 64 colour tuples per gate (at most 6 inputs, Theorem 5.3(B1))
+PASS  Definition 5.10: l_m = 2 l_p + 1 label bits, 4 l_p + 1 bits per wire, and l_m + 64 l_m + 1 = 65 l_m + 1 scalars per wire  [computed: A_m = n_trk (65 l_m + 1)]
+PASS  Proof of Lemma 5.13: each product is below 2*2^(2 l_p), and 1 + 12*2^(2 l_p) <= 2^(2 l_p + 4)  [computed: l_p = 1..59]
+PASS  Lemma 5.13: 0 <= rho < 2^(2 l_p + 4)  [computed: largest row 1 + 12 (2^l_p - 1)^2, l_p = 1..59]
+PASS  Proof of Lemma 5.13: 2 l_p + 4 <= L_omega = 2 l_p + 2 W^4 + 8
+PASS  Lemma 5.13: y < (h+1) 2^(L_omega) <= 2^(L_y) with L_y = L_omega + ceil(log(h+1))  [computed: h = 1..299, rho < 2^L_omega, omega <= h(2^L_omega - 1)]
+PASS  Definition 5.14: J_loc = (1 + b_M) n_trk (4 l_p + 1) + A_m L_omega type-and-offset pairs  [computed: enumerated, b_M in {2,4,6}, l_p in {1,2,3}]
+PASS  Proof of Lemma 5.21: an entry has (l-1) l (1+J_loc) h^3 = J' h^3 terms, and J' h^3 + h J'(h^3-(h-1)^3) vertices  [computed: enumerated, l in {2,3,4}, J_loc in {0,1,2}, h in {1,2,3}]
+PASS  Proof of Lemma 5.21: J'(h^3-(h-1)^3) terms have a triple containing a given share v  [computed: same range]
+PASS  Proof of Lemma 5.21: the tree of a share has 2J'(h^3-(h-1)^3) - 1 edges  [computed: same range]
+PASS  Text after Definition 5.19: a term has at most three incident edges, one per distinct share of its triple; a connector at most three  [computed: so an emitted bit reads at most 3 factors + 3 edges = 6 output-matrix bits]
+PASS  Lemma 5.20: the XOR of the emitted bits of an entry is the XOR of the initial bits  [computed: random bits, same range]
+PASS  Proof of Lemma 5.21: free entries of U_0 and zeta: (l-1)(l-2)/2 + l - 2 < l^2  [computed: l = 2, 3, 4 enumerated]
+PASS  Proof of Lemma 5.21: (l-1)(l-2)/2 + l - 2 < l^2 for every l >= 1
+85 checks, 0 failed

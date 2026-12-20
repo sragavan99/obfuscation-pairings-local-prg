@@ -1,0 +1,65 @@
+PASS  Section 8.1, text after Definition 8.1: r < 4^e = D^2 <= 4r and D >= 2  [computed: r = 1..20000 and 2^s - 1, 2^s, 2^s + 1 for s = 15..200]
+PASS  Section 8.2, text after Definition 8.3: 6D + 6 exponentiations per private sum  [computed: enumerated, D = 2..1024]
+PASS  Lemma 8.4(b): four invocations per guess and index u in [0, L): 4 L D^2 in all  [computed: enumerated, D in {2,4,8}, n_pay in {1,2,3}, |G| in {1,2,3}, |M_nu| in {1,2}]
+PASS  Lemma 8.4(c): 2eZ shift bits, 3Z masks and L D (4|G| + 2|M_nu|) random field elements  [computed: enumerated, D in {2,4,8}, n_pay in {1,2,3}, |G| in {1,2,3}, |M_nu| in {1,2}]
+PASS  Proof of Lemma 8.4(c): the entries number 2 + 8LDZ + 4LDZ + 2 n_pay DZ  [computed: enumerated, D in {2,4,8}, n_pay in {1,2,3}, |G| in {1,2,3}, |M_nu| in {1,2}]
+PASS  Proof of Lemma 8.4(c): this equals 12LDZ + (L-1)DZ + 2  [computed: enumerated, D in {2,4,8}, n_pay in {1,2,3}, |G| in {1,2,3}, |M_nu| in {1,2}]
+PASS  Lemma 8.4(c) and text after Lemma 8.4: the entries number at most 13LDZ <= 32LDZ  [computed: enumerated, D in {2,4,8}, n_pay in {1,2,3}, |G| in {1,2,3}, |M_nu| in {1,2}]
+PASS  Lemma 8.4(d): there are 2 L D^2 Z key columns  [computed: enumerated, D in {2,4,8}, n_pay in {1,2,3}, |G| in {1,2,3}, |M_nu| in {1,2}]
+PASS  Proof of Lemma 8.4(c): 12LDZ + (L-1)DZ + 2 <= 13LDZ whenever DZ >= 2
+PASS  Proof of Lemma 8.5: 0 <= D(i xor xi_1) + (j xor xi_2) <= D^2 - 1  [computed: all Sigma <= r = 4^e - 1, all shifts, e = 1, 2, 3]
+PASS  Proof of Lemma 8.5: |Delta| <= max{r_nu, D^2 - 1} < D^2  [computed: all Sigma <= r = 4^e - 1, all shifts, e = 1, 2, 3]
+PASS  Lemma 8.5(a): the flag is zero at exactly one guess, (Sigma^hi xor xi_1, Sigma^lo xor xi_2)  [computed: all Sigma <= r = 4^e - 1, all shifts, e = 1, 2, 3]
+PASS  Definition 9.2: the demand count of the circuit for an empty output list is 3 <= M^2  [computed: 3]
+PASS  Lemma 9.5: public key of a level: (6 + 6|z_1| + 4|z_2|) elements of G_1 and (2|z_1| + 2|z_2|) of G_2
+PASS  Lemma 9.5: ciphertext of a level: (3 + 3|z_1| + 2|z_2| - 2|W_t|) elements of G_1 and (|z_2| - |W_t|) of G_2
+PASS  Text after Definition 9.3: (k+1) + 2k(k+1) <= 4(k+1)^2 for every k >= 0
+PASS  Proof of Lemma 9.7: 6D + 6 <= 9D for D >= 2
+PASS  Proof of Lemma 9.7: ceil(log(n_G + 2)) <= 3 + H log Y <= (3 + H) Y when n_G <= Y^H  [computed: Y = 2^5..2^12, H = 1..79]
+PASS  Proof of Theorem 9.9: Y < 2 S, where S is the sum of Definition 3.17 that Y is the least power of two above  [computed: 1944 exact instances]
+PASS  Proof of Theorem 9.9: lambda + n <= X and tau_f^(1/H) <= X  [computed: 1944 exact instances]
+PASS  Proof of Theorem 9.9: the sum S is at most (Y_0 + 35 + k + jbar + b) X  [computed: 1944 exact instances]
+PASS  Proof of Theorem 9.9: Y < Ybar_0 X with Ybar_0 = 2(Y_0 + 36 + k + jbar + b) (Definition 9.8)  [computed: 1944 exact instances]
+PASS  Proof of Theorem 9.9: E_*/H <= gamma/4  [computed: 576 exact instances with toy gamma, E_1 and C_H]
+PASS  Proof of Theorem 9.9: C_H Ybar_0^(E_*) <= 2^(A_* - E_* - 2)  [computed: 576 exact instances with toy gamma, E_1 and C_H]
+PASS  Proof of Theorem 9.9: 2^(2b+6) C_H (before replacement) <= C_H, and E_1 + 8 jbar (b+1) < E_*  [computed: 576 exact instances with toy gamma, E_1 and C_H]
+PASS  Proof of Theorem 9.9: 2^(A_*-E_*-2) (lambda+n+2)^(E_*) <= (lambda+n+2)^(A_*)  [computed: 576 exact instances with toy gamma, E_1 and C_H]
+PASS  Theorem 9.9: C_H Y^(E_*) tau_f^(1-1/J_0) <= (lambda+n+2)^(A_*) tau_f^(1-delta)  [computed: 576 exact instances with toy gamma, E_1 and C_H]
+PASS  Proof of Theorem 9.10: the bound B is at least 4 (lambda, n >= 1, tau_f >= 1, A_* >= 2)
+PASS  Proof of Theorem 9.10: floor(5B) - (4B + 1) > B - 2 >= 2 for B >= 4  [computed: B = j/97, 4 <= B < 60]
+PASS  Proof of Theorem 9.10: every integer at least 2 is a sum of twos and threes  [computed: n = 2..399]
+PASS  Proof of Theorem 9.10: under Definition 3.1 a unary gate adds 1 + 1 = 2 and a binary gate 1 + 2 = 3
+PASS  Proof of Lemma 10.2: P[singular 2x2] = (p^3+p^2-p)/p^4 < 2/p  [computed: singular counts [10, 33, 145, 385, 1441] for p = 2,3,5,7,11]
+PASS  Proof of Lemma 10.2: P[zero column] = 1/p^2
+PASS  Proof of Lemma 10.2: |G|D (2/p) + |M_nu|D (1/p^2) <= (2|G| + |M_nu|) D/p for p >= 1
+PASS  Proof of Lemma 10.5: the two laws of y differ by rho/2^(L_omega)  [computed: exact, L = 1..7, all rho < 2^L]
+PASS  Proof of Lemma 10.5: 2 l_p + 4 - L_omega = -2W^4 - 4 <= -2W^4
+PASS  Proof of Lemma 10.7: 2W^(4 j_p) >= 2W^4 + 2 for W >= 32 and j_p >= 6 (at j_p = 6; larger j_p only increase it)
+PASS  Proof of Lemma 10.7: 1/p and 2/(p-1) are at most 2^(-2W^4) when p >= 2^(2W^4+2)
+PASS  Proof of Lemma 10.7: 5/(p_min - 1) <= 3 * 2^(-2W^4)
+PASS  Proof of Lemma 10.7: a level: 12 + 8s + 6s + 3 + 4s <= 2^12 (1 + s + n^col), s = |z_1| + |z_2|
+PASS  Proof of Lemma 10.7: a node: LD(4|G|+2|M|) + 3Z + 2L|G||M|D^2 + 3|M|D <= 2^12 L (1+|G|D)(3+|M|D)
+PASS  Proof of Lemma 10.7: the garbled circuit: 2w_B + 3w_B + 2n_trk M^2 + 2A_m M^2 + w_B <= 2^12 (1+w_B+A_m+n_trk) M^2
+PASS  Proof of Lemma 10.7: (2+2K)F + 2F + 2F + 6k + K <= (6+2K)F + 2K when 6k <= K
+PASS  Proof of Lemma 10.7: (6+2K)F + 2K <= 32(1+K)(1+F) for K, F >= 0
+PASS  Proof of Lemma 10.7: an XOR of two bits takes four gates  [computed: 4]
+PASS  Proof of Lemma 10.7: a full adder takes at most eleven gates  [computed: 10]
+PASS  Proof of Lemma 10.7, step 1: an emitted bit from three factors and three edge bits takes at most 14 gates  [computed: 14]
+PASS  Proof of Lemma 10.7, step 2: h words of L_y bits are added by at most 11 h L_y gates  [computed: full-adder rows simulated, h = 1..6, L_y = 1..6]
+PASS  Proof of Lemma 10.7, step 2: [y]/[rho] by repeated squaring takes at most 2 L_y + 2 group operations  [computed: simulated modulo 1000003, L_y = 1..11]
+PASS  Proof of Lemma 10.7, step 3: (l-1)(l-2)/2 + (l-2) < l^2 fair bits
+PASS  Proof of Lemma 10.7, step 3: 5 (l-1)(l-2)/2 < 3 l^2 gates
+PASS  Proof of Lemma 10.7, step 3: the product of U_0 N and eps + zeta, simulated, uses fewer than 3 l^2 gates  [computed: l = 2..8]
+PASS  Proof of Lemma 10.7, step 4: n - 1 XORs of 4 gates for an entry with n emitted bits: 4(n-1) < 4n
+PASS  Proof of Lemma 10.7: the simulator draws fewer than (h-1)(n+N_B) + P_0 M^2 fair bits  [computed: 3000 random parameter sets]
+PASS  Proof of Lemma 10.7: A_m <= n_f
+PASS  Proof of Lemma 10.7: its size is at most l_Gamma + h(n+N_B+P_0 M^2) + 2^6 (t_e + n_f(h+l_2+l^2)) M^2  [computed: 3000 random parameter sets, largest size/bound 0.846]
+PASS  Proof of Lemma 10.7: 2(L_y + 1) group operations per scalar
+PASS  Text before Remark 10.8: (1-theta)^(Y^5) <= 2^(-Y^4) when Y >= 1/theta  [computed: exact for theta = 1/q, q <= 5, q <= Y <= 5; in general since e > 5/2]
+PASS  Remark 10.8 and Lemma 11.7(4): A cbar = 4 b jbar cbar > 8  [computed: cbar = p/q, p, q <= 30, four stretches]
+PASS  Remark 10.8: log q_FE(Y) <= e_* log Y <= Y^2 when Y >= 2 + e_* (Y^(Y-2) <= 2^(Y^2))  [computed: Y = 2..399]
+PASS  Remark 10.8: t + q_FE(Y) <= 2^Y + 2^(Y^2) <= 2^(Y^4): Y^2 + 1 <= Y^4 for Y >= 2
+PASS  Remark 10.8: 2K + 1 + 32(1+K)(1+F) <= 64 S^2 with S = 1 + K + F
+PASS  Remark 10.8: 64 S^2 <= (16S)^2 / 4, so 16S <= 2^(Y^2) gives 64 S^2 2^(-Y^4) <= 2^(2Y^2 - Y^4)
+PASS  Remark 10.8: 2Y^2 - Y^4 <= -Y for Y >= 32 (indeed for Y >= 2)
+64 checks, 0 failed

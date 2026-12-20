@@ -1,0 +1,18 @@
+PASS  Lemma 6.8, proof of (P3): eps = 1/16 gives the band [7s_B/16, 9s_B/16] and the exponent s_B/128
+PASS  Lemma 6.8, proof of (P3): e^-1 < 1/2, so e^(-s_B/128) <= 2^(-s_B/128) and |E| <= 2B^(2-1/128)
+PASS  Lemma 6.8, (P2) and its proof: 3q/4 <= 27 s_B/64 for q <= 9 s_B/16
+PASS  Lemma 6.8, proof of (P2): 27 s_B/64 < 7 s_B/16 for s_B >= 1
+PASS  Lemma 6.8, proof of (P3): (3 (4/3)^4)^2 <= 2^7  [computed: 89.89849108367626]
+PASS  Lemma 6.8, proof of (P3): sum_{j<q/4} C(q,j) <= 3^(q/4)(4/3)^q <= 2^(7q/8)  [computed: q = 1..1500]
+PASS  Lemma 6.8, proof of (P3): 2^(-q/8) <= 2^(-7s_B/128) for q >= 7s_B/16
+PASS  Lemma 6.8, proof of (P3): 2^(s_B) 2^(-7s_B/128) sum_q C(s_B,q) = B^(2-7/128)
+PASS  Lemma 6.8, proof of (P5): eps = 5/64 gives the weight 27 s_B/64 and the exponent 25 s_B/2048
+PASS  Lemma 6.8, proof of (P5): ln 2 < 25/32  [computed: ln 2 <= 25/36 = 0.6944]
+PASS  Lemma 6.8, proof of (P5): e^(-25/2048) <= 2^(-1/64), which is 25/2048 >= (ln 2)/64, that is ln 2 <= 25/32
+PASS  Lemma 6.8, proof of (P3): the greedy colouring of {0,1}^q uses at most sum_{j<q/4} C(q,j) colours  [computed: q = 0..8]
+PASS  Lemma 6.8, (P1): the partition of [B]^2 into E and matchings of at most r cells in distinct rows and columns  [computed: B = 2^s, s = 1..8, 36 cases]
+PASS  Lemma 6.8, (P2): cross pairs (x',y) have |x' xor y| = |x xor y'| <= (3/4)|x xor y| <= 27 s_B/64 and are exceptional  [computed: 36 cases]
+PASS  Lemma 6.8, (P3): |E| <= 2B^(2-1/128), |M| <= B^(2-7/128) + B^2/r, sum |M|(|M|-1) <= (r-1)B^2  [computed: 36 cases]
+PASS  Lemma 6.8, (P5): E+ is inside E and |E+| <= B^(2-1/64)  [computed: 36 cases]
+PASS  Lemma 6.9: sum over E of |L(x,y)| equals sum |M|(|M|-1), and E+ is the set of cells with nonempty lists  [computed: 36 cases]
+17 checks, 0 failed
