@@ -59,7 +59,7 @@ in a clean checkout, after the build:
 ci/replay.sh 6          # 6 modules at a time
 ```
 
-The script replays again, one at a time, every module that failed for lack of memory. GitHub Actions runs the same checks on every push
+The script replays again, one at a time, every module that failed for lack of memory. GitHub Actions is set up to run the same checks on every push once Actions are enabled for this repository; until then the kernel replay of record is the one in `lean/replay/`. The checks are
 (`.github/workflows/ci.yml`): no `sorry` in the sources, a build in which any warning fails, the audit, and, once the
 repository is public, the kernel replay.
 
