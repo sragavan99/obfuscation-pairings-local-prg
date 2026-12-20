@@ -59,9 +59,9 @@ in a clean checkout, after the build:
 ci/replay.sh 6          # 6 modules at a time
 ```
 
-The script replays again, one at a time, every module that failed for lack of memory. GitHub Actions is set up to run the same checks on every push once Actions are enabled for this repository; until then the kernel replay of record is the one in `lean/replay/`. The checks are
-(`.github/workflows/ci.yml`): no `sorry` in the sources, a build in which any warning fails, the audit, and, once the
-repository is public, the kernel replay.
+The script replays again, one at a time, every module that failed for lack of memory. GitHub Actions runs the same
+checks on every push (`.github/workflows/ci.yml`): no `sorry` in the sources, a build in which any warning fails, the
+audit, and the kernel replay. The replay of record for this release is in `lean/replay/`.
 
 ## Credits
 
@@ -70,7 +70,9 @@ repository is public, the kernel replay.
 [Mathlib](https://github.com/leanprover-community/mathlib4) (`0c200c9b`), all under the Apache License 2.0.
 Lake fetches them at the revisions in `lake-manifest.json`; none of their code is included here.
 `Lib/Univ/BenesInternals.lean` uses `import all` to state equations of cslib-frontier's Beneš routing function,
-which that library does not expose.
+which that library does not expose. The sanity file `Sanity/UnivConstruction.lean` uses `import all` on two
+cslib-frontier modules (the Beneš routing and circuit evaluation) to test their internals; no definition, statement
+or proof depends on it.
 
 **Adapted code.** `Obfuscation/Defs/MDDH.lean` is adapted from TCSlib, under the Apache License 2.0; `NOTICE` at
 the repository root gives the source, the revision and the changes.

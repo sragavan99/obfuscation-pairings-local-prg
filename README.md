@@ -8,7 +8,7 @@ This repository accompanies the paper, which is included as [`paper/obfuscation-
 |---|---|
 | `lean/` | The formalisation of the paper's main theorem (Theorem 11.8, stated informally as Theorem 1.2), its corollaries and the results its proof uses: 103 labelled statements, all proved, using only the standard axioms. The library has been replayed by Lean's kernel checker (`lean/replay/`). See `lean/README.md` for how to build and check it and how each Lean statement relates to the paper (`lean/CORRESPONDENCE.md`). |
 | `scripts/` | The eleven Python scripts that recompute the numbers the paper obtains by calculation (413 checks), with `check_all.py`, which runs them all, and each script's output. See `scripts/README.md`. |
-| `ci/` | The kernel replay script (`ci/replay.sh`). GitHub Actions is set up to run the checks on every push once Actions are enabled for this repository (`.github/workflows/ci.yml`); until then the kernel replay of record is the one in `lean/replay/`. The checks are: no `sorry` in the sources, a build in which any warning fails, the audit of labels and axioms, and, once the repository is public, the kernel replay. |
+| `ci/` | The kernel replay script (`ci/replay.sh`). GitHub Actions runs the checks on the formalisation on every push, from `.github/workflows/ci.yml`: no `sorry` in the sources, a build in which any warning fails, the audit of labels and axioms, and the kernel replay. The replay of record for this release is in `lean/replay/`. |
 | `paper/` | The paper as PDF, its LaTeX source (`paper/source/`), and `paper/labels.json`, which maps the paper's labels to the numbers and pages the PDF prints and to their Lean names. |
 
 ## The paper and this repository
