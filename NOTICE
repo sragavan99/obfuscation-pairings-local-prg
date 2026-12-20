@@ -1,0 +1,16 @@
+Third-party material in this repository
+
+lean/Obfuscation/Defs/MDDH.lean is adapted, with changes, from TCSlib
+(https://github.com/Shilun-Allan-Li/tcslib), commit 8f15c31d38b834505dc3ecd64200dc524eeacccc,
+files inbox/fills/io-phfe/checkpoints/checkpoint-6-relocation/src/TCSlib/Cryptography/Pairing/MatrixDH/Defs.lean
+and inbox/fills/io-phfe/checkpoints/checkpoint-6-relocation/src/TCSlib/Cryptography/Pairing/Linear.lean
+(modules TCSlib.Cryptography.Pairing.MatrixDH.Defs and TCSlib.Cryptography.Pairing.Linear; the file's
+header comment gives the second as TCSlib.Cryptography.Pairing.MatrixDH.Linear).
+Copyright (c) 2026 TCSlib contributors. Licensed under the Apache License, Version 2.0
+(LICENSES/Apache-2.0.txt).
+Changes: the matrix Diffie-Hellman laws and the structured linear (DLIN) base were moved to asymmetric
+pairing groups over cslib-frontier's PairingGroupFamily, with arbitrary dimension, exact conditional
+scalar laws and concrete circuit tests of explicit size.
+
+The Lean library depends on, but does not include, cslib-frontier, cslib and Mathlib (Apache License 2.0)
+and their pinned dependencies, which Lake fetches at the revisions in lean/lake-manifest.json.
